@@ -72,9 +72,9 @@
     "semantic_hash": ""
   },
   "LvoqShow/Localization/L10n.swift": {
-    "mtime": 1796928551.2439053,
-    "seen": 1796928593.189972,
-    "ast_hash": "3afee8bd9d1c0c7daa44e71e5b0b9746",
+    "mtime": 1796930173.8173754,
+    "seen": 1796930219.7718441,
+    "ast_hash": "08c3285958c9189f77d21eb7b59b8a4e",
     "semantic_hash": ""
   },
   "LvoqShow/LvoqShowApp.swift": {
@@ -90,8 +90,8 @@
     "semantic_hash": ""
   },
   "LvoqShow/Models/AppSettings.swift": {
-    "mtime": 1796928550.2201269,
-    "seen": 1796928593.1899772,
+    "mtime": 1796928939.4052198,
+    "seen": 1796928942.446452,
     "ast_hash": "e79b88a0dee5e2c5dcf110ac6fcbd0da",
     "semantic_hash": ""
   },
@@ -132,8 +132,8 @@
     "semantic_hash": ""
   },
   "LvoqShow/Models/LyricSlide.swift": {
-    "mtime": 1796924147.0231328,
-    "seen": 1796924293.070074,
+    "mtime": 1796928939.4056246,
+    "seen": 1796928942.446461,
     "ast_hash": "bef08d4ae4461ede62c40a58dfd0b3fc",
     "semantic_hash": ""
   },
@@ -174,8 +174,8 @@
     "semantic_hash": ""
   },
   "LvoqShow/Models/PresentationTextAlignment.swift": {
-    "mtime": 1796928550.1256475,
-    "seen": 1796928593.189996,
+    "mtime": 1796928939.4058692,
+    "seen": 1796928942.4464698,
     "ast_hash": "0c767785968ca1c744feb6a908fd5fdd",
     "semantic_hash": ""
   },
@@ -192,8 +192,8 @@
     "semantic_hash": ""
   },
   "LvoqShow/Models/TextAnimationKind.swift": {
-    "mtime": 1796924138.4027522,
-    "seen": 1796924293.070092,
+    "mtime": 1796928939.4062815,
+    "seen": 1796928942.446476,
     "ast_hash": "331cd92327f5664f24dd9c0f94f313fd",
     "semantic_hash": ""
   },
@@ -354,8 +354,8 @@
     "semantic_hash": ""
   },
   "LvoqShow/Services/LyricSlideMetadataPreservation.swift": {
-    "mtime": 1796924147.6750278,
-    "seen": 1796924293.070132,
+    "mtime": 1796928939.4067373,
+    "seen": 1796928942.446511,
     "ast_hash": "11424fd69a1f10b99f4ae438192ed6a3",
     "semantic_hash": ""
   },
@@ -570,9 +570,9 @@
     "semantic_hash": ""
   },
   "LvoqShow/Utilities/TextAnimationEffects.swift": {
-    "mtime": 1796924142.717725,
-    "seen": 1796924293.0701828,
-    "ast_hash": "68bd4cd6545d0b029f997bf6e84fe3f8",
+    "mtime": 1796939244.2244785,
+    "seen": 1796939286.5995898,
+    "ast_hash": "9b73d1d9b3133fbf0eed17ddee90c76a",
     "semantic_hash": ""
   },
   "LvoqShow/Utilities/YouTubeLinkParser.swift": {
@@ -582,14 +582,14 @@
     "semantic_hash": ""
   },
   "LvoqShow/ViewModels/AppViewModel.swift": {
-    "mtime": 1796924148.2962568,
-    "seen": 1796924293.070187,
+    "mtime": 1796928939.407369,
+    "seen": 1796928942.446561,
     "ast_hash": "8132eb6ebb983ea2b08ec2f5b86dadae",
     "semantic_hash": ""
   },
   "LvoqShow/ViewModels/PresentationState.swift": {
-    "mtime": 1796924150.2021797,
-    "seen": 1796924293.070189,
+    "mtime": 1796928939.4076025,
+    "seen": 1796928942.446563,
     "ast_hash": "4470184eb97735f704e1a544ff34325c",
     "semantic_hash": ""
   },
@@ -624,8 +624,8 @@
     "semantic_hash": ""
   },
   "LvoqShow/Views/CenterPanel/PresentationPreviewView.swift": {
-    "mtime": 1796924170.0792773,
-    "seen": 1796924293.070197,
+    "mtime": 1796928939.4078894,
+    "seen": 1796928942.44657,
     "ast_hash": "a8bbd5b1a6c25f9b9b7e62a9f2396e18",
     "semantic_hash": ""
   },
@@ -642,15 +642,15 @@
     "semantic_hash": ""
   },
   "LvoqShow/Views/Components/AdaptivePresentationText.swift": {
-    "mtime": 1796924169.0925598,
-    "seen": 1796924293.0702012,
+    "mtime": 1796928939.4081154,
+    "seen": 1796928942.446574,
     "ast_hash": "5733995844796572a75d0ccb9d2944df",
     "semantic_hash": ""
   },
   "LvoqShow/Views/Components/AnimatedPresentationText.swift": {
-    "mtime": 1796925482.1170027,
-    "seen": 1796925513.881734,
-    "ast_hash": "319816d49fe61e83099a07f43f884792",
+    "mtime": 1796939271.114759,
+    "seen": 1796939286.59961,
+    "ast_hash": "a987c7b3a4283453b3921dda29daadb3",
     "semantic_hash": ""
   },
   "LvoqShow/Views/Components/AppBackgroundView.swift": {
@@ -701,15 +701,9 @@
     "ast_hash": "693f209b87eea87c64b7dcaf1a228375",
     "semantic_hash": ""
   },
-  "LvoqShow/Views/Components/LyricEditorSlideHorizontalListView.swift": {
-    "mtime": 1795999817.364294,
-    "seen": 1796922692.52862,
-    "ast_hash": "6f0eab5fbc236bb4583c96e2081291cf",
-    "semantic_hash": ""
-  },
   "LvoqShow/Views/Components/LyricSlideLivePreview.swift": {
-    "mtime": 1796924177.5471745,
-    "seen": 1796924293.070216,
+    "mtime": 1796928939.4087722,
+    "seen": 1796928942.446589,
     "ast_hash": "c654eb3b74ab46ce23e204bc9e5ba3dc",
     "semantic_hash": ""
   },
@@ -768,9 +762,9 @@
     "semantic_hash": ""
   },
   "LvoqShow/Views/Components/SlideTransitionTextContainer.swift": {
-    "mtime": 1796927584.5363023,
-    "seen": 1796927627.235636,
-    "ast_hash": "1a8cb9e2185c77eee91598fb7d46d990",
+    "mtime": 1796937801.253075,
+    "seen": 1796937827.530855,
+    "ast_hash": "0be28dc62e3933880ffb8ce1f13b825b",
     "semantic_hash": ""
   },
   "LvoqShow/Views/Components/SlideWorkspaceMediaTile.swift": {
@@ -798,8 +792,8 @@
     "semantic_hash": ""
   },
   "LvoqShow/Views/Components/TextStyleSlidePreviewNavigator.swift": {
-    "mtime": 1796928540.5988338,
-    "seen": 1796928593.190176,
+    "mtime": 1796928939.4095056,
+    "seen": 1796928942.446612,
     "ast_hash": "058300903bd2aa603ecc5668b0c7299c",
     "semantic_hash": ""
   },
@@ -810,9 +804,9 @@
     "semantic_hash": ""
   },
   "LvoqShow/Views/Components/ThemeSavePromptSheet.swift": {
-    "mtime": 1795999817.3672683,
-    "seen": 1796922692.528642,
-    "ast_hash": "b4939b56b597b357980b4cd62572b895",
+    "mtime": 1796929101.3218665,
+    "seen": 1796929159.704364,
+    "ast_hash": "0f91aba81a833d8edc136cb1e94cd65f",
     "semantic_hash": ""
   },
   "LvoqShow/Views/Components/TransitionSpeedControl.swift": {
@@ -870,27 +864,27 @@
     "semantic_hash": ""
   },
   "LvoqShow/Views/Modals/GlobalStyleEditorView.swift": {
-    "mtime": 1796928542.321964,
-    "seen": 1796928593.190198,
-    "ast_hash": "3a7c3305624ad575210806fa7b78d57f",
+    "mtime": 1796937803.5125957,
+    "seen": 1796937827.530884,
+    "ast_hash": "eb06e4f4eb2a1239d6ca7b03757d5740",
     "semantic_hash": ""
   },
   "LvoqShow/Views/Modals/LyricEditorChrome.swift": {
-    "mtime": 1795999817.3688974,
-    "seen": 1796922692.5286558,
-    "ast_hash": "cb012c83569a04e8157d6703bcab9ee5",
+    "mtime": 1796929828.3997962,
+    "seen": 1796929834.494177,
+    "ast_hash": "b73283105dc794c68b61027eeac1abce",
     "semantic_hash": ""
   },
   "LvoqShow/Views/Modals/LyricEditorNavigationOptions.swift": {
-    "mtime": 1795999817.3690124,
-    "seen": 1796922692.528657,
-    "ast_hash": "e457f3e9f0202de0c34ec40f4312ed39",
+    "mtime": 1796929081.0843182,
+    "seen": 1796929159.704383,
+    "ast_hash": "f8d1ecc1f2c859cd89d6dcd1c1475aa5",
     "semantic_hash": ""
   },
   "LvoqShow/Views/Modals/LyricEditorView.swift": {
-    "mtime": 1796927585.4850738,
-    "seen": 1796927627.23567,
-    "ast_hash": "f816d389fd8758db3b8d6353c098f175",
+    "mtime": 1796930201.4387264,
+    "seen": 1796930219.772049,
+    "ast_hash": "39911b911f639d9c2911d1abd72805a0",
     "semantic_hash": ""
   },
   "LvoqShow/Views/Modals/PlaylistGlassModal.swift": {
@@ -996,39 +990,57 @@
     "semantic_hash": ""
   },
   "LvoqShow/Models/LyricMotionMood.swift": {
-    "mtime": 1796924095.8355477,
-    "seen": 1796924293.070071,
+    "mtime": 1796928939.4054015,
+    "seen": 1796928945.505322,
     "ast_hash": "482f04f9ca3f20f77fa5a8e691659ae2",
     "semantic_hash": ""
   },
   "LvoqShow/Models/SlideTypographyDirection.swift": {
-    "mtime": 1796925212.639372,
-    "seen": 1796925513.881633,
+    "mtime": 1796928939.4060419,
+    "seen": 1796928945.5053399,
     "ast_hash": "985e43b05c2b44c81cc14b724ef6f04a",
     "semantic_hash": ""
   },
   "LvoqShow/Services/KineticTypographyDirector.swift": {
-    "mtime": 1796928535.8873186,
-    "seen": 1796928593.190034,
-    "ast_hash": "3351ec310a81fdded518c7606f1dc5a3",
+    "mtime": 1796939253.436268,
+    "seen": 1796939286.599526,
+    "ast_hash": "8019fb8a26bb82394e893a787d8c72e8",
     "semantic_hash": ""
   },
   "LvoqShow/Views/Components/TextStyleArtDirectionControls.swift": {
-    "mtime": 1796928541.001482,
-    "seen": 1796928593.190175,
+    "mtime": 1796928939.4092805,
+    "seen": 1796928945.505485,
     "ast_hash": "e3ed50c60212ac3261ec1cf90b76b031",
     "semantic_hash": ""
   },
   "LvoqShow/Views/Components/WordRestingPoseModifier.swift": {
-    "mtime": 1796924168.1771307,
-    "seen": 1796924293.07025,
+    "mtime": 1796928939.4096625,
+    "seen": 1796928945.505494,
     "ast_hash": "e375438bc5db86babf10591464ab90c7",
     "semantic_hash": ""
   },
   "LvoqShowTests/KineticTypographyDirectorTests.swift": {
-    "mtime": 1796928552.3616388,
-    "seen": 1796928593.190209,
-    "ast_hash": "42e0cb3fca50385a0ec6eb8d433fb1ce",
+    "mtime": 1796939263.2807326,
+    "seen": 1796939286.599683,
+    "ast_hash": "4b2dce2c949ba24be318dd70ee6569c6",
+    "semantic_hash": ""
+  },
+  "LvoqShow/Views/Components/LyricEditorSlideRail.swift": {
+    "mtime": 1796930173.5601265,
+    "seen": 1796930219.771999,
+    "ast_hash": "6f959d3c61973830ad99f8349ae949a8",
+    "semantic_hash": ""
+  },
+  "LvoqShow/Services/LyricSlideTextSpan.swift": {
+    "mtime": 1796930168.7512162,
+    "seen": 1796930219.7719162,
+    "ast_hash": "2ec7d81e0b6bf694bb40e0b5ad1631cc",
+    "semantic_hash": ""
+  },
+  "LvoqShowTests/LyricSlideTextSpanTests.swift": {
+    "mtime": 1796930169.8633652,
+    "seen": 1796930219.772059,
+    "ast_hash": "b5ae3868c9c02675a21ccc012aa72079",
     "semantic_hash": ""
   }
 }
