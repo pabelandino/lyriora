@@ -1,0 +1,32 @@
+{
+  ".claude/settings.json": {
+    "mtime": 1793071373.4164395,
+    "seen": 1793071384.983815,
+    "ast_hash": "c1042bb72b5089b9dced2660355c3ff6",
+    "semantic_hash": ""
+  },
+  ".claude/CLAUDE.md": {
+    "mtime": 1793071373.416347,
+    "seen": 1793071384.983951,
+    "ast_hash": "9b31786b637be3c13978bec4c2330752",
+    "semantic_hash": ""
+  },
+  "CLAUDE.md": {
+    "mtime": 1793071373.4187038,
+    "seen": 1793071384.9839602,
+    "ast_hash": "82efb97a359f5c7290bf2513d14686be",
+    "semantic_hash": ""
+  },
+  "LyrioraIcon.icon/icon.json": {
+    "mtime": 1795051059.7145193,
+    "seen": 1795999532.976066,
+    "ast_hash": "e0f76a263d8fc69e2c70571c57eafe03",
+    "semantic_hash": ""
+  },
+  "LyrioraIcon.icon/Assets/Document@2x.svg": {
+    "mtime": 1795051059.7144072,
+    "seen": 1795999532.9760718,
+    "ast_hash": "a676af19f596287e5e4c74a1a308f386",
+    "semantic_hash": ""
+  }
+}
