@@ -32,6 +32,10 @@ enum TextAnimationKind: String, Codable, CaseIterable, Identifiable, Sendable {
     case glowPulse
     case spin
     case zoomPulse
+    /// Words arrive from alternating sides, tipped in depth, and settle.
+    case assemble
+    /// A small tilt and rise that settles into the resting composition.
+    case tiltIn
 
     // Pro / lyric-video style effects
     case neonGlow
@@ -74,6 +78,8 @@ enum TextAnimationKind: String, Codable, CaseIterable, Identifiable, Sendable {
         case .glowPulse: "Glow Pulse"
         case .spin: "Spin"
         case .zoomPulse: "Zoom Pulse"
+        case .assemble: "Assemble"
+        case .tiltIn: "Tilt In"
         case .neonGlow: "Neon Glow"
         case .gradientNeon: "Gradient Neon"
         case .echoTrail: "Echo Trail"
@@ -114,6 +120,8 @@ enum TextAnimationKind: String, Codable, CaseIterable, Identifiable, Sendable {
         case .glowPulse: "light.max"
         case .spin: "arrow.triangle.2.circlepath"
         case .zoomPulse: "plus.magnifyingglass"
+        case .assemble: "square.stack.3d.down.right"
+        case .tiltIn: "angle"
         case .neonGlow: "lightbulb.max"
         case .gradientNeon: "rainbow"
         case .echoTrail: "square.3.layers.3d"
@@ -155,7 +163,7 @@ enum TextAnimationKind: String, Codable, CaseIterable, Identifiable, Sendable {
     /// Transitions that spread a visual curve across words while sharing the same enter timing.
     var usesSpatialTransitionLayout: Bool {
         switch self {
-        case .wave, .waveRotate, .staggerFade:
+        case .wave, .waveRotate, .staggerFade, .assemble:
             true
         default:
             false

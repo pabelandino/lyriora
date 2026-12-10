@@ -16,6 +16,7 @@ struct GlobalStyleEditorContent: View {
     var language: LyricLanguage = .english
     var defaultBackgroundSettings: DefaultBackgroundSettings = .default
     var onLayoutStyleChange: (() -> Void)? = nil
+    var onArtDirectionSlidesChanged: (([LyricSlide]) -> Void)? = nil
 
     @State private var previewSlideIndex = 0
     @State private var animationApplyScope: AnimationApplyScope = .allSlides
@@ -27,6 +28,9 @@ struct GlobalStyleEditorContent: View {
     @State private var isAnimationPreviewPlaying = true
     @State private var transitionReplayToken = 0
     @State private var transitionSettingsReplayTask: Task<Void, Never>?
+    @State private var artDirectionNote: String?
+    @State private var sampleDirection: SlideTypographyDirection?
+    @State private var sampleAnimation = SlideAnimationProfile()
 
     private var lyricSlides: [LyricSlide] {
         slides?.wrappedValue ?? []
@@ -160,7 +164,7 @@ struct GlobalStyleEditorContent: View {
                 scopeLabel: usesLyricSlides ? "Lyric Preview" : "Sample Preview",
                 compact: true,
                 backgroundStyle: .settingsDefault(defaultBackgroundSettings),
-                animationProfile: animationProfileBinding.wrappedValue,
+                animationProfile: displayedAnimationProfile,
                 selectedTransitionTarget: selectedTransitionTarget,
                 selectedEffectTarget: selectedEffectTarget,
                 selectedFontSizeTarget: selectedFontSizeTarget,
@@ -169,7 +173,7 @@ struct GlobalStyleEditorContent: View {
                 showsAnimations: isAnimationPreviewPlaying,
                 isInteractive: true,
                 transitionReplayToken: transitionReplayToken,
-                skipsTransitionOnSlideChange: usesLyricSlides,
+                skipsTransitionOnSlideChange: usesLyricSlides && displayedTypographyDirection == nil,
                 onWordTap: handleWordTap,
                 onTransitionReplay: replayTransitionPreview,
                 editableStyle: previewStyleBinding,
@@ -177,20 +181,35 @@ struct GlobalStyleEditorContent: View {
                     if editsSharedStyle {
                         onLayoutStyleChange?()
                     }
-                }
+                },
+                typographyDirection: displayedTypographyDirection,
+                artDirectionCaption: artDirectionNote,
+                onInspectArtDirection: inspectAutomaticDirection,
+                onGenerateArtDirection: artDirect
             )
+            .onChange(of: previewSlideIndex) { _, _ in
+                artDirectionNote = nil
+            }
         } content: {
             VStack(alignment: .leading, spacing: 24) {
                 if usesLyricSlides {
                     TextStyleSlidePreviewNavigator(
                         slides: lyricSlides,
                         language: language,
-                        selectedIndex: $previewSlideIndex
+                        selectedIndex: $previewSlideIndex,
+                        onArtDirectSlide: artDirectSlide
                     )
 
-                    if let currentSlide, currentSlide.style != nil {
+                    if let currentSlide, currentSlide.typographyDirection != nil {
                         Label(
-                            "This slide uses a custom style. Typography controls below edit the global default.",
+                            L10n.ArtDirection.slideTypographyHint,
+                            systemImage: "textformat.size"
+                        )
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                    } else if let currentSlide, currentSlide.style != nil {
+                        Label(
+                            L10n.ArtDirection.customStyleNote,
                             systemImage: "textformat.size"
                         )
                         .font(.caption)
@@ -206,13 +225,13 @@ struct GlobalStyleEditorContent: View {
                 )
 
                 SlideStyleControlsView(
-                    style: $style,
+                    style: typographyStyleBinding,
                     showsMaxLinesStepper: true,
                     selectedWordTarget: selectedFontSizeTarget,
                     wordFontSizeOverrides: wordFontSizeOverridesBinding,
-                    onMaxLinesPerSlideChange: onLayoutStyleChange,
-                    onFontSizeChange: onLayoutStyleChange,
-                    onLayoutStyleChange: onLayoutStyleChange
+                    onMaxLinesPerSlideChange: editsSharedStyle ? onLayoutStyleChange : nil,
+                    onFontSizeChange: editsSharedStyle ? onLayoutStyleChange : nil,
+                    onLayoutStyleChange: editsSharedStyle ? onLayoutStyleChange : nil
                 )
 
                 GroupBox("Text Animations") {
@@ -297,6 +316,118 @@ struct GlobalStyleEditorContent: View {
                 replayTransitionPreview()
             }
         }
+    }
+
+    private var displayedTypographyDirection: SlideTypographyDirection? {
+        if let currentSlide {
+            return currentSlide.typographyDirection
+        }
+        return sampleDirection
+    }
+
+    private var displayedAnimationProfile: SlideAnimationProfile {
+        if let currentSlide, currentSlide.typographyDirection != nil {
+            return currentSlide.animationProfile ?? SlideAnimationProfile()
+        }
+        if !usesLyricSlides, sampleDirection != nil {
+            return sampleAnimation
+        }
+        return animationProfileBinding.wrappedValue
+    }
+
+    /// Font and weight edits on a generated slide replace the per-word face so the picker wins.
+    private var typographyStyleBinding: Binding<SlideTextStyle> {
+        let base: Binding<SlideTextStyle> = editsSharedStyle ? $style : previewStyleBinding
+        return Binding(
+            get: { base.wrappedValue },
+            set: { newValue in
+                let previous = base.wrappedValue
+                base.wrappedValue = newValue
+                guard !editsSharedStyle else { return }
+                clearGeneratedFaceOverrides(
+                    familyChanged: previous.fontFamily != newValue.fontFamily,
+                    weightChanged: previous.fontWeight != newValue.fontWeight
+                )
+            }
+        )
+    }
+
+    private func clearGeneratedFaceOverrides(familyChanged: Bool, weightChanged: Bool) {
+        guard familyChanged || weightChanged,
+              let slides,
+              slides.wrappedValue.indices.contains(previewSlideIndex),
+              var direction = slides.wrappedValue[previewSlideIndex].typographyDirection
+        else { return }
+        direction.poses = direction.poses.map { pose in
+            var pose = pose
+            if familyChanged { pose.fontFamily = nil }
+            if weightChanged { pose.fontWeight = nil }
+            return pose
+        }
+        slides.wrappedValue[previewSlideIndex].typographyDirection = direction
+    }
+
+    private func inspectAutomaticDirection() {
+        if let direction = displayedTypographyDirection {
+            artDirectionNote = L10n.ArtDirection.recipeTitle(for: direction.recipeID)
+        } else {
+            artDirectionNote = L10n.ArtDirection.inspectEmpty
+        }
+        replayTransitionPreview()
+    }
+
+    private func artDirect(mood: LyricMotionMood) {
+        if var slides, !slides.wrappedValue.isEmpty {
+            var values = slides.wrappedValue
+            KineticTypographyDirector.apply(
+                mood: mood,
+                to: &values,
+                fallbackStyle: style
+            )
+            slides.wrappedValue = values
+            if previewSlideIndex >= values.count {
+                previewSlideIndex = max(0, values.count - 1)
+            }
+            animationApplyScope = .currentSlide
+            sampleDirection = nil
+            onArtDirectionSlidesChanged?(values)
+            style.maxLinesPerSlide = 1
+        } else {
+            var sample = [
+                LyricSlide(
+                    order: 0,
+                    text: previewText.isEmpty ? "Amazing grace" : previewText,
+                    tag: .verse
+                )
+            ]
+            KineticTypographyDirector.apply(mood: mood, to: &sample, fallbackStyle: style)
+            if let designed = sample.first {
+                if let designedStyle = designed.style {
+                    style = designedStyle
+                }
+                sampleAnimation = designed.animationProfile ?? SlideAnimationProfile()
+                sampleDirection = designed.typographyDirection
+                lyricDefaultAnimationBinding.wrappedValue = sampleAnimation
+            }
+        }
+        artDirectionNote = displayedTypographyDirection.map {
+            L10n.ArtDirection.recipeTitle(for: $0.recipeID)
+        }
+        replayTransitionPreview()
+    }
+
+    private func artDirectSlide(index: Int, mood: LyricMotionMood) {
+        guard var slides, slides.wrappedValue.indices.contains(index) else { return }
+        var slide = slides.wrappedValue[index]
+        KineticTypographyDirector.restyle(&slide, mood: mood, fallbackStyle: style)
+        slides.wrappedValue[index] = slide
+        previewSlideIndex = index
+        animationApplyScope = .currentSlide
+        sampleDirection = nil
+        artDirectionNote = slide.typographyDirection.map {
+            L10n.ArtDirection.recipeTitle(for: $0.recipeID)
+        }
+        replayTransitionPreview()
     }
 
     private func replayTransitionPreview() {

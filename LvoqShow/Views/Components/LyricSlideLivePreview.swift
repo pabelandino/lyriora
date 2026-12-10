@@ -34,6 +34,10 @@ struct LyricSlideLivePreview: View {
     var onTransitionReplay: (() -> Void)? = nil
     var editableStyle: Binding<SlideTextStyle>? = nil
     var onTextFrameFontCommitted: (() -> Void)? = nil
+    var typographyDirection: SlideTypographyDirection? = nil
+    var artDirectionCaption: String? = nil
+    var onInspectArtDirection: (() -> Void)? = nil
+    var onGenerateArtDirection: ((LyricMotionMood) -> Void)? = nil
 
     @Environment(\.previewContainerSize) private var previewContainerSize
     @State private var isAdjustingTextFrame = false
@@ -135,6 +139,9 @@ struct LyricSlideLivePreview: View {
                     shape.strokeBorder(Color.primary.opacity(0.18), lineWidth: 1.5)
                 }
             }
+            .overlay(alignment: .topLeading) {
+                artDirectionOverlay
+            }
             .overlay(alignment: .topTrailing) {
                 if let onTransitionReplay, animationProfile.hasTransition {
                     Button(action: onTransitionReplay) {
@@ -149,6 +156,18 @@ struct LyricSlideLivePreview: View {
                     .help("Replay transition")
                 }
             }
+        }
+    }
+
+    @ViewBuilder
+    private var artDirectionOverlay: some View {
+        if let onInspectArtDirection, let onGenerateArtDirection {
+            TextStyleArtDirectionControls(
+                caption: artDirectionCaption,
+                onInspect: onInspectArtDirection,
+                onGenerate: onGenerateArtDirection
+            )
+            .padding(10)
         }
     }
 
@@ -347,6 +366,7 @@ struct LyricSlideLivePreview: View {
                     suppressesMotionEffects: isAdjustingTextFrame,
                     scalesToFitWidth: activeConfiguration.isAdaptiveScalingEnabled,
                     wordFontSizeOverrides: wordFontSizeOverrides,
+                    typographyDirection: typographyDirection,
                     selectedFontSizeTarget: selectedFontSizeTarget,
                     onSelectionTap: onWordTap
                 )

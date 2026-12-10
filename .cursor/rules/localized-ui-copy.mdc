@@ -1,0 +1,14 @@
+---
+description: User-facing controls and windows must ship in English, Spanish, and Portuguese.
+alwaysApply: true
+---
+
+# Localized UI copy
+
+Every control, window, alert, menu, help tip, and empty state the user can read must exist in English, Spanish, and Portuguese.
+
+- Add the key to `LvoqShow/Localization/Localizable.xcstrings` with `en`, `es`, and `pt` before using it.
+- Read it through `L10n` with `AppLocalization.resolvedLocale`, so the in-app language matches the system language.
+- SwiftUI string literals such as `Text("Save")` only count once that exact key has all three languages in the catalog.
+- Do not hardcode Spanish or English in a view, button, picker label, or dialog.
+- Comments in code stay in English. This rule is about text the user sees.

@@ -35,6 +35,9 @@ struct LyricEditorView: View {
     @State private var showSaveThemePrompt = false
     @State private var themeNameDraft = ""
     @State private var suppressMaxLinesReparse = true
+    /// Art direction rewrites the slides itself. The next max-lines update must
+    /// not rebuild them and collapse the song back into the first phrase.
+    @State private var skipNextLayoutRechunk = false
 
     private let contentMaxWidth: CGFloat = 700
     private let sidebarWidth: CGFloat = 280
@@ -115,6 +118,7 @@ struct LyricEditorView: View {
             saveThemeAndLyric: saveThemeAndLyric,
             performSaveLyric: performSaveLyric,
             suppressMaxLinesReparse: suppressMaxLinesReparse,
+            skipNextLayoutRechunk: $skipNextLayoutRechunk,
             rechunkSlides: rechunkSlides,
             style: styleProfile.defaultStyle
         ))
@@ -141,6 +145,7 @@ struct LyricEditorView: View {
                 saveThemeAndLyric: saveThemeAndLyric,
                 performSaveLyric: performSaveLyric,
                 suppressMaxLinesReparse: suppressMaxLinesReparse,
+                skipNextLayoutRechunk: $skipNextLayoutRechunk,
                 rechunkSlides: rechunkSlides,
                 style: styleProfile.defaultStyle
             ))
@@ -379,7 +384,11 @@ struct LyricEditorView: View {
             slides: $slides,
             language: language,
             defaultBackgroundSettings: viewModel.settings.defaultBackground,
-            onLayoutStyleChange: rechunkSlides
+            onLayoutStyleChange: rechunkSlides,
+            onArtDirectionSlidesChanged: { newSlides in
+                skipNextLayoutRechunk = styleProfile.defaultStyle.maxLinesPerSlide != 1
+                sourceSections = LyricImportParser.sections(from: newSlides)
+            }
         )
     }
 
@@ -771,6 +780,7 @@ private struct LyricEditorLifecycleModifier: ViewModifier {
     let saveThemeAndLyric: () -> Void
     let performSaveLyric: () -> Void
     let suppressMaxLinesReparse: Bool
+    @Binding var skipNextLayoutRechunk: Bool
     let rechunkSlides: () -> Void
     let style: SlideTextStyle
 
@@ -800,6 +810,10 @@ private struct LyricEditorLifecycleModifier: ViewModifier {
                 )
             }
             .onChange(of: style.maxLinesPerSlide) { _, _ in
+                if skipNextLayoutRechunk {
+                    skipNextLayoutRechunk = false
+                    return
+                }
                 guard !suppressMaxLinesReparse else { return }
                 rechunkSlides()
             }

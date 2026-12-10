@@ -36,7 +36,8 @@ enum LyricSlideMetadataPreservation {
                     simplePlaySectionID: previous.simplePlaySectionID,
                     backgroundMediaAssetID: previous.backgroundMediaAssetID,
                     importedBackgroundMediaAssetID: previous.importedBackgroundMediaAssetID,
-                    proPresenterLabel: previous.proPresenterLabel ?? newSlide.proPresenterLabel
+                    proPresenterLabel: previous.proPresenterLabel ?? newSlide.proPresenterLabel,
+                    typographyDirection: previous.typographyDirection
                 )
             }
 
@@ -48,6 +49,7 @@ enum LyricSlideMetadataPreservation {
             merged.backgroundMediaAssetID = previous.backgroundMediaAssetID
             merged.importedBackgroundMediaAssetID = previous.importedBackgroundMediaAssetID
             merged.proPresenterLabel = previous.proPresenterLabel ?? newSlide.proPresenterLabel
+            merged.typographyDirection = previous.typographyDirection
             return merged
         }
     }

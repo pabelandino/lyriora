@@ -107,6 +107,11 @@ enum PresentationFontWeight: String, Codable, CaseIterable, Identifiable, Sendab
     var id: String { rawValue }
 
     var label: String {
-        rawValue.capitalized
+        switch self {
+        case .regular: L10n.TextStyle.weightRegular
+        case .medium: L10n.TextStyle.weightMedium
+        case .semibold: L10n.TextStyle.weightSemibold
+        case .bold: L10n.TextStyle.weightBold
+        }
     }
 }

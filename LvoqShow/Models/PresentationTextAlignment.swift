@@ -15,9 +15,9 @@ enum PresentationTextHorizontalAlignment: String, Codable, CaseIterable, Identif
 
     var label: String {
         switch self {
-        case .leading: "Left"
-        case .center: "Center"
-        case .trailing: "Right"
+        case .leading: L10n.TextStyle.alignLeft
+        case .center: L10n.TextStyle.alignCenter
+        case .trailing: L10n.TextStyle.alignRight
         }
     }
 
@@ -47,9 +47,9 @@ enum PresentationTextVerticalAlignment: String, Codable, CaseIterable, Identifia
 
     var label: String {
         switch self {
-        case .top: "Top"
-        case .center: "Middle"
-        case .bottom: "Bottom"
+        case .top: L10n.TextStyle.alignTop
+        case .center: L10n.TextStyle.alignMiddle
+        case .bottom: L10n.TextStyle.alignBottom
         }
     }
 
