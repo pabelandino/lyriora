@@ -17,6 +17,8 @@ struct AnimatedPresentationText: View {
     var isAnimating: Bool = true
     var animationQuality: PresentationAnimationQuality = .preview
     var isInteractive: Bool = false
+    /// Drops enter motion and pro effects so a layout drag edits the resting frame.
+    var suppressesMotionEffects: Bool = false
     var scalesToFitWidth: Bool = false
     var wordFontSizeOverrides: [WordFontSizeOverride] = []
     var selectedFontSizeTarget: TextAnimationTarget? = nil
@@ -39,6 +41,7 @@ struct AnimatedPresentationText: View {
         isAnimating: Bool = true,
         animationQuality: PresentationAnimationQuality = .preview,
         isInteractive: Bool = false,
+        suppressesMotionEffects: Bool = false,
         scalesToFitWidth: Bool = false,
         wordFontSizeOverrides: [WordFontSizeOverride] = [],
         selectedFontSizeTarget: TextAnimationTarget? = nil,
@@ -55,6 +58,7 @@ struct AnimatedPresentationText: View {
         self.isAnimating = isAnimating
         self.animationQuality = animationQuality
         self.isInteractive = isInteractive
+        self.suppressesMotionEffects = suppressesMotionEffects
         self.scalesToFitWidth = scalesToFitWidth
         self.wordFontSizeOverrides = wordFontSizeOverrides
         self.selectedFontSizeTarget = selectedFontSizeTarget
@@ -89,7 +93,8 @@ struct AnimatedPresentationText: View {
     }
 
     private var shouldRunEffectTimeline: Bool {
-        isAnimating
+        !suppressesMotionEffects
+            && isAnimating
             && !reduceMotion
             && allowsEffectTimelineUpdates
             && animationProfile.hasPersistentEffects
@@ -252,7 +257,7 @@ struct AnimatedPresentationText: View {
             paragraphIndex: paragraphIndex,
             parsed: parsed
         )
-        let effectKind = resolvedEffect?.kind ?? .none
+        let effectKind = suppressesMotionEffects ? TextAnimationKind.none : (resolvedEffect?.kind ?? .none)
         let segmentIndex = animationProfile.effectSegmentIndex(
             lineIndex: lineIndex,
             wordIndex: wordIndex,
@@ -271,7 +276,7 @@ struct AnimatedPresentationText: View {
             paragraphIndex: paragraphIndex,
             parsed: parsed
         )
-        let transitionKind = resolvedTransition?.kind ?? .none
+        let transitionKind = suppressesMotionEffects ? TextAnimationKind.none : (resolvedTransition?.kind ?? .none)
         let transitionIntensity = resolvedTransition?.intensity ?? animationProfile.transitionIntensity
         let transitionSpeed = resolvedTransition?.speed ?? animationProfile.transitionSpeed
         let transitionSegmentIndex = animationProfile.transitionSegmentIndex(

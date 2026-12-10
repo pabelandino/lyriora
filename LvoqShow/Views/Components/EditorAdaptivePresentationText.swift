@@ -39,8 +39,12 @@ struct EditorAdaptivePresentationText: View {
 
     var body: some View {
         let activeConfiguration = resolvedConfiguration
-        let insets = activeConfiguration.contentInsets(for: containerSize)
-        let availableSize = activeConfiguration.availableTextSize(in: containerSize)
+        let fittingSize = TextFrameGeometry.fittingSize(
+            canvas: containerSize,
+            textFrame: activeConfiguration.textFrame,
+            horizontalPaddingRatio: activeConfiguration.horizontalPaddingRatio,
+            verticalPaddingRatio: activeConfiguration.verticalPaddingRatio
+        )
 
         let fontSize: CGFloat = {
             switch sizing {
@@ -50,28 +54,38 @@ struct EditorAdaptivePresentationText: View {
                 }
                 return PresentationTextMeasurer.fittingFontSize(
                     text: displayText,
-                    in: availableSize,
+                    in: fittingSize,
                     configuration: activeConfiguration
                 )
             case .scaledApproximation:
                 return PresentationTextMeasurer.fittingFontSize(
                     text: displayText,
-                    in: availableSize,
+                    in: fittingSize,
                     configuration: activeConfiguration
                 )
             }
         }()
-
-        ExplicitLinePresentationText(
-            lines: lines,
+        let metrics = TextFrameGeometry.metrics(
+            text: displayText,
             fontSize: fontSize,
             configuration: activeConfiguration,
-            availableSize: availableSize,
-            scalesToFitWidth: activeConfiguration.isAdaptiveScalingEnabled
+            canvas: containerSize
         )
-        .id("\(fontSize)-\(sizing)-\(containerSize.width)-\(containerSize.height)")
-        .padding(insets)
-        .frame(width: containerSize.width, height: containerSize.height, alignment: activeConfiguration.contentAlignment)
+
+        SlideTextBlockPosition(
+            metrics: metrics,
+            canvasSize: containerSize,
+            alignment: activeConfiguration.contentAlignment
+        ) {
+            ExplicitLinePresentationText(
+                lines: lines,
+                fontSize: fontSize,
+                configuration: activeConfiguration,
+                availableSize: metrics.boxSize,
+                scalesToFitWidth: activeConfiguration.isAdaptiveScalingEnabled
+            )
+        }
+        .id("\(fontSize)-\(sizing)-\(containerSize.width)-\(containerSize.height)-\(activeConfiguration.textFrame)")
     }
 }
 

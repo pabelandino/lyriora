@@ -33,6 +33,10 @@ struct TextAnimationEditorSection: View {
                 applyScopePicker(scope: animationApplyScope)
             }
 
+            TextAnimationPresetPicker(animationProfile: $animationProfile) {
+                onTransitionReplayRequested?()
+            }
+
             if animationProfile.hasAnimations {
                 animationResetToolbar
             }
@@ -161,8 +165,8 @@ struct TextAnimationEditorSection: View {
             .pickerStyle(.segmented)
 
             Text(scope.wrappedValue == .currentSlide
-                ? "Style and transitions apply only to the selected slide."
-                : "Style and transitions apply to every slide in this lyric.")
+                ? "Styles and transitions apply only to the selected slide. Text placement stays on the frame."
+                : "Styles and transitions apply to every slide in this lyric. Text placement stays on the frame.")
                 .font(.caption2)
                 .foregroundStyle(.secondary)
         }

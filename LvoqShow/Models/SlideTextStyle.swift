@@ -42,6 +42,7 @@ struct SlideTextStyle: Codable, Equatable, Sendable {
     var shadowYOffset: Double
     var horizontalAlignment: PresentationTextHorizontalAlignment
     var verticalAlignment: PresentationTextVerticalAlignment
+    var textFrame: SlideTextFrame
 
     static let `default` = SlideTextStyle(
         isAdaptiveScalingEnabled: false,
@@ -61,7 +62,8 @@ struct SlideTextStyle: Codable, Equatable, Sendable {
         shadowOpacity: 1,
         shadowYOffset: 4,
         horizontalAlignment: .center,
-        verticalAlignment: .center
+        verticalAlignment: .center,
+        textFrame: .automatic
     )
 
     static let previewDefault = SlideTextStyle(
@@ -80,7 +82,8 @@ struct SlideTextStyle: Codable, Equatable, Sendable {
         shadowOpacity: 1,
         shadowYOffset: 2,
         horizontalAlignment: .center,
-        verticalAlignment: .center
+        verticalAlignment: .center,
+        textFrame: .automatic
     )
 
     enum CodingKeys: String, CodingKey {
@@ -89,6 +92,7 @@ struct SlideTextStyle: Codable, Equatable, Sendable {
         case horizontalPaddingRatio, verticalPaddingRatio, lineSpacing
         case maxLinesPerSlide, shadowEnabled, shadowColor, shadowRadius
         case shadowOpacity, shadowYOffset, horizontalAlignment, verticalAlignment
+        case textFrame
     }
 
     init(
@@ -109,7 +113,8 @@ struct SlideTextStyle: Codable, Equatable, Sendable {
         shadowOpacity: Double,
         shadowYOffset: Double,
         horizontalAlignment: PresentationTextHorizontalAlignment = .center,
-        verticalAlignment: PresentationTextVerticalAlignment = .center
+        verticalAlignment: PresentationTextVerticalAlignment = .center,
+        textFrame: SlideTextFrame = .automatic
     ) {
         self.isAdaptiveScalingEnabled = isAdaptiveScalingEnabled
         self.minFontSize = minFontSize
@@ -129,6 +134,7 @@ struct SlideTextStyle: Codable, Equatable, Sendable {
         self.shadowYOffset = shadowYOffset
         self.horizontalAlignment = horizontalAlignment
         self.verticalAlignment = verticalAlignment
+        self.textFrame = textFrame
     }
 
     init(from decoder: Decoder) throws {
@@ -163,6 +169,7 @@ struct SlideTextStyle: Codable, Equatable, Sendable {
             PresentationTextVerticalAlignment.self,
             forKey: .verticalAlignment
         ) ?? .center
+        textFrame = try container.decodeIfPresent(SlideTextFrame.self, forKey: .textFrame) ?? .automatic
     }
 
     func encode(to encoder: Encoder) throws {
@@ -185,6 +192,7 @@ struct SlideTextStyle: Codable, Equatable, Sendable {
         try container.encode(shadowYOffset, forKey: .shadowYOffset)
         try container.encode(horizontalAlignment, forKey: .horizontalAlignment)
         try container.encode(verticalAlignment, forKey: .verticalAlignment)
+        try container.encode(textFrame, forKey: .textFrame)
     }
 }
 

@@ -23,18 +23,33 @@ struct AdaptivePresentationText: View {
 
     var body: some View {
         GeometryReader { geometry in
-            let insets = configuration.contentInsets(for: geometry.size)
-            let availableSize = configuration.availableTextSize(in: geometry.size)
-
+            let canvas = geometry.size
+            let fittingSize = TextFrameGeometry.fittingSize(
+                canvas: canvas,
+                textFrame: configuration.textFrame,
+                horizontalPaddingRatio: configuration.horizontalPaddingRatio,
+                verticalPaddingRatio: configuration.verticalPaddingRatio
+            )
             let fontSize = configuration.isAdaptiveScalingEnabled
                 ? PresentationTextMeasurer.fittingFontSize(
                     text: text,
-                    in: availableSize,
+                    in: fittingSize,
                     configuration: configuration
                 )
                 : configuration.maxFontSize
+            let metrics = TextFrameGeometry.metrics(
+                text: text,
+                fontSize: fontSize,
+                configuration: configuration,
+                canvas: canvas,
+                wordFontSizeOverrides: wordFontSizeOverrides
+            )
 
-            Group {
+            SlideTextBlockPosition(
+                metrics: metrics,
+                canvasSize: canvas,
+                alignment: configuration.contentAlignment
+            ) {
                 if animationProfile.hasAnimations || !wordFontSizeOverrides.isEmpty {
                     SlideTransitionTextContainer(
                         slideID: slideID,
@@ -47,7 +62,7 @@ struct AdaptivePresentationText: View {
                         AnimatedPresentationText(
                             text: displayedText,
                             configuration: configuration,
-                            availableSize: availableSize,
+                            availableSize: metrics.boxSize,
                             fontSize: fontSize,
                             animationProfile: animationProfile,
                             transitionState: transitionState,
@@ -62,13 +77,11 @@ struct AdaptivePresentationText: View {
                         lines: lines,
                         fontSize: fontSize,
                         configuration: configuration,
-                        availableSize: availableSize,
+                        availableSize: metrics.boxSize,
                         scalesToFitWidth: configuration.isAdaptiveScalingEnabled
                     )
                 }
             }
-            .padding(insets)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
         }
     }
 }

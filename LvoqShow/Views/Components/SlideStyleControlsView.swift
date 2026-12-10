@@ -104,7 +104,10 @@ struct SlideStyleControlsView: View {
                 }
             }
             .pickerStyle(.segmented)
-            .onChange(of: style.horizontalAlignment) { _, _ in onLayoutStyleChange?() }
+            .onChange(of: style.horizontalAlignment) { _, _ in
+                style.textFrame = .automatic
+                onLayoutStyleChange?()
+            }
 
             Picker("Vertical", selection: $style.verticalAlignment) {
                 ForEach(PresentationTextVerticalAlignment.allCases) { alignment in
@@ -112,11 +115,21 @@ struct SlideStyleControlsView: View {
                 }
             }
             .pickerStyle(.segmented)
-            .onChange(of: style.verticalAlignment) { _, _ in onLayoutStyleChange?() }
+            .onChange(of: style.verticalAlignment) { _, _ in
+                style.textFrame = .automatic
+                onLayoutStyleChange?()
+            }
 
-            Text("Tip: add `::layout:top::` on the first line of slide text for quick presets.")
+            Text("Drag the text in the preview to place it. Alignment resets that placement. Add `::layout:top::` on the first line for a quick preset.")
                 .font(.caption2)
                 .foregroundStyle(.tertiary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            if style.textFrame.isCustomPlacement || style.textFrame.widthRatio != nil {
+                Button("Reset text position", action: resetTextFrame)
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
+            }
 
             Stepper(
                 "Horizontal margin: \(Int(style.horizontalPaddingRatio * 100))%",
@@ -148,6 +161,11 @@ struct SlideStyleControlsView: View {
                 }
             }
         }
+    }
+
+    private func resetTextFrame() {
+        style.textFrame = .automatic
+        onLayoutStyleChange?()
     }
 
     @ViewBuilder

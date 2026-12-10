@@ -46,10 +46,39 @@ struct GlobalStyleEditorContent: View {
     }
 
     private var previewStyle: SlideTextStyle {
-        if let currentSlide, let styleProfile {
-            return styleProfile.wrappedValue.resolvedStyle(for: currentSlide)
+        previewStyleBinding.wrappedValue
+    }
+
+    private var previewStyleBinding: Binding<SlideTextStyle> {
+        if let slides,
+           slides.wrappedValue.indices.contains(previewSlideIndex),
+           slides.wrappedValue[previewSlideIndex].style != nil {
+            return Binding(
+                get: { slides.wrappedValue[previewSlideIndex].style ?? style },
+                set: { slides.wrappedValue[previewSlideIndex].style = $0 }
+            )
         }
-        return style
+
+        if let styleProfile,
+           let tag = currentSlide?.tag.rawValue,
+           styleProfile.wrappedValue.tagStyles[tag] != nil {
+            return Binding(
+                get: { styleProfile.wrappedValue.tagStyles[tag] ?? style },
+                set: { styleProfile.wrappedValue.tagStyles[tag] = $0 }
+            )
+        }
+
+        return $style
+    }
+
+    private var editsSharedStyle: Bool {
+        if currentSlide?.style != nil { return false }
+        if let styleProfile,
+           let tag = currentSlide?.tag.rawValue,
+           styleProfile.wrappedValue.tagStyles[tag] != nil {
+            return false
+        }
+        return true
     }
 
     private var previewAnimationProfile: SlideAnimationProfile {
@@ -142,7 +171,13 @@ struct GlobalStyleEditorContent: View {
                 transitionReplayToken: transitionReplayToken,
                 skipsTransitionOnSlideChange: usesLyricSlides,
                 onWordTap: handleWordTap,
-                onTransitionReplay: replayTransitionPreview
+                onTransitionReplay: replayTransitionPreview,
+                editableStyle: previewStyleBinding,
+                onTextFrameFontCommitted: {
+                    if editsSharedStyle {
+                        onLayoutStyleChange?()
+                    }
+                }
             )
         } content: {
             VStack(alignment: .leading, spacing: 24) {
