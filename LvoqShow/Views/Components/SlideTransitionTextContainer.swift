@@ -25,6 +25,9 @@ struct SlideTransitionTextContainer<Content: View>: View {
     @State private var settingsReplayTask: Task<Void, Never>?
     @State private var transitionGeneration = 0
     @State private var lastPresentationToken = 0
+    /// Slide changes already start one entrance. A speed or stagger change in
+    /// that same update must not schedule a second one.
+    @State private var suppressSettingsReplay = false
 
     init(
         slideID: UUID,
@@ -48,6 +51,7 @@ struct SlideTransitionTextContainer<Content: View>: View {
         self.content = content
         _activeSlideID = State(initialValue: slideID)
         _displayedText = State(initialValue: text)
+        _enterProgress = State(initialValue: playsTransition && !skipsTransitionOnSlideChange ? 0 : 1)
         _lastPresentationToken = State(initialValue: presentationToken)
     }
 
@@ -74,8 +78,16 @@ struct SlideTransitionTextContainer<Content: View>: View {
         return .easeOut(duration: enterDuration)
     }
 
+    /// A new slide must not paint its settled text before `onChange` resets the entrance.
+    private var renderedEnterProgress: Double {
+        guard playsTransition, !skipsTransitionOnSlideChange, slideID != activeSlideID else {
+            return enterProgress
+        }
+        return 0
+    }
+
     private var transitionState: SlideTransitionState {
-        SlideTransitionState(enterProgress: enterProgress, isExiting: isExiting)
+        SlideTransitionState(enterProgress: renderedEnterProgress, isExiting: isExiting)
     }
 
     var body: some View {
@@ -103,11 +115,11 @@ struct SlideTransitionTextContainer<Content: View>: View {
                 scheduleReplayEnter()
             }
             .onChange(of: transitionSpeed) { _, _ in
-                guard playsTransition else { return }
+                guard playsTransition, !suppressSettingsReplay else { return }
                 scheduleDebouncedSettingsReplay()
             }
             .onChange(of: transitionWordStagger) { _, _ in
-                guard playsTransition else { return }
+                guard playsTransition, !suppressSettingsReplay else { return }
                 scheduleReplayEnter()
             }
             .onChange(of: presentationToken) { _, newToken in
@@ -149,9 +161,18 @@ struct SlideTransitionTextContainer<Content: View>: View {
         guard playsTransition, !skipsTransitionOnSlideChange else {
             cancelTransitionWork()
             enterProgress = 1
+            holdSettingsReplayForSlideChange()
             return
         }
+        holdSettingsReplayForSlideChange()
         scheduleReplayEnter()
+    }
+
+    private func holdSettingsReplayForSlideChange() {
+        suppressSettingsReplay = true
+        Task { @MainActor in
+            suppressSettingsReplay = false
+        }
     }
 
     private func scheduleSlideChange(to newID: UUID, text newText: String) {

@@ -15,8 +15,8 @@ enum LyricEditorNavigationOption: Equatable, Hashable, Identifiable {
 
     var title: String {
         switch self {
-        case .lyrics: "Lyrics"
-        case .typography: "Text Style"
+        case .lyrics: L10n.LyricEditor.lyrics
+        case .typography: L10n.LyricEditor.textStyle
         }
     }
 

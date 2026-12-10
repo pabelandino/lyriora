@@ -109,4 +109,78 @@ enum L10n {
             String(localized: key, table: table, locale: AppLocalization.resolvedLocale)
         }
     }
+
+    enum Common {
+        static var cancel: String { string("common.cancel") }
+        static var save: String { string("common.save") }
+        static var ok: String { string("common.ok") }
+
+        private static func string(_ key: String.LocalizationValue) -> String {
+            String(localized: key, table: table, locale: AppLocalization.resolvedLocale)
+        }
+    }
+
+    enum LyricEditor {
+        static var editTitle: String { string("lyricEditor.editTitle") }
+        static var newTitle: String { string("lyricEditor.newTitle") }
+        static var saveHint: String { string("lyricEditor.saveHint") }
+        static var lyrics: String { string("lyricEditor.nav.lyrics") }
+        static var textStyle: String { string("lyricEditor.nav.textStyle") }
+        static var styleSection: String { string("lyricEditor.style.section") }
+        static var customStyle: String { string("lyricEditor.style.custom") }
+        static var openTextStyle: String { string("lyricEditor.style.open") }
+        static var title: String { string("lyricEditor.field.title") }
+        static var titlePlaceholder: String { string("lyricEditor.field.titlePlaceholder") }
+        static var artist: String { string("lyricEditor.field.artist") }
+        static var artistPlaceholder: String { string("lyricEditor.field.artistPlaceholder") }
+        static var pasteLyrics: String { string("lyricEditor.paste") }
+        static var pasteHelp: String { string("lyricEditor.pasteHelp") }
+        static var slides: String { string("lyricEditor.slides") }
+        static var slidesEmpty: String { string("lyricEditor.slidesEmpty") }
+        static var customSlide: String { string("lyricEditor.slide.custom") }
+        static var emptySlide: String { string("lyricEditor.slide.empty") }
+        static var revealSlideHelp: String { string("lyricEditor.slide.revealHelp") }
+        static var source: String { string("lyricEditor.source") }
+        static var sourcePlaceholder: String { string("lyricEditor.sourcePlaceholder") }
+        static var updateSlides: String { string("lyricEditor.updateSlides") }
+        static var importError: String { string("lyricEditor.importError") }
+
+        static func sourceHelp(maxLines: Int) -> String {
+            String(
+                format: string("lyricEditor.source.help"),
+                locale: AppLocalization.resolvedLocale,
+                maxLines
+            )
+        }
+
+        static func slideAccessibility(number: Int, section: String, excerpt: String) -> String {
+            String(
+                format: string("lyricEditor.slide.accessibility"),
+                locale: AppLocalization.resolvedLocale,
+                number,
+                section,
+                excerpt
+            )
+        }
+
+        private static func string(_ key: String.LocalizationValue) -> String {
+            String(localized: key, table: table, locale: AppLocalization.resolvedLocale)
+        }
+    }
+
+    enum ThemePrompt {
+        static var title: String { string("themePrompt.title") }
+        static var save: String { string("themePrompt.save") }
+        static var name: String { string("themePrompt.name") }
+        static var namePlaceholder: String { string("themePrompt.namePlaceholder") }
+        static var defaultName: String { string("themePrompt.defaultName") }
+        static var lyricMessage: String { string("themePrompt.lyricMessage") }
+        static var saveLyricOnly: String { string("themePrompt.saveLyricOnly") }
+        static var exitMessage: String { string("themePrompt.exitMessage") }
+        static var dontSave: String { string("themePrompt.dontSave") }
+
+        private static func string(_ key: String.LocalizationValue) -> String {
+            String(localized: key, table: table, locale: AppLocalization.resolvedLocale)
+        }
+    }
 }
