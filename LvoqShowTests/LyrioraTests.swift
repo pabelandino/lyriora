@@ -6,9 +6,9 @@
 //
 
 import Testing
-@testable import Lyriora
+@testable import LvoqShow
 
-struct LyrioraTests {
+struct LvoqShowTests {
 
     @Test func parseSections_respectsUnicodeLineSeparatorsFromWebClipboard() {
         let lineBreak = "\u{2028}"

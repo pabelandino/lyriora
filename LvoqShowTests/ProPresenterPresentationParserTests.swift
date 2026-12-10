@@ -5,7 +5,7 @@
 
 import Foundation
 import Testing
-@testable import Lyriora
+@testable import LvoqShow
 
 struct ProPresenterPresentationParserTests {
     private func fixtureURL(_ name: String) -> URL {

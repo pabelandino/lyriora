@@ -345,7 +345,8 @@ struct YouTubeThumbnailView: View {
         }
         .task(id: videoID) {
             let url = YouTubeLinkParser.thumbnailURL(for: videoID)
-            if let cached = LocalImageCache.entry(for: url) {
+            let thumbnailBudget = LocalImageDecoder.Tier.thumbnail.maxPixelSize
+            if let cached = LocalImageCache.entry(for: url, maxPixelSize: thumbnailBudget) {
                 image = cached.image
                 return
             }
@@ -354,7 +355,12 @@ struct YouTubeThumbnailView: View {
                   let platformImage = platformImage(from: data) else { return }
 
             let swiftImage = Image(platformImage: platformImage)
-            LocalImageCache.store(image: swiftImage, size: .zero, for: url)
+            LocalImageCache.store(
+                image: swiftImage,
+                size: .zero,
+                for: url,
+                maxPixelSize: thumbnailBudget
+            )
             image = swiftImage
         }
     }

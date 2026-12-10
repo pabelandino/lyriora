@@ -123,13 +123,19 @@ private struct SlideWorkspaceMediaThumbnailImage: View {
             }
         }
         .task(id: url) {
-            if let cached = LocalImageCache.entry(for: url) {
+            let thumbnailBudget = LocalImageDecoder.Tier.thumbnail.maxPixelSize
+            if let cached = LocalImageCache.entry(for: url, maxPixelSize: thumbnailBudget) {
                 image = cached.image
                 return
             }
-            if let loaded = LocalFileImageBackground.loadImage(from: url) {
-                let size = LocalFileImageBackground.loadImageSize(from: url) ?? .zero
-                LocalImageCache.store(image: loaded, size: size, for: url)
+            let size = LocalImageDecoder.pixelSize(from: url) ?? .zero
+            if let loaded = LocalImageDecoder.loadImage(from: url, tier: .thumbnail) {
+                LocalImageCache.store(
+                    image: loaded,
+                    size: size,
+                    for: url,
+                    maxPixelSize: thumbnailBudget
+                )
                 image = loaded
             }
         }
@@ -153,13 +159,19 @@ private struct SlideWorkspaceMediaVideoThumbnail: View {
             }
         }
         .task(id: url) {
-            if let cached = LocalImageCache.entry(for: url) {
+            let thumbnailBudget = LocalImageDecoder.Tier.thumbnail.maxPixelSize
+            if let cached = LocalImageCache.entry(for: url, maxPixelSize: thumbnailBudget) {
                 image = cached.image
                 return
             }
             let metadata = await VideoAssetMetadataLoader.load(from: url)
             if let thumbnail = metadata.thumbnail {
-                LocalImageCache.store(image: thumbnail, size: .zero, for: url)
+                LocalImageCache.store(
+                    image: thumbnail,
+                    size: .zero,
+                    for: url,
+                    maxPixelSize: thumbnailBudget
+                )
                 image = thumbnail
             }
         }

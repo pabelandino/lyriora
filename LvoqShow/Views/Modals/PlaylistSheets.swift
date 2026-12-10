@@ -701,9 +701,7 @@ private struct PlaylistImagePreview: View {
             }
         }
         .task(id: url) {
-            if let loaded = LocalFileImageBackground.loadImage(from: url) {
-                image = loaded
-            }
+            image = LocalImageDecoder.loadImage(from: url, tier: .thumbnail)
         }
     }
 }

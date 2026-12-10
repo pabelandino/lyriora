@@ -411,6 +411,7 @@
 				INFOPLIST_FILE = ExternalDisplayInfo.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Lvoq Show";
 				INFOPLIST_KEY_CFBundleName = "Lvoq Show";
+				"INFOPLIST_KEY_LSApplicationCategoryType[sdk=macosx*]" = "public.app-category.music";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Lvoq Show uses the local network to sync slides with SimplePlay and to send the live lyric or verse to EasyStream.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Lvoq Show needs access to your photo library to import background images and videos.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
@@ -463,6 +464,7 @@
 				INFOPLIST_FILE = ExternalDisplayInfo.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Lvoq Show";
 				INFOPLIST_KEY_CFBundleName = "Lvoq Show";
+				"INFOPLIST_KEY_LSApplicationCategoryType[sdk=macosx*]" = "public.app-category.music";
 				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "Lvoq Show uses the local network to sync slides with SimplePlay and to send the live lyric or verse to EasyStream.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Lvoq Show needs access to your photo library to import background images and videos.";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;

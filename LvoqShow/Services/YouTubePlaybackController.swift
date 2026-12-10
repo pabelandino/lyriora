@@ -13,11 +13,12 @@ final class YouTubePlaybackController {
     private(set) var duration: TimeInterval = 0
 
     var isScrubbing = false
+    var publishesProgressToUI = false
     var pendingSeek: TimeInterval?
     var onDurationUpdate: ((TimeInterval) -> Void)?
 
     func updateProgress(current: TimeInterval, duration newDuration: TimeInterval) {
-        if pendingSeek == nil, !isScrubbing {
+        if publishesProgressToUI, pendingSeek == nil, !isScrubbing {
             currentTime = max(0, current)
         }
 

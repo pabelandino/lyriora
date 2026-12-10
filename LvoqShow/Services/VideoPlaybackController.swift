@@ -24,6 +24,8 @@ final class VideoPlaybackController {
     var loops = true
     var isMuted = false
     var isScrubbing = false
+    /// When false, progress ticks do not touch `@Observable` state (avoids full-app invalidation).
+    var publishesProgressToUI = false
     var onDurationUpdate: ((TimeInterval) -> Void)?
 
     func load(url: URL) {
@@ -114,9 +116,11 @@ final class VideoPlaybackController {
     private func handleProgressTick(_ time: CMTime, player: AVPlayer) {
         guard !isScrubbing else { return }
 
-        let seconds = CMTimeGetSeconds(time)
-        if seconds.isFinite {
-            currentTime = max(0, seconds)
+        if publishesProgressToUI || isScrubbing {
+            let seconds = CMTimeGetSeconds(time)
+            if seconds.isFinite {
+                currentTime = max(0, seconds)
+            }
         }
 
         if let item = player.currentItem {

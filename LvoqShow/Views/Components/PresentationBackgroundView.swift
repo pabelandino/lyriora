@@ -105,16 +105,23 @@ struct LocalFileImageBackground: View {
             }
         }
         .task(id: url) {
-            if let cached = LocalImageCache.entry(for: url) {
+            let presentationTier = LocalImageDecoder.Tier.presentation
+            let pixelBudget = presentationTier.maxPixelSize
+            if let cached = LocalImageCache.entry(for: url, maxPixelSize: pixelBudget) {
                 image = cached.image
                 mediaSize = cached.size
                 return
             }
 
-            let loadedImage = Self.loadImage(from: url)
-            let loadedSize = Self.loadImageSize(from: url) ?? .zero
+            let loadedSize = LocalImageDecoder.pixelSize(from: url) ?? .zero
+            let loadedImage = LocalImageDecoder.loadImage(from: url, tier: presentationTier)
             if let loadedImage {
-                LocalImageCache.store(image: loadedImage, size: loadedSize, for: url)
+                LocalImageCache.store(
+                    image: loadedImage,
+                    size: loadedSize,
+                    for: url,
+                    maxPixelSize: pixelBudget
+                )
             }
             image = loadedImage
             mediaSize = loadedSize
@@ -122,26 +129,14 @@ struct LocalFileImageBackground: View {
     }
 
     static func loadImage(from url: URL) -> Image? {
-        #if canImport(UIKit)
-        guard let uiImage = UIImage(contentsOfFile: url.path) else { return nil }
-        return Image(uiImage: uiImage)
-        #elseif os(macOS)
-        guard let nsImage = NSImage(contentsOf: url) else { return nil }
-        return Image(nsImage: nsImage)
-        #else
-        return nil
-        #endif
+        LocalImageDecoder.loadImage(from: url, tier: .presentation)
+    }
+
+    static func loadThumbnailImage(from url: URL) -> Image? {
+        LocalImageDecoder.loadImage(from: url, tier: .thumbnail)
     }
 
     static func loadImageSize(from url: URL) -> CGSize? {
-        #if canImport(UIKit)
-        guard let uiImage = UIImage(contentsOfFile: url.path) else { return nil }
-        return uiImage.size
-        #elseif os(macOS)
-        guard let nsImage = NSImage(contentsOf: url) else { return nil }
-        return nsImage.size
-        #else
-        return nil
-        #endif
+        LocalImageDecoder.pixelSize(from: url)
     }
 }

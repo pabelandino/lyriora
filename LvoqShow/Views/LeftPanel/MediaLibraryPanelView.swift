@@ -859,7 +859,9 @@ private struct MediaThumbnailView: View {
     }
 
     private func refreshThumbnailPixelSize() {
-        if let entry = LocalImageCache.entry(for: fileURL), entry.size.width > 0, entry.size.height > 0 {
+        let thumbnailBudget = LocalImageDecoder.Tier.thumbnail.maxPixelSize
+        if let entry = LocalImageCache.entry(for: fileURL, maxPixelSize: thumbnailBudget),
+           entry.size.width > 0, entry.size.height > 0 {
             thumbnailPixelSize = entry.size
             return
         }
@@ -960,14 +962,20 @@ private struct LocalFileVideoThumbnail: View {
             GlassCircleIcon(systemName: "play.fill", diameter: 42, symbolSize: 16)
         }
         .task(id: url) {
-            if let cached = LocalImageCache.entry(for: url) {
+            let thumbnailBudget = LocalImageDecoder.Tier.thumbnail.maxPixelSize
+            if let cached = LocalImageCache.entry(for: url, maxPixelSize: thumbnailBudget) {
                 image = cached.image
                 return
             }
 
             let metadata = await VideoAssetMetadataLoader.load(from: url)
             if let thumbnail = metadata.thumbnail {
-                LocalImageCache.store(image: thumbnail, size: .zero, for: url)
+                LocalImageCache.store(
+                    image: thumbnail,
+                    size: .zero,
+                    for: url,
+                    maxPixelSize: thumbnailBudget
+                )
                 image = thumbnail
             }
         }
@@ -997,14 +1005,20 @@ private struct LocalFileThumbnailImage: View {
             }
         }
         .task(id: url) {
-            if let cached = LocalImageCache.entry(for: url) {
+            let thumbnailBudget = LocalImageDecoder.Tier.thumbnail.maxPixelSize
+            if let cached = LocalImageCache.entry(for: url, maxPixelSize: thumbnailBudget) {
                 image = cached.image
                 return
             }
 
-            if let loadedImage = LocalFileImageBackground.loadImage(from: url) {
-                let size = LocalFileImageBackground.loadImageSize(from: url) ?? .zero
-                LocalImageCache.store(image: loadedImage, size: size, for: url)
+            let size = LocalImageDecoder.pixelSize(from: url) ?? .zero
+            if let loadedImage = LocalImageDecoder.loadImage(from: url, tier: .thumbnail) {
+                LocalImageCache.store(
+                    image: loadedImage,
+                    size: size,
+                    for: url,
+                    maxPixelSize: thumbnailBudget
+                )
                 image = loadedImage
             }
         }

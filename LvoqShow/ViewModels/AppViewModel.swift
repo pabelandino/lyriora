@@ -1015,6 +1015,7 @@ final class AppViewModel {
 
         cancelVideoControlsReveal()
         showsVideoPlaybackControls = false
+        syncVideoPlaybackProgressPublishing()
 
         if previousID == id {
             return
@@ -1089,7 +1090,14 @@ final class AppViewModel {
             withAnimation(GlassMorphAnimation.standard) {
                 showsVideoPlaybackControls = true
             }
+            syncVideoPlaybackProgressPublishing()
         }
+    }
+
+    private func syncVideoPlaybackProgressPublishing() {
+        let publish = showsVideoPlaybackControls
+        videoPlayback.publishesProgressToUI = publish
+        youtubePlayback.publishesProgressToUI = publish
     }
 
     private func loadSelectedVideoBackground(_ asset: MediaAsset) {
@@ -1226,6 +1234,7 @@ final class AppViewModel {
             resetVideoPlaybackState()
             clearBibleReadingSession()
         }
+        syncVideoPlaybackProgressPublishing()
     }
 
     func clearBackground() {
@@ -1237,6 +1246,7 @@ final class AppViewModel {
             showsVideoPlaybackControls = false
             resetVideoPlaybackState()
         }
+        syncVideoPlaybackProgressPublishing()
     }
 
     func clearLyrics() {

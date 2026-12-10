@@ -111,6 +111,22 @@ enum RTFLyricBridge {
         )
     }
 
+    static func applyProPresenterLayoutHeuristics(to style: inout SlideTextStyle, hasBackgroundMediaCue: Bool) {
+        if hasBackgroundMediaCue {
+            style.verticalAlignment = .top
+        }
+    }
+
+    static func applyLayoutOverrides(from slideText: String, to style: inout SlideTextStyle) {
+        let overrides = SlideTextMarkup.layoutOverrides(from: slideText)
+        if let horizontal = overrides.horizontal {
+            style.horizontalAlignment = horizontal
+        }
+        if let vertical = overrides.vertical {
+            style.verticalAlignment = vertical
+        }
+    }
+
     #if canImport(AppKit)
     static func slideChunk(from attributed: NSAttributedString) -> RichTextSlide {
         let text = attributed.string.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -155,22 +171,6 @@ enum RTFLyricBridge {
         }
 
         return resolved
-    }
-
-    static func applyProPresenterLayoutHeuristics(to style: inout SlideTextStyle, hasBackgroundMediaCue: Bool) {
-        if hasBackgroundMediaCue {
-            style.verticalAlignment = .top
-        }
-    }
-
-    static func applyLayoutOverrides(from slideText: String, to style: inout SlideTextStyle) {
-        let overrides = SlideTextMarkup.layoutOverrides(from: slideText)
-        if let horizontal = overrides.horizontal {
-            style.horizontalAlignment = horizontal
-        }
-        if let vertical = overrides.vertical {
-            style.verticalAlignment = vertical
-        }
     }
 
     private static func wordOverrides(from attributed: NSAttributedString) -> [WordFontSizeOverride] {
