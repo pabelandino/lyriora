@@ -32,8 +32,11 @@ struct LyricSlideLivePreview: View {
     var skipsTransitionOnSlideChange: Bool = false
     var onWordTap: ((Int, Int) -> Void)?
     var onTransitionReplay: (() -> Void)? = nil
+    var editableStyle: Binding<SlideTextStyle>? = nil
+    var onTextFrameFontCommitted: (() -> Void)? = nil
 
     @Environment(\.previewContainerSize) private var previewContainerSize
+    @State private var isAdjustingTextFrame = false
 
     private var cornerRadius: CGFloat { compact ? 18 : 20 }
     private var compactHeight: CGFloat { 200 }
@@ -285,8 +288,12 @@ struct LyricSlideLivePreview: View {
             }
         }()
 
-        let insets = activeConfiguration.contentInsets(for: containerSize)
-        let availableSize = activeConfiguration.availableTextSize(in: containerSize)
+        let fittingSize = TextFrameGeometry.fittingSize(
+            canvas: containerSize,
+            textFrame: activeConfiguration.textFrame,
+            horizontalPaddingRatio: activeConfiguration.horizontalPaddingRatio,
+            verticalPaddingRatio: activeConfiguration.verticalPaddingRatio
+        )
         let fontSize: CGFloat = {
             switch sizing {
             case .exact:
@@ -295,19 +302,26 @@ struct LyricSlideLivePreview: View {
                 }
                 return PresentationTextMeasurer.fittingFontSize(
                     text: text,
-                    in: availableSize,
+                    in: fittingSize,
                     configuration: activeConfiguration
                 )
             case .scaledApproximation:
                 return PresentationTextMeasurer.fittingFontSize(
                     text: text,
-                    in: availableSize,
+                    in: fittingSize,
                     configuration: activeConfiguration
                 )
             }
         }()
+        let metrics = TextFrameGeometry.metrics(
+            text: text,
+            fontSize: fontSize,
+            configuration: activeConfiguration,
+            canvas: containerSize,
+            wordFontSizeOverrides: wordFontSizeOverrides
+        )
 
-        SlideTransitionTextContainer(
+        let textLayer = SlideTransitionTextContainer(
             slideID: slide?.id ?? Self.placeholderSlideID,
             text: text,
             playsTransition: showsAnimations && animationProfile.hasTransition,
@@ -316,19 +330,21 @@ struct LyricSlideLivePreview: View {
             replayToken: transitionReplayToken,
             skipsTransitionOnSlideChange: skipsTransitionOnSlideChange
         ) { transitionState, displayedText in
+            let restingTransition = isAdjustingTextFrame ? SlideTransitionState() : transitionState
             if showsAnimations || isInteractive {
                 AnimatedPresentationText(
                     text: displayedText,
                     configuration: activeConfiguration,
-                    availableSize: availableSize,
+                    availableSize: metrics.boxSize,
                     fontSize: fontSize,
                     animationProfile: animationProfile,
-                    transitionState: transitionState,
+                    transitionState: restingTransition,
                     selectedTransitionTarget: selectedTransitionTarget,
                     selectedEffectTarget: selectedEffectTarget,
-                    isAnimating: showsAnimations && isAnimationPlaying,
+                    isAnimating: showsAnimations && isAnimationPlaying && !isAdjustingTextFrame,
                     animationQuality: .preview,
                     isInteractive: isInteractive,
+                    suppressesMotionEffects: isAdjustingTextFrame,
                     scalesToFitWidth: activeConfiguration.isAdaptiveScalingEnabled,
                     wordFontSizeOverrides: wordFontSizeOverrides,
                     selectedFontSizeTarget: selectedFontSizeTarget,
@@ -339,13 +355,41 @@ struct LyricSlideLivePreview: View {
                     lines: PresentationTextMeasurer.explicitLines(from: displayedText),
                     fontSize: fontSize,
                     configuration: activeConfiguration,
-                    availableSize: availableSize,
+                    availableSize: metrics.boxSize,
                     scalesToFitWidth: activeConfiguration.isAdaptiveScalingEnabled
                 )
             }
         }
-        .padding(insets)
-        .frame(width: containerSize.width, height: containerSize.height, alignment: .center)
+
+        Group {
+            if let editableStyle {
+                TextFrameEditorCanvas(
+                    style: editableStyle,
+                    metrics: metrics,
+                    configuration: activeConfiguration,
+                    text: text,
+                    canvasSize: containerSize,
+                    chromeScale: scale,
+                    wordFontSizeOverrides: wordFontSizeOverrides,
+                    onInteractionChange: { isAdjusting in
+                        isAdjustingTextFrame = isAdjusting
+                    },
+                    onFontMetricsCommitted: {
+                        onTextFrameFontCommitted?()
+                    }
+                ) {
+                    textLayer
+                }
+            } else {
+                SlideTextBlockPosition(
+                    metrics: metrics,
+                    canvasSize: containerSize,
+                    alignment: activeConfiguration.contentAlignment
+                ) {
+                    textLayer
+                }
+            }
+        }
         .scaleEffect(scale)
         .frame(width: fittedSize.width, height: fittedSize.height)
         .allowsHitTesting(isInteractive)

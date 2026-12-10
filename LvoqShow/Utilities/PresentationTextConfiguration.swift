@@ -23,6 +23,7 @@ struct PresentationTextConfiguration: Equatable {
     let shadowYOffset: CGFloat
     let horizontalAlignment: PresentationTextHorizontalAlignment
     let verticalAlignment: PresentationTextVerticalAlignment
+    let textFrame: SlideTextFrame
 
     var contentAlignment: Alignment {
         .presentation(horizontal: horizontalAlignment, vertical: verticalAlignment)
@@ -69,7 +70,8 @@ struct PresentationTextConfiguration: Equatable {
             shadowOpacity: style.shadowOpacity,
             shadowYOffset: CGFloat(style.shadowYOffset),
             horizontalAlignment: style.horizontalAlignment,
-            verticalAlignment: style.verticalAlignment
+            verticalAlignment: style.verticalAlignment,
+            textFrame: style.textFrame
         )
     }
 
@@ -90,7 +92,8 @@ struct PresentationTextConfiguration: Equatable {
         shadowOpacity: Double,
         shadowYOffset: CGFloat,
         horizontalAlignment: PresentationTextHorizontalAlignment = .center,
-        verticalAlignment: PresentationTextVerticalAlignment = .center
+        verticalAlignment: PresentationTextVerticalAlignment = .center,
+        textFrame: SlideTextFrame = .automatic
     ) {
         self.minFontSize = minFontSize
         self.maxFontSize = maxFontSize
@@ -109,6 +112,7 @@ struct PresentationTextConfiguration: Equatable {
         self.shadowYOffset = shadowYOffset
         self.horizontalAlignment = horizontalAlignment
         self.verticalAlignment = verticalAlignment
+        self.textFrame = textFrame
     }
 
     func availableTextSize(in containerSize: CGSize) -> CGSize {
@@ -153,7 +157,8 @@ struct PresentationTextConfiguration: Equatable {
             shadowOpacity: shadowOpacity,
             shadowYOffset: shadowYOffset * canvasScale,
             horizontalAlignment: horizontalAlignment,
-            verticalAlignment: verticalAlignment
+            verticalAlignment: verticalAlignment,
+            textFrame: textFrame
         )
     }
 

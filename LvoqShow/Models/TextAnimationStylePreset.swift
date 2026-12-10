@@ -97,4 +97,12 @@ extension TextAnimationStylePreset {
     func appliedProfile() -> SlideAnimationProfile {
         profile
     }
+
+    func matchesKinds(of profile: SlideAnimationProfile) -> Bool {
+        profile.transitionKind == self.profile.transitionKind
+            && profile.effectFallback == self.profile.effectFallback
+            && profile.transitionWordStagger == self.profile.transitionWordStagger
+            && profile.transitionAssignments.isEmpty
+            && profile.effectAssignments.isEmpty
+    }
 }
