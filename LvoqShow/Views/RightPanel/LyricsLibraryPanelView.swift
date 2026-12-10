@@ -52,6 +52,7 @@ struct LyricsLibraryPanelView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Create new lyric")
+                    .appTourAnchor(.lyrics)
                 }
                 .padding(.top, workspaceCompactLayout ? 8 : 10)
 
@@ -99,6 +100,7 @@ struct LyricsLibraryPanelView: View {
                         .padding(.bottom, 12)
                     }
                     .clippedPanelScrollContent()
+                    .appTourAnchor(.effects)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)

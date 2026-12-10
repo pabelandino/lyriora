@@ -248,7 +248,9 @@ struct KineticTypographyDirectorTests {
             let kinds = slide.animationProfile?.transitionAssignments.map(\.kind) ?? []
             #expect(!kinds.isEmpty)
             #expect(kinds.allSatisfy { $0 == .fadeIn || $0 == .float })
-            #expect((slide.animationProfile?.transitionSpeed ?? 2) <= 0.6)
+            let speed = slide.animationProfile?.transitionSpeed ?? 0
+            #expect(speed >= 1)
+            #expect(speed < 1.35)
         }
         #expect(verseSlides.contains { $0.animationProfile?.transitionWordStagger == true })
         #expect(verseSlides.contains { $0.animationProfile?.transitionKind == .float })

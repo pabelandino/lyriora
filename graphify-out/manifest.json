@@ -72,9 +72,9 @@
     "semantic_hash": ""
   },
   "LvoqShow/Localization/L10n.swift": {
-    "mtime": 1796930173.8173754,
-    "seen": 1796930219.7718441,
-    "ast_hash": "08c3285958c9189f77d21eb7b59b8a4e",
+    "mtime": 1796942761.276162,
+    "seen": 1796942786.9969459,
+    "ast_hash": "2389df53d8c7ba76669a01f5c3c9eabd",
     "semantic_hash": ""
   },
   "LvoqShow/LvoqShowApp.swift": {
@@ -480,9 +480,9 @@
     "semantic_hash": ""
   },
   "LvoqShow/Utilities/DefaultBackgroundPreset.swift": {
-    "mtime": 1795999817.357373,
-    "seen": 1796922692.528575,
-    "ast_hash": "f105b49bb1a2bc0d6e6019fd3dfe6997",
+    "mtime": 1796945134.9764457,
+    "seen": 1796945199.218859,
+    "ast_hash": "f093e6877d2493e2931d0ec7477fae4c",
     "semantic_hash": ""
   },
   "LvoqShow/Utilities/GlassMorphAnimation.swift": {
@@ -570,8 +570,8 @@
     "semantic_hash": ""
   },
   "LvoqShow/Utilities/TextAnimationEffects.swift": {
-    "mtime": 1796939244.2244785,
-    "seen": 1796939286.5995898,
+    "mtime": 1796941299.856282,
+    "seen": 1796941303.250081,
     "ast_hash": "9b73d1d9b3133fbf0eed17ddee90c76a",
     "semantic_hash": ""
   },
@@ -582,9 +582,9 @@
     "semantic_hash": ""
   },
   "LvoqShow/ViewModels/AppViewModel.swift": {
-    "mtime": 1796928939.407369,
-    "seen": 1796928942.446561,
-    "ast_hash": "8132eb6ebb983ea2b08ec2f5b86dadae",
+    "mtime": 1796942539.274625,
+    "seen": 1796942583.9198358,
+    "ast_hash": "e80e17ac1290fdb0cceffa1eec69c19a",
     "semantic_hash": ""
   },
   "LvoqShow/ViewModels/PresentationState.swift": {
@@ -618,15 +618,15 @@
     "semantic_hash": ""
   },
   "LvoqShow/Views/CenterPanel/CenterPanelView.swift": {
-    "mtime": 1795999817.361532,
-    "seen": 1796922692.5286028,
-    "ast_hash": "14b528c4d70804aefc6de4fab4eb6ac8",
+    "mtime": 1796942768.2905612,
+    "seen": 1796942786.9970849,
+    "ast_hash": "e5f088470686a9e34c4b007de60ed42a",
     "semantic_hash": ""
   },
   "LvoqShow/Views/CenterPanel/PresentationPreviewView.swift": {
-    "mtime": 1796928939.4078894,
-    "seen": 1796928942.44657,
-    "ast_hash": "a8bbd5b1a6c25f9b9b7e62a9f2396e18",
+    "mtime": 1796944908.8190424,
+    "seen": 1796945199.218893,
+    "ast_hash": "a29d75029a4c80b95d544ede0ede8db1",
     "semantic_hash": ""
   },
   "LvoqShow/Views/CenterPanel/SlideGridView.swift": {
@@ -648,15 +648,15 @@
     "semantic_hash": ""
   },
   "LvoqShow/Views/Components/AnimatedPresentationText.swift": {
-    "mtime": 1796939271.114759,
-    "seen": 1796939286.59961,
+    "mtime": 1796941299.857041,
+    "seen": 1796941303.250102,
     "ast_hash": "a987c7b3a4283453b3921dda29daadb3",
     "semantic_hash": ""
   },
   "LvoqShow/Views/Components/AppBackgroundView.swift": {
-    "mtime": 1795999817.3626943,
-    "seen": 1796922692.5286112,
-    "ast_hash": "d0ed21e30069df155bfef3147996acc4",
+    "mtime": 1796944400.1950774,
+    "seen": 1796944454.0422,
+    "ast_hash": "805d1e809392318ca7fadd3d86714fbe",
     "semantic_hash": ""
   },
   "LvoqShow/Views/Components/BackgroundFitToolbar.swift": {
@@ -720,9 +720,9 @@
     "semantic_hash": ""
   },
   "LvoqShow/Views/Components/PresentationActionsToolbar.swift": {
-    "mtime": 1795999817.3648067,
-    "seen": 1796922692.528625,
-    "ast_hash": "1d1163a6e64fae9355a9435254219e03",
+    "mtime": 1796942767.5799778,
+    "seen": 1796942786.997111,
+    "ast_hash": "3788c2f6ed1f8340ea05dbfaeffa2737",
     "semantic_hash": ""
   },
   "LvoqShow/Views/Components/PresentationBackgroundView.swift": {
@@ -762,8 +762,8 @@
     "semantic_hash": ""
   },
   "LvoqShow/Views/Components/SlideTransitionTextContainer.swift": {
-    "mtime": 1796937801.253075,
-    "seen": 1796937827.530855,
+    "mtime": 1796941299.8575072,
+    "seen": 1796941303.250132,
     "ast_hash": "0be28dc62e3933880ffb8ce1f13b825b",
     "semantic_hash": ""
   },
@@ -804,8 +804,8 @@
     "semantic_hash": ""
   },
   "LvoqShow/Views/Components/ThemeSavePromptSheet.swift": {
-    "mtime": 1796929101.3218665,
-    "seen": 1796929159.704364,
+    "mtime": 1796941299.857685,
+    "seen": 1796941303.2501462,
     "ast_hash": "0f91aba81a833d8edc136cb1e94cd65f",
     "semantic_hash": ""
   },
@@ -840,15 +840,15 @@
     "semantic_hash": ""
   },
   "LvoqShow/Views/LeftPanel/MediaLibraryPanelView.swift": {
-    "mtime": 1796003263.8961303,
-    "seen": 1796922692.5286489,
-    "ast_hash": "f14ff4e41190afa7fa7c91381a01b2a3",
+    "mtime": 1796942551.9685986,
+    "seen": 1796942583.919903,
+    "ast_hash": "528ca3e3f6d95ca015050c0da1cb9c1e",
     "semantic_hash": ""
   },
   "LvoqShow/Views/Main/MainView.swift": {
-    "mtime": 1795999817.368334,
-    "seen": 1796922692.528651,
-    "ast_hash": "f93744c58825d80f56461876bcc3a408",
+    "mtime": 1796942544.198479,
+    "seen": 1796942583.919904,
+    "ast_hash": "1cc3094c8d224d7c454b230ba269dc06",
     "semantic_hash": ""
   },
   "LvoqShow/Views/Main/WorkspaceCompactLayout.swift": {
@@ -864,26 +864,26 @@
     "semantic_hash": ""
   },
   "LvoqShow/Views/Modals/GlobalStyleEditorView.swift": {
-    "mtime": 1796937803.5125957,
-    "seen": 1796937827.530884,
+    "mtime": 1796941299.8578923,
+    "seen": 1796941303.250161,
     "ast_hash": "eb06e4f4eb2a1239d6ca7b03757d5740",
     "semantic_hash": ""
   },
   "LvoqShow/Views/Modals/LyricEditorChrome.swift": {
-    "mtime": 1796929828.3997962,
-    "seen": 1796929834.494177,
+    "mtime": 1796941299.8580797,
+    "seen": 1796941303.2501628,
     "ast_hash": "b73283105dc794c68b61027eeac1abce",
     "semantic_hash": ""
   },
   "LvoqShow/Views/Modals/LyricEditorNavigationOptions.swift": {
-    "mtime": 1796929081.0843182,
-    "seen": 1796929159.704383,
+    "mtime": 1796941299.8582723,
+    "seen": 1796941303.250164,
     "ast_hash": "f8d1ecc1f2c859cd89d6dcd1c1475aa5",
     "semantic_hash": ""
   },
   "LvoqShow/Views/Modals/LyricEditorView.swift": {
-    "mtime": 1796930201.4387264,
-    "seen": 1796930219.772049,
+    "mtime": 1796941299.8585014,
+    "seen": 1796941303.250166,
     "ast_hash": "39911b911f639d9c2911d1abd72805a0",
     "semantic_hash": ""
   },
@@ -900,9 +900,9 @@
     "semantic_hash": ""
   },
   "LvoqShow/Views/Modals/SettingsSheet.swift": {
-    "mtime": 1795999817.3696306,
-    "seen": 1796922692.528662,
-    "ast_hash": "bb8c042b255aa0d09de6c0908a2422e6",
+    "mtime": 1796945139.1732497,
+    "seen": 1796945199.2189682,
+    "ast_hash": "517f146a6ebc99695f8ae44c03358010",
     "semantic_hash": ""
   },
   "LvoqShow/Views/Modals/SlideDetailEditorView.swift": {
@@ -912,9 +912,9 @@
     "semantic_hash": ""
   },
   "LvoqShow/Views/RightPanel/LyricsLibraryPanelView.swift": {
-    "mtime": 1795999817.3700082,
-    "seen": 1796922692.528664,
-    "ast_hash": "f069cbdc66512acbe8e2f2709e8baf0f",
+    "mtime": 1796942552.0768127,
+    "seen": 1796942583.919918,
+    "ast_hash": "0f5d1092de011b13cdcd07c87e0d7e11",
     "semantic_hash": ""
   },
   "LvoqShowTests/LocalImageDecoderTests.swift": {
@@ -1002,9 +1002,9 @@
     "semantic_hash": ""
   },
   "LvoqShow/Services/KineticTypographyDirector.swift": {
-    "mtime": 1796939253.436268,
-    "seen": 1796939286.599526,
-    "ast_hash": "8019fb8a26bb82394e893a787d8c72e8",
+    "mtime": 1796942540.6836884,
+    "seen": 1796942583.91977,
+    "ast_hash": "0f95770026f1ab7ad7a4f03ef8f294d6",
     "semantic_hash": ""
   },
   "LvoqShow/Views/Components/TextStyleArtDirectionControls.swift": {
@@ -1020,27 +1020,63 @@
     "semantic_hash": ""
   },
   "LvoqShowTests/KineticTypographyDirectorTests.swift": {
-    "mtime": 1796939263.2807326,
-    "seen": 1796939286.599683,
-    "ast_hash": "4b2dce2c949ba24be318dd70ee6569c6",
+    "mtime": 1796942541.1347454,
+    "seen": 1796942583.919919,
+    "ast_hash": "0f8f957531b0d17c81f981c84e9a7f24",
     "semantic_hash": ""
   },
   "LvoqShow/Views/Components/LyricEditorSlideRail.swift": {
-    "mtime": 1796930173.5601265,
-    "seen": 1796930219.771999,
+    "mtime": 1796941299.8572853,
+    "seen": 1796941303.2501152,
     "ast_hash": "6f959d3c61973830ad99f8349ae949a8",
     "semantic_hash": ""
   },
   "LvoqShow/Services/LyricSlideTextSpan.swift": {
-    "mtime": 1796930168.7512162,
-    "seen": 1796930219.7719162,
+    "mtime": 1796941299.8560135,
+    "seen": 1796941303.25003,
     "ast_hash": "2ec7d81e0b6bf694bb40e0b5ad1631cc",
     "semantic_hash": ""
   },
   "LvoqShowTests/LyricSlideTextSpanTests.swift": {
-    "mtime": 1796930169.8633652,
-    "seen": 1796930219.772059,
+    "mtime": 1796941299.8589308,
+    "seen": 1796941303.250176,
     "ast_hash": "b5ae3868c9c02675a21ccc012aa72079",
+    "semantic_hash": ""
+  },
+  "LvoqShow/Models/AppTourStep.swift": {
+    "mtime": 1796942759.8062942,
+    "seen": 1796942786.996953,
+    "ast_hash": "f18fc7d26412f8d128f22d3186e47b0e",
+    "semantic_hash": ""
+  },
+  "LvoqShow/Services/AppTourStore.swift": {
+    "mtime": 1796942485.7518926,
+    "seen": 1796942583.919753,
+    "ast_hash": "89a9bbb6ae8ef9b534ff436999394ce7",
+    "semantic_hash": ""
+  },
+  "LvoqShow/Views/Components/AppTourAnchor.swift": {
+    "mtime": 1796942487.2598803,
+    "seen": 1796942583.919853,
+    "ast_hash": "8c8b6245ff9480559d47eecfa6574943",
+    "semantic_hash": ""
+  },
+  "LvoqShow/Views/Components/AppTourOverlay.swift": {
+    "mtime": 1796942553.7424548,
+    "seen": 1796942583.9198542,
+    "ast_hash": "c9b5267183c49ed952b72c591758548f",
+    "semantic_hash": ""
+  },
+  "LvoqShow/Assets.xcassets/DefaultBackgroundLight.imageset/Contents.json": {
+    "mtime": 1796943486.3654592,
+    "seen": 1796943501.5942268,
+    "ast_hash": "79de24cc1a3747a11a201bd6e907ab5b",
+    "semantic_hash": ""
+  },
+  "LvoqShow/Assets.xcassets/DefaultBackgroundDark.imageset/Contents.json": {
+    "mtime": 1796944438.7659276,
+    "seen": 1796944454.042055,
+    "ast_hash": "79de24cc1a3747a11a201bd6e907ab5b",
     "semantic_hash": ""
   }
 }

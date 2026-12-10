@@ -4,6 +4,11 @@
 //
 
 import SwiftUI
+#if os(macOS)
+import AppKit
+#elseif os(iOS)
+import UIKit
+#endif
 
 enum DefaultBackgroundPreset: String, Codable, CaseIterable, Identifiable, Sendable {
     case meshWaves
@@ -44,6 +49,11 @@ enum DefaultBackgroundPreset: String, Codable, CaseIterable, Identifiable, Senda
 
     var isAdaptive: Bool {
         self == .meshWaves
+    }
+
+    /// Photos that replace the adaptive mesh. Dark and light each have their own art.
+    func imageName(for scheme: ColorScheme) -> String {
+        scheme == .dark ? "DefaultBackgroundDark" : "DefaultBackgroundLight"
     }
 
     func resolvedStyle(for colorScheme: ColorScheme) -> DefaultBackgroundMeshStyle {
@@ -145,46 +155,156 @@ struct DefaultBackgroundSettings: Codable, Equatable, Sendable {
 struct ConfigurableDefaultGradientView: View {
     let settings: DefaultBackgroundSettings
     @Environment(\.colorScheme) private var colorScheme
+    /// The window trait. SwiftUI's color scheme inside this layer can stay dark
+    /// after the window is already light, which kept the dark photo on screen.
+    @State private var windowScheme: ColorScheme?
 
-    private var layerIdentity: String {
-        if settings.preset.isAdaptive {
-            return "\(settings.preset.rawValue)-\(colorScheme == .dark ? "dark" : "light")"
-        }
-        return settings.preset.rawValue
+    private var scheme: ColorScheme {
+        windowScheme ?? colorScheme
     }
 
     var body: some View {
-        DefaultBackgroundMeshView(preset: settings.preset)
-            .id(layerIdentity)
+        DefaultBackgroundMeshView(preset: settings.preset, scheme: scheme)
+            .background {
+                WindowAppearanceProbe { reported in
+                    if windowScheme != reported {
+                        windowScheme = reported
+                    }
+                }
+            }
     }
 }
 
 struct DefaultBackgroundMeshView: View {
     let preset: DefaultBackgroundPreset
-    @Environment(\.colorScheme) private var colorScheme
-
-    private var style: DefaultBackgroundMeshStyle {
-        preset.resolvedStyle(for: colorScheme)
-    }
+    let scheme: ColorScheme
 
     var body: some View {
-        MeshGradient(
-            width: 3,
-            height: 3,
-            points: style.wavePoints,
-            colors: style.colors
-        )
+        // Saved presets such as Twilight stayed on the dark mesh in light mode.
+        // With no media selected, the default is always the photo for this appearance.
+        DefaultBackgroundPhoto(name: preset.imageName(for: scheme))
     }
 }
 
+/// Fills the proposed size so a missing layout pass cannot leave the previous art visible.
+private struct DefaultBackgroundPhoto: View {
+    let name: String
+
+    var body: some View {
+        Color.clear
+            .overlay {
+                Image(name)
+                    .resizable()
+                    .renderingMode(.original)
+                    .scaledToFill()
+            }
+            .clipped()
+    }
+}
+
+/// Reads the hosting window's appearance so the default photo follows light and dark
+/// even when SwiftUI's `colorScheme` environment does not.
+private struct WindowAppearanceProbe: View {
+    var onChange: (ColorScheme) -> Void
+
+    var body: some View {
+        #if os(macOS)
+        MacWindowAppearanceProbe(onChange: onChange)
+        #elseif os(iOS)
+        IOSWindowAppearanceProbe(onChange: onChange)
+        #else
+        Color.clear
+            .onAppear { onChange(.light) }
+        #endif
+    }
+}
+
+#if os(macOS)
+private struct MacWindowAppearanceProbe: NSViewRepresentable {
+    var onChange: (ColorScheme) -> Void
+
+    func makeNSView(context: Context) -> ProbeView {
+        let view = ProbeView()
+        view.onChange = onChange
+        return view
+    }
+
+    func updateNSView(_ nsView: ProbeView, context: Context) {
+        nsView.onChange = onChange
+        DispatchQueue.main.async { nsView.publish() }
+    }
+
+    final class ProbeView: NSView {
+        var onChange: ((ColorScheme) -> Void)?
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            publish()
+        }
+
+        override func viewDidChangeEffectiveAppearance() {
+            super.viewDidChangeEffectiveAppearance()
+            publish()
+        }
+
+        func publish() {
+            let appearance = window?.effectiveAppearance ?? effectiveAppearance
+            guard let match = appearance.bestMatch(from: [.darkAqua, .aqua]) else { return }
+            onChange?(match == .darkAqua ? .dark : .light)
+        }
+    }
+}
+#endif
+
+#if os(iOS)
+private struct IOSWindowAppearanceProbe: UIViewRepresentable {
+    var onChange: (ColorScheme) -> Void
+
+    func makeUIView(context: Context) -> ProbeView {
+        let view = ProbeView()
+        view.onChange = onChange
+        view.isUserInteractionEnabled = false
+        view.backgroundColor = .clear
+        return view
+    }
+
+    func updateUIView(_ uiView: ProbeView, context: Context) {
+        uiView.onChange = onChange
+        DispatchQueue.main.async { uiView.publish() }
+    }
+
+    final class ProbeView: UIView {
+        var onChange: ((ColorScheme) -> Void)?
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            publish()
+        }
+
+        override func traitCollectionDidChange(_ previousTraitCollection: UITraitCollection?) {
+            super.traitCollectionDidChange(previousTraitCollection)
+            publish()
+        }
+
+        func publish() {
+            let style = window?.traitCollection.userInterfaceStyle
+                ?? window?.windowScene?.traitCollection.userInterfaceStyle
+                ?? traitCollection.userInterfaceStyle
+            guard style != .unspecified else { return }
+            onChange?(style == .dark ? .dark : .light)
+        }
+    }
+}
+#endif
+
 #if DEBUG
 #Preview("Twilight Waves") {
-    DefaultBackgroundMeshView(preset: .twilightWaves)
+    DefaultBackgroundMeshView(preset: .twilightWaves, scheme: .dark)
         .ignoresSafeArea()
 }
 
 #Preview("Daylight Waves") {
-    DefaultBackgroundMeshView(preset: .daylightWaves)
+    DefaultBackgroundMeshView(preset: .daylightWaves, scheme: .light)
         .ignoresSafeArea()
 }
 #endif

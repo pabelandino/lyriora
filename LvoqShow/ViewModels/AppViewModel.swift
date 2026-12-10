@@ -50,6 +50,7 @@ final class AppViewModel {
     var lyricEditorLaunch: LyricEditorLaunch?
     var isDisplayInfoSheetPresented = false
     var isSettingsSheetPresented = false
+    var isAppTourPresented = false
     var isSimplePlayConnectionInfoPresented = false
 
     private(set) var bibleVersions: [BibleVersionManifest] = []
@@ -1383,6 +1384,17 @@ final class AppViewModel {
 
     func refreshExternalPresentation() {
         externalDisplayManager.refreshPresentation()
+    }
+
+    func presentAppTour() {
+        AppTourStore.restart()
+        isSettingsSheetPresented = false
+        isAppTourPresented = true
+    }
+
+    func completeAppTour() {
+        AppTourStore.markCompleted()
+        isAppTourPresented = false
     }
 
     var isSimplePlayConnected: Bool {

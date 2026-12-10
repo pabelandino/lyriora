@@ -546,6 +546,11 @@ private struct MediaImportToolbarButton: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Add \(title.lowercased())")
+        .background {
+            if kind == .image {
+                Color.clear.appTourAnchor(.media)
+            }
+        }
         .confirmationDialog(
             "Add \(title)",
             isPresented: $isSourceDialogPresented,

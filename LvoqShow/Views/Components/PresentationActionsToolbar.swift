@@ -73,6 +73,7 @@ struct PresentationActionsToolbar: View {
         .padding(.horizontal, GlassToolbarMetrics.horizontalPadding)
         .padding(.vertical, GlassToolbarMetrics.verticalPadding)
         .glassEffect(.regular.interactive(), in: .capsule)
+        .appTourAnchor(.clear)
     }
 
     private var videoControlsCapsule: some View {

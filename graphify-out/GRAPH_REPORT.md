@@ -1,26 +1,26 @@
 # Graph Report - LvoqShow  (2026-12-10)
 
 ## Corpus Check
-- 172 files · ~88,976 words
+- 178 files · ~91,164 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 11 file(s) not represented in the graph (top: (none) 2, .xcstrings 2, .pro 2)
 
 ## Summary
-- 3319 nodes · 8020 edges · 182 communities (127 shown, 55 thin omitted)
-- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 674 edges (avg confidence: 0.85)
+- 3440 nodes · 8269 edges · 188 communities (130 shown, 58 thin omitted)
+- Extraction: 92% EXTRACTED · 8% INFERRED · 0% AMBIGUOUS · INFERRED: 679 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `f1c15904`
+- Built from commit: `868420d6`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- L10n
+- String
 - .resolveAssetID
-- LyricTheme
+- .configure
 - Entry
-- BibleChapterIndex
+- TextFrameEditorCanvas
 - LyricEditorView
 - .resolvedMetrics
 - LyricSlide
@@ -32,42 +32,41 @@
 - TestError
 - SlideGridView
 - LocalFileImageBackground
-- .apply
+- AppTourStep
 - TextAnimationEditorSection
 - VideoPlaybackController
 - SwiftUI
-- MetalTextEffectRenderer
+- PresentationBackgroundPreference
 - PlaylistEditorSheet
-- MediaAsset
+- MediaThumbnailView
 - TextAnimationTarget
 - TextFrameGeometry
 - ExplicitLinePresentationText
 - .scaleToFit
 - SlideAnimationProfile
-- BackgroundContentMode
-- TextStyleSlidePreviewNavigator
-- ZipError
-- SlideTextStyle
+- String
+- Handle
+- PresentationFontDesign
 - Sendable
 - LoopingVideoBackgroundRepresentable
-- GlassCircleIcon
-- String
+- LibraryMorphSearchHeader
+- .fileURL
 - GlobalStyleEditorContent
-- TypewriterRevealText
+- AppTour
 - TextEffectUniforms
-- MetalTextEffectRepresentable
+- PlaylistPickerSheet
 - LibraryPlaylist
-- GlassPanel.swift
+- TextStyleSlidePreviewNavigator
 - ExternalPresentationContainerViewController
 - LyricRepository
-- String
+- .normalize
 - YouTubePlaybackController
 - View
-- ClearerAnchorView
+- .displayText
 - LyricEditor
 - TextAnimationStylePreset
-- .body
-- VideoLibrarySection
+- PresentationTextHorizontalAlignment
+- AppLocale
 - BibleXMLDocumentPicker
 - LyricDocument
 - LyrioraUITests
@@ -75,90 +74,96 @@
 - TextAnimationKind
 - BibleVersionIndex
 - ProTextSegmentView
-- ProPresenterZipReader
-- AppLocale
+- String
+- ThemeMiniPreview
 - BlurredBackgroundLayer
 - IOSLyricSourceSelectionScroller
-- CGSize
+- .linearGradient
 - BibleVersionRepository
-- SimplePlaySyncDisplayState
+- .init
 - .measureSingleLine
 - TextStyle
 - CenterPanelView
 - Source
-- AppLocalization
+- BibleSearchEngine
 - BibleVersionDisplayFormatter
-- CodingKeys
-- PresentationFontWeight
+- .makeSlides
+- BibleThemeQuickPicker
 - SlideTransitionTextContainer
 - BackgroundFitToolbar
 - LyricsLibraryPanelView
 - MediaSectionKind
-- DefaultBackgroundMeshStyle
-- BibleBookInfo
-- HighlightedSearchSnippetText
-- AVPlayerLayerView
+- DefaultBackgroundPreset
+- SlideTextStyle
+- MetalTextEffectRenderer
+- ThemeRepository
 - .range
-- WordFontSizeOverride
-- GlassIconButton
-- LibrarySearchHighlight
-- PresentationFontWeight
-- GlobalStyleEditorView
+- CaseIterable
+- UniformTypeIdentifiers
+- SlideTypographyDirection
+- LyricTheme
+- LyricPlaySyncMessageKind
 - ArtDirection
-- ViewModifier
+- SlideDetailEditorView
 - SettingsSheet
-- .showPresentation
-- PresentationAnimationQuality
-- String
+- CodingKeys
+- CodingKey
 - ParsedSlideText
 - PlaylistEditorSheet
-- PlaylistMediaPreview
 - PlayerLayerView
-- String
-- PresentationBackgroundView
+- BibleXMLParserError
+- GlobalStyleEditorView
 - ThemePrompt
-- TransitionSpeedControl
+- DefaultBackgroundSettings
 - MediaAssetKind
-- BibleChapterIndex
-- DisplayInfoSheet
-- .resolve
-- MediaLibraryPanelView.swift
+- CodingKeys
+- ProbeView
+- WorkspaceMediaBundle
+- SlideTextFrame
 - BibleSlideGridView
 - LyricImportParser
-- content
-- MediaImportToolbarButton
+- ProbeView
+- DefaultBackgroundMeshStyle
 - PresentationFontFamily
-- .resetEffects
-- MediaThumbnailView
+- ViewModifier
+- UIViewController
 - PresentationPreviewView
-- MetalTextEffectRenderer.swift
-- ProPresenterPresentationParser
 - AppBranding
+- ProPresenterPresentationParser
+- AppLocale
 - VideoAssetMetadataLoader
-- PresentationBackgroundPreference
-- .inflateDeflate
-- WorkspaceMediaBundle
-- LyricLanguage
+- content
+- DefaultBackgroundPreset.swift
+- AppTourStore
+- .videoID
+- Equatable
 - CLAUDE.md
 - .claude/CLAUDE.md
 - LyricSlideLivePreview
 - AdaptivePresentationText
-- TextStyleArtDirectionControls
-- LvoqShowApp
-- ContentView
+- Coordinator
+- BackgroundContentMode
+- DisplayInfoSheet
+- BibleSearchIndex
+- ZipError
+- TransitionSpeedControl
 - Foundation
-- .init
-- GlassMorphAnimation.swift
+- GlassToolbarIconSize
+- GlassIconButton
+- ContentView
+- .inflateDeflate
+- LyricStyleProfile
+- TextStyleArtDirectionControls
+- TextFrameGeometryTests
+- .playbackTime
 - ThemeSavePromptSheet
-- SlideTypographyDirection
-- BibleBookInfo
+- PlaylistMediaPreview
+- LvoqShowApp
 - Kind
 - .shadowColor
 - LyricEditorSlideRail
 - CodingKeys
-- PresentationVideoControls
 - RichTextSlide
-- AppViewModel.swift
 - CodingKeys
 - BiblePresentationSheet
 - LyricEditorHeaderBar
@@ -167,204 +172,205 @@
 - MediaLibraryLayout
 - PresentationTextConfiguration
 - .makeSlides
-- String
 - SlideStyleControlsView
-- LyricPlaySyncMessageKind
-- .videoID
-- PresentationBackgroundLayer
+- DefaultBackgroundSettings
 - MacWindowConfigurator
 - WorkspaceCompactLayout.swift
 - SlideAttachedMediaCueView
 - SlideWorkspaceMissingMediaTile
 
 ## God Nodes (most connected - your core abstractions)
-1. `AppViewModel` - 244 edges
+1. `AppViewModel` - 246 edges
 2. `LyricSlide` - 95 edges
 3. `MediaAsset` - 85 edges
 4. `TextAnimationKind` - 81 edges
 5. `LyricEditorView` - 70 edges
 6. `SlideAnimationProfile` - 69 edges
-7. `Image` - 62 edges
+7. `Image` - 64 edges
 8. `ExternalDisplayManager` - 51 edges
-9. `GlobalStyleEditorContent` - 49 edges
-10. `PresentationTextConfiguration` - 49 edges
+9. `PresentationTextConfiguration` - 49 edges
+10. `GlobalStyleEditorContent` - 49 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `.marksCustomStyle` --references--> `LyricSlide`  [INFERRED]
-  LvoqShow/Views/Components/LyricEditorSlideRail.swift → LvoqShow/Models/LyricSlide.swift
-- `.refreshID` --references--> `LyricSlide`  [INFERRED]
-  LvoqShow/Views/Components/LyricEditorSlideRail.swift → LvoqShow/Models/LyricSlide.swift
-- `.header` --calls--> `Image`  [INFERRED]
-  LvoqShow/Views/Components/ThemeSavePromptSheet.swift → LvoqShow/Views/Components/YouTubeEmbedBackgroundView.swift
-- `.activeTheme` --references--> `AppViewModel`  [INFERRED]
-  LvoqShow/Views/Modals/LyricEditorView.swift → LvoqShow/ViewModels/AppViewModel.swift
+- `.body` --calls--> `Image`  [INFERRED]
+  LvoqShow/Utilities/DefaultBackgroundPreset.swift → LvoqShow/Views/Components/YouTubeEmbedBackgroundView.swift
+- `.body` --calls--> `PresentationBackgroundLayer`  [INFERRED]
+  LvoqShow/Views/Components/ThemePreviewCard.swift → LvoqShow/Views/Components/AppBackgroundView.swift
 - `.searchCard` --calls--> `Image`  [INFERRED]
   LvoqShow/Views/Bible/BiblePresentationSheet.swift → LvoqShow/Views/Components/YouTubeEmbedBackgroundView.swift
+- `.body` --calls--> `Image`  [INFERRED]
+  LvoqShow/Views/Components/GlassPanel.swift → LvoqShow/Views/Components/YouTubeEmbedBackgroundView.swift
+- `.titleLabel` --calls--> `Image`  [INFERRED]
+  LvoqShow/Views/Components/LibrarySearchField.swift → LvoqShow/Views/Components/YouTubeEmbedBackgroundView.swift
 
 ## Import Cycles
 - None detected.
 
-## Communities (182 total, 55 thin omitted)
+## Communities (188 total, 58 thin omitted)
 
-### Community 0 - "L10n"
-Cohesion: 0.21
-Nodes (10): L10n, App, .displayName, Common, .cancel, .ok, .save, Main (+2 more)
-
-### Community 2 - "LyricTheme"
-Cohesion: 0.06
-Nodes (24): LyricTheme, ThemeRepository, ThemeRepositoryProtocol, .recentBibleThemes, BibleThemeQuickPicker, .body, BibleTransitionStyleSection, .body (+16 more)
+### Community 0 - "String"
+Cohesion: 0.12
+Nodes (15): L10n, App, .displayName, Common, .cancel, .ok, .save, Main (+7 more)
 
 ### Community 3 - "Entry"
-Cohesion: 0.30
-Nodes (6): LocalImageCache, BoxedEntry, CacheKey, Entry, .body, .body
+Cohesion: 0.22
+Nodes (12): LocalImageCache, BoxedEntry, CacheKey, Entry, .body, .body, .body, Image (+4 more)
 
-### Community 4 - "BibleChapterIndex"
-Cohesion: 0.18
-Nodes (10): BibleBookIndex, BibleChapterIndex, .verseCount, BibleVerseIndex, BibleXMLParser, BibleXMLParserError, .errorDescription, invalidFormat (+2 more)
+### Community 4 - "TextFrameEditorCanvas"
+Cohesion: 0.13
+Nodes (9): TextFrameEditorCanvas, .editGesture, .guideColor, Interaction, move, resize, .screenScale, .selectionChrome (+1 more)
 
 ### Community 5 - "LyricEditorView"
 Cohesion: 0.05
 Nodes (33): KeyboardDismissal, LyricEditorNavigationOption, .id, lyrics, .systemImage, .title, typography, LyricEditorLifecycleModifier (+25 more)
 
 ### Community 7 - "LyricSlide"
-Cohesion: 0.13
-Nodes (6): .slides, LyricSlide, KineticTypographyDirectorTests, .aliveLyric, .longLine, .verse
+Cohesion: 0.12
+Nodes (10): .slides, slow, upbeat, LyricSlide, .selectedLyricSlides, .selectedSlide, KineticTypographyDirectorTests, .aliveLyric (+2 more)
 
 ### Community 8 - "AppViewModel"
 Cohesion: 0.04
-Nodes (31): AppViewModel, .airSignature, .bibleSlides, .canRestoreImportedSlideBackground, .canRestoreSlideBackgroundCue, .hasControllableVideoBackgroundSelected, .hasCustomBackgroundSelected, .hasVideoBackgroundSelected (+23 more)
+Nodes (28): AppViewModel, .airSignature, .bibleSlides, .canRestoreImportedSlideBackground, .canRestoreSlideBackgroundCue, .hasControllableVideoBackgroundSelected, .hasCustomBackgroundSelected, .hasVideoBackgroundSelected (+20 more)
 
 ### Community 10 - "Treatment"
-Cohesion: 0.06
-Nodes (34): LyricMotionMood, .displayName, slow, upbeat, TypographyComposition, contrast, flow, marquee (+26 more)
+Cohesion: 0.10
+Nodes (22): LyricMotionMood, .displayName, KineticTypographyDirector, PassStyle, .contrastHeroEntrance, .contrastQuietEntrance, .marqueeEntrance, .posterEntrance (+14 more)
 
 ### Community 11 - "SlideWorkspaceMediaTile"
 Cohesion: 0.21
 Nodes (7): SlideWorkspaceMediaThumbnailImage, SlideWorkspaceMediaTile, .body, .kindIcon, .kindLabel, .mediaPreview, SlideWorkspaceMediaVideoThumbnail
 
 ### Community 12 - "SequentialWordTransitionModifier"
-Cohesion: 0.14
-Nodes (10): AnimatedTextSegmentModifier, SequentialWordTransitionModifier, .animatableData, .layoutSegmentIndex, .layoutTotalWords, SlideTransitionModifier, .animatableData, TextAnimationEffects (+2 more)
+Cohesion: 0.08
+Nodes (17): AnimatedTextSegmentModifier, SequentialWordTransitionModifier, .animatableData, .layoutSegmentIndex, .layoutTotalWords, SlideTransitionModifier, .animatableData, TextAnimationEffects (+9 more)
 
 ### Community 13 - "TestError"
 Cohesion: 0.13
 Nodes (11): MediaRepositoryError, invalidYouTubeLink, MetadataError, cancelled, thumbnailFailed, LocalImageDecoderTests, TestError, failedToCreateContext (+3 more)
 
 ### Community 14 - "SlideGridView"
-Cohesion: 0.10
-Nodes (12): SlideGridView, .slideZoomControl, .thumbnailWidth, .workspaceHasTimelineContent, SlideThumbnailView, .body, .textInset, .thumbnailScale (+4 more)
+Cohesion: 0.05
+Nodes (30): SlideGridView, .slideGridHeader, .slideZoomControl, .thumbnailWidth, .workspaceHasTimelineContent, SlideThumbnailView, .body, .textInset (+22 more)
 
 ### Community 15 - "LocalFileImageBackground"
-Cohesion: 0.16
-Nodes (9): LocalImageDecoder, Tier, .maxPixelSize, presentation, thumbnail, LocalFileImageBackground, .body, .body (+1 more)
+Cohesion: 0.18
+Nodes (6): LocalImageDecoder, Tier, .maxPixelSize, presentation, thumbnail, LocalFileImageBackground
+
+### Community 16 - "AppTourStep"
+Cohesion: 0.05
+Nodes (33): AppTourAnchorID, bible, clear, display, effects, lyrics, media, preview (+25 more)
 
 ### Community 17 - "TextAnimationEditorSection"
-Cohesion: 0.13
-Nodes (14): TextAnimationEditorSection, .activeEffectKind, .activeTransitionKind, .animationStatusSummary, .body, .effectAssignmentControls, .previewWordCount, .proEffectSection (+6 more)
+Cohesion: 0.15
+Nodes (15): TextAnimationEditorSection, .activeEffectKind, .activeTransitionKind, .animationResetToolbar, .animationStatusSummary, .body, .effectAssignmentControls, .previewWordCount (+7 more)
 
 ### Community 19 - "SwiftUI"
-Cohesion: 0.19
-Nodes (5): AppKit, AVFoundation, AVKit, SwiftUI, UIKit
+Cohesion: 0.16
+Nodes (6): AppKit, AVFoundation, AVKit, GlassMorphAnimation, SwiftUI, UIKit
+
+### Community 20 - "PresentationBackgroundPreference"
+Cohesion: 0.33
+Nodes (4): PresentationBackgroundPreference, followSlideCue, manual, none
 
 ### Community 21 - "PlaylistEditorSheet"
-Cohesion: 0.07
-Nodes (16): LyricGradient, PlaylistEditorSheet, .allItemIDs, .availableItems, .availableSearchPlaceholder, .resolvedPlaylist, .showsMediaPreview, PlaylistPickerSheet (+8 more)
+Cohesion: 0.19
+Nodes (8): PlaylistEditorSheet, .allItemIDs, .availableItems, .availableSearchPlaceholder, .body, .filteredAvailableItems, .resolvedPlaylist, .showsMediaPreview
 
-### Community 22 - "MediaAsset"
-Cohesion: 0.10
-Nodes (4): MediaAsset, .listLabel, .isYouTubeLink, .activePresentationBackground
+### Community 22 - "MediaThumbnailView"
+Cohesion: 0.06
+Nodes (41): PlaylistFilterBar, MediaLibraryExpandedOverlay, ClipboardLinkReader, .string, ImageLibrarySection, .body, .filteredAssets, .imageAssetList (+33 more)
 
 ### Community 24 - "TextAnimationTarget"
-Cohesion: 0.10
-Nodes (18): CodingKeys, assignments, effectAssignments, effectFallback, effectIntensity, effectSpeed, fallbackAnimation, transitionAssignments (+10 more)
+Cohesion: 0.17
+Nodes (12): CodingKeys, assignments, effectAssignments, effectFallback, effectIntensity, effectSpeed, fallbackAnimation, transitionAssignments (+4 more)
 
 ### Community 25 - "TextFrameGeometry"
-Cohesion: 0.05
-Nodes (41): SlideTextFrame, TextFrameGeometry, Guide, .id, Orientation, horizontal, vertical, Handle (+33 more)
+Cohesion: 0.20
+Nodes (9): TextFrameGeometry, Guide, .id, Metrics, .boxRect, ResizeDraft, SnapCandidate, .body (+1 more)
 
 ### Community 26 - "ExplicitLinePresentationText"
-Cohesion: 0.13
-Nodes (14): .body, .body, EditorAdaptivePresentationText, .lines, EditorPreviewSizing, exact, scaledApproximation, EnvironmentValues (+6 more)
+Cohesion: 0.12
+Nodes (15): .body, .body, EditorAdaptivePresentationText, .displayText, .lines, EditorPreviewSizing, exact, scaledApproximation (+7 more)
 
 ### Community 27 - ".scaleToFit"
-Cohesion: 0.15
-Nodes (8): PresentationLayout, .presentationLayoutCanvasSize, .canvasAspectRatio, .canvasSize, StickyPreviewEditorLayout, .body, .previewSection, .stickyBackground
+Cohesion: 0.14
+Nodes (9): PresentationLayout, .presentationLayoutCanvasSize, .body, .canvasAspectRatio, .canvasSize, StickyPreviewEditorLayout, .body, .previewSection (+1 more)
 
 ### Community 28 - "SlideAnimationProfile"
-Cohesion: 0.13
-Nodes (13): SlideAnimationProfile, .hasAnimations, .hasPersistentEffects, .hasProPersistentEffects, .hasTransition, .preferredEffectSelectionTarget, .preferredTransitionSelectionTarget, .transitionsOnly (+5 more)
-
-### Community 29 - "BackgroundContentMode"
 Cohesion: 0.08
-Nodes (24): BackgroundContentMode, auto, fill, fit, .id, .label, landscape, portrait (+16 more)
+Nodes (21): SlideAnimationProfile, .hasAnimations, .hasPersistentEffects, .hasProPersistentEffects, .hasTransition, .preferredEffectSelectionTarget, .preferredTransitionSelectionTarget, .transitionsOnly (+13 more)
 
-### Community 30 - "TextStyleSlidePreviewNavigator"
-Cohesion: 0.23
-Nodes (4): TextStyleSlidePreviewNavigator, .body, .positionTitle, .wandPresented
+### Community 30 - "String"
+Cohesion: 0.13
+Nodes (9): PendingLyricMediaLinks, ProPresenterImportOptions, ProPresenterImportProgress, Phase, lyrics, media, ProPresenterPlaylistImporter, LoadedPresentation (+1 more)
 
-### Community 31 - "ZipError"
-Cohesion: 0.17
-Nodes (11): ImportError, emptyPlaylist, .errorDescription, missingIndex, ZipError, entryTooLarge, .errorDescription, invalidArchive (+3 more)
+### Community 31 - "Handle"
+Cohesion: 0.12
+Nodes (16): Handle, .accessibilityName, bottom, bottomLeading, bottomTrailing, .id, leading, .resizeMode (+8 more)
 
-### Community 32 - "SlideTextStyle"
-Cohesion: 0.07
-Nodes (21): Alignment, PresentationTextHorizontalAlignment, center, .id, .label, leading, .swiftUI, .textAlignment (+13 more)
+### Community 32 - "PresentationFontDesign"
+Cohesion: 0.18
+Nodes (8): LyricEditorLaunch, PresentationFontDesign, `default`, .id, .label, monospaced, rounded, serif
 
 ### Community 33 - "Sendable"
-Cohesion: 0.13
+Cohesion: 0.12
 Nodes (17): LinkSectionCommand, LyricAirSnapshot, LyricPlaySync, LyricPlaySyncCodec, LyricPlaySyncMediaKind, image, video, LyricPlaySyncMessage (+9 more)
 
 ### Community 34 - "LoopingVideoBackgroundRepresentable"
-Cohesion: 0.10
-Nodes (8): VideoSeekRequest, VideoProgressReporter, LoopingVideoBackground, .body, LoopingVideoBackgroundRepresentable, Coordinator, LoopingVideoPlayerView, VideoPlayerConfigurator
+Cohesion: 0.15
+Nodes (6): VideoSeekRequest, LoopingVideoBackground, .body, LoopingVideoBackgroundRepresentable, Coordinator, LoopingVideoPlayerView
 
-### Community 35 - "GlassCircleIcon"
+### Community 35 - "LibraryMorphSearchHeader"
+Cohesion: 0.12
+Nodes (19): GlassCircleIcon, Layout, LibraryMorphSearchHeader, .body, .collapsedSearchButton, .controlSize, .isSearchActive, .resolvedHorizontalPadding (+11 more)
+
+### Community 36 - ".fileURL"
 Cohesion: 0.11
-Nodes (21): GlassCircleIcon, Layout, LibraryMorphSearchHeader, .body, .collapsedSearchButton, .controlSize, .isSearchActive, .resolvedHorizontalPadding (+13 more)
-
-### Community 36 - "String"
-Cohesion: 0.14
-Nodes (6): ProPresenterImportSummary, PickedImageFile, .transferRepresentation, PickedVideoFile, .transferRepresentation, .filteredAvailableItems
+Nodes (9): PhotosPickerDisplayNameResolver, .activePresentationBackground, PickedImageFile, .transferRepresentation, PickedVideoFile, .transferRepresentation, VideoControlsReveal, Photos (+1 more)
 
 ### Community 37 - "GlobalStyleEditorContent"
-Cohesion: 0.10
-Nodes (17): GlobalStyleEditorContent, .animationProfileBinding, .currentSlide, .displayedAnimationProfile, .displayedTypographyDirection, .editsSharedStyle, .lyricDefaultAnimationBinding, .lyricSlides (+9 more)
+Cohesion: 0.09
+Nodes (18): GlobalStyleEditorContent, .animationProfileBinding, .body, .currentSlide, .displayedAnimationProfile, .displayedTypographyDirection, .editsSharedStyle, .lyricDefaultAnimationBinding (+10 more)
 
-### Community 38 - "TypewriterRevealText"
-Cohesion: 0.21
-Nodes (7): TypewriterRevealText, .body, .cursorVisible, .visibleCharacterCount, TypewriterTransitionModifier, .animatableData, View
+### Community 38 - "AppTour"
+Cohesion: 0.12
+Nodes (31): AppTour, .bibleBody, .bibleHighlight, .bibleTitle, .clearBody, .clearHighlight, .clearTitle, .displayBody (+23 more)
 
 ### Community 39 - "TextEffectUniforms"
 Cohesion: 0.13
 Nodes (10): lyricTextFragment(), lyricTextVertex(), TextEffectUniforms, chromaticStrength, glitchStrength, glowStrength, scanlineStrength, time (+2 more)
 
-### Community 40 - "MetalTextEffectRepresentable"
-Cohesion: 0.18
-Nodes (7): MetalTextEffectParameters, .isActive, TextEffectUniformsMetal, MetalTextEffectContainer, .body, MetalTextEffectRepresentable, ContainerView
+### Community 40 - "PlaylistPickerSheet"
+Cohesion: 0.14
+Nodes (9): PlaylistPickerSheet, .createPlaylistCard, .filteredPlaylists, .importErrorBinding, .importSuccessBinding, .isSearching, .lyricsOnlyImportBinding, .proPresenterAllowedTypes (+1 more)
 
 ### Community 41 - "LibraryPlaylist"
 Cohesion: 0.08
-Nodes (16): LibraryPlaylist, LibraryPlaylistKind, image, lyric, .systemImage, .title, video, PlaylistRepository (+8 more)
+Nodes (17): LibraryPlaylist, LibraryPlaylistKind, image, lyric, .systemImage, .title, video, PlaylistRepository (+9 more)
 
-### Community 42 - "GlassPanel.swift"
-Cohesion: 0.12
-Nodes (11): GlassCapsuleToolbar, .body, GlassControlBorderModifier, GlassToolbarIconSize, .frameSize, .iconFont, prominent, regular (+3 more)
+### Community 42 - "TextStyleSlidePreviewNavigator"
+Cohesion: 0.22
+Nodes (4): TextStyleSlidePreviewNavigator, .body, .positionTitle, .wandPresented
 
 ### Community 44 - "LyricRepository"
+Cohesion: 0.11
+Nodes (4): LyricRepository, .storageDirectoryURL, LyricRepositoryProtocol, ThemeRepositoryProtocol
+
+### Community 45 - ".normalize"
 Cohesion: 0.15
-Nodes (3): LyricRepository, .storageDirectoryURL, LyricRepositoryProtocol
+Nodes (6): LibrarySearch, LyricDocument, .searchableText, LibrarySearchHighlight, HighlightedSearchSnippetText, .body
 
 ### Community 46 - "YouTubePlaybackController"
 Cohesion: 0.08
 Nodes (17): YouTubeMetadataLoader, OEmbedResponse, YouTubePlaybackController, YouTubeEmbedBackgroundView, .body, .playbackRequest, YouTubeEmbedLoader, YouTubeEmbedPlaybackRequest (+9 more)
 
 ### Community 47 - "View"
-Cohesion: 0.19
+Cohesion: 0.16
 Nodes (10): AnimatedPresentationText, .allowsEffectTimelineUpdates, .animatedBody, .kineticWords, .proRenderQuality, .shouldRenderAnimatedContent, .shouldRunEffectTimeline, .widthFill (+2 more)
 
-### Community 48 - "ClearerAnchorView"
-Cohesion: 0.23
-Nodes (3): NavigationSplitViewBackgroundClearer, ClearerAnchorView, View
+### Community 48 - ".displayText"
+Cohesion: 0.18
+Nodes (9): CodingKeys, linkedSectionID, order, preview, slideID, tag, text, SlideTextMarkup (+1 more)
 
 ### Community 49 - "LyricEditor"
 Cohesion: 0.16
@@ -374,13 +380,17 @@ Nodes (23): LyricEditor, .artist, .artistPlaceholder, .customSlide, .customStyle
 Cohesion: 0.22
 Nodes (3): TextAnimationStylePreset, TextAnimationPresetPicker, .body
 
-### Community 52 - "VideoLibrarySection"
-Cohesion: 0.21
-Nodes (10): ImageLibrarySection, .filteredAssets, .isPlaylistFiltered, MediaLibraryPanelView, .body, .mediaImportErrorPresented, VideoLibrarySection, .filteredAssets (+2 more)
+### Community 51 - "PresentationTextHorizontalAlignment"
+Cohesion: 0.10
+Nodes (16): Alignment, PresentationTextHorizontalAlignment, center, .id, .label, leading, .swiftUI, .textAlignment (+8 more)
+
+### Community 52 - "AppLocale"
+Cohesion: 0.18
+Nodes (8): AppLocale, english, .id, .languageCode, .localizedName, portuguese, spanish, AppLocaleCatalog
 
 ### Community 53 - "BibleXMLDocumentPicker"
-Cohesion: 0.14
-Nodes (5): BibleImportPresentation, BibleXMLDocumentPicker, Coordinator, UIViewController, View
+Cohesion: 0.26
+Nodes (3): BibleImportPresentation, BibleXMLDocumentPicker, View
 
 ### Community 54 - "LyricDocument"
 Cohesion: 0.16
@@ -392,71 +402,67 @@ Nodes (4): LyrioraUITests, LyrioraUITestsLaunchTests, .runsForEachTargetApplicat
 
 ### Community 56 - ".showPresentation"
 Cohesion: 0.12
-Nodes (6): ExternalDisplayManager, .displayMonitorInterval, ExternalPresentationWindow, .canBecomeKey, .canBecomeMain, .isExternalDisplayConnected
+Nodes (7): ExternalDisplayManager, .displayMonitorInterval, ExternalPresentationWindow, .canBecomeKey, .canBecomeMain, .isExternalDisplayConnected, ExternalPresentationView
 
 ### Community 57 - "TextAnimationKind"
 Cohesion: 0.04
 Nodes (48): TextAnimationKind, assemble, .basicCases, blink, blinkSemiRotate, bounce, chromaticShift, .displayName (+40 more)
 
-### Community 60 - "ProPresenterZipReader"
-Cohesion: 0.17
+### Community 58 - "BibleVersionIndex"
+Cohesion: 0.43
+Nodes (3): BiblePresentationSlide, BibleVersionIndex, BibleSlideBuilder
+
+### Community 59 - "ProTextSegmentView"
+Cohesion: 0.14
+Nodes (9): PresentationAnimationQuality, .effectFrameInterval, live, preview, ProTextRenderQuality, live, preview, ProTextSegmentView (+1 more)
+
+### Community 60 - "String"
+Cohesion: 0.16
 Nodes (6): ProPresenterZipEntry, ProPresenterZipReader, CentralDirectoryRecord, EndOfCentralDirectory, Zip64EndOfCentralDirectory, Zip64ExtraField
 
-### Community 61 - "AppLocale"
-Cohesion: 0.25
-Nodes (8): AppLocale, english, .id, .languageCode, .localizedName, portuguese, spanish, AppLocaleCatalog
+### Community 61 - "ThemeMiniPreview"
+Cohesion: 0.14
+Nodes (15): ThemeGalleryView, .body, ThemeMiniPreview, .body, ThemePickerCard, .body, ThemePickerMenu, .body (+7 more)
 
 ### Community 62 - "BlurredBackgroundLayer"
-Cohesion: 0.21
-Nodes (8): ConfigurableDefaultGradientView, .layerIdentity, .body, .body, BlurredBackgroundLayer, BlurredBackgroundModifier, View, .body
+Cohesion: 0.29
+Nodes (4): BlurredBackgroundLayer, .body, BlurredBackgroundModifier, View
 
 ### Community 63 - "IOSLyricSourceSelectionScroller"
-Cohesion: 0.14
-Nodes (7): IOSLyricSourceSelectionScroller, Coordinator, .lyricSourcePane, LyricSourceSelectionScroller, .body, MacLyricSourceSelectionScroller, Coordinator
-
-### Community 64 - "CGSize"
-Cohesion: 0.17
-Nodes (8): BoxFitSizePreferenceKey, ScaledToFitBoxModifier, .scaleAmount, ScaledToFitWidthModifier, .fittedSize, .scaleAmount, View, WidthFitSizePreferenceKey
+Cohesion: 0.09
+Nodes (10): NavigationSplitViewBackgroundClearer, ClearerAnchorView, View, IOSLyricSourceSelectionScroller, Coordinator, .lyricSourcePane, LyricSourceSelectionScroller, .body (+2 more)
 
 ### Community 65 - "BibleVersionRepository"
-Cohesion: 0.11
+Cohesion: 0.10
 Nodes (8): BibleVersionManifest, BibleVersionRepository, .importableContentTypes, BibleVersionRepositoryProtocol, String, .nilIfEmpty, .selectedBibleVersion, .versionHeader
 
-### Community 66 - "SimplePlaySyncDisplayState"
-Cohesion: 0.10
-Nodes (18): .slideGridHeader, SimplePlayConnectionIndicator, .body, .shouldAnimateGlow, SimplePlayConnectionInfoSheet, .body, .manualModeBinding, .state (+10 more)
+### Community 66 - ".init"
+Cohesion: 0.20
+Nodes (8): BoxFitSizePreferenceKey, ScaledToFitBoxModifier, .scaleAmount, ScaledToFitWidthModifier, .fittedSize, .scaleAmount, View, WidthFitSizePreferenceKey
 
 ### Community 68 - "TextStyle"
 Cohesion: 0.32
 Nodes (11): TextStyle, .alignBottom, .alignCenter, .alignLeft, .alignMiddle, .alignRight, .alignTop, .weightBold (+3 more)
 
 ### Community 69 - "CenterPanelView"
-Cohesion: 0.25
-Nodes (7): CenterPanelView, .presentationToolbar, .slideGridSection, WorkspaceDisplayToolbar, .displayButtonAccessibilityLabel, .iPadPortraitDetailWorkspace, .iPhoneLandscapeDetailWorkspace
+Cohesion: 0.24
+Nodes (7): CenterPanelView, .body, .slideGridSection, WorkspaceDisplayToolbar, .displayButtonAccessibilityLabel, .iPadPortraitDetailWorkspace, .iPhoneLandscapeDetailWorkspace
 
 ### Community 70 - "Source"
 Cohesion: 0.40
 Nodes (5): Source, liveContainer, liveWindow, sceneCoordinateSpace, screenBounds
 
-### Community 71 - "AppLocalization"
-Cohesion: 0.21
-Nodes (5): AppLocaleEnvironmentModifier, AppLocalization, .environmentLocale, .resolvedLocale, View
-
 ### Community 72 - "BibleVersionDisplayFormatter"
 Cohesion: 0.35
 Nodes (4): BibleVersionDisplayFormatter, .prettyDisplayName, String, .nilIfEmpty
 
-### Community 73 - "CodingKeys"
-Cohesion: 0.09
-Nodes (20): CodingKeys, animationProfile, backgroundMediaAssetID, id, importedBackgroundMediaAssetID, order, proPresenterLabel, simplePlaySectionID (+12 more)
-
-### Community 74 - "PresentationFontWeight"
-Cohesion: 0.17
-Nodes (10): PresentationFontWeight, bold, .id, .label, medium, regular, semibold, .nsWeight (+2 more)
+### Community 74 - "BibleThemeQuickPicker"
+Cohesion: 0.28
+Nodes (4): BibleThemeQuickPicker, .body, BibleTransitionStyleSection, .body
 
 ### Community 75 - "SlideTransitionTextContainer"
-Cohesion: 0.06
-Nodes (22): LyricPlaySyncServer, State, failed, ready, starting, stopped, LyricPlaySyncTransportError, emptyResponse (+14 more)
+Cohesion: 0.05
+Nodes (25): LyricPlaySyncServer, State, failed, ready, starting, stopped, LyricPlaySyncTransportError, emptyResponse (+17 more)
 
 ### Community 76 - "BackgroundFitToolbar"
 Cohesion: 0.20
@@ -467,200 +473,220 @@ Cohesion: 0.13
 Nodes (10): Layout, .trailingControlInset, LyricCardView, .footerShape, .overflowActions, LyricsLibraryPanelView, .deleteAlertBinding, .filteredLyrics (+2 more)
 
 ### Community 78 - "MediaSectionKind"
-Cohesion: 0.21
-Nodes (6): MediaLibraryExpandedOverlay, MediaSectionFramesKey, .defaultValue, MediaSectionKind, images, videos
+Cohesion: 0.31
+Nodes (5): MediaSectionFramesKey, .defaultValue, MediaSectionKind, images, videos
 
-### Community 79 - "DefaultBackgroundMeshStyle"
+### Community 79 - "DefaultBackgroundPreset"
+Cohesion: 0.17
+Nodes (9): DefaultBackgroundPreset, daylightWaves, .id, .isAdaptive, .label, meshWaves, morningHaze, twilightWaves (+1 more)
+
+### Community 80 - "SlideTextStyle"
+Cohesion: 0.20
+Nodes (4): SlideTextStyle, .fontSize, CodableColor, .color
+
+### Community 81 - "MetalTextEffectRenderer"
 Cohesion: 0.08
-Nodes (21): .body, DefaultBackgroundMeshStyle, .colors, daylightWaves, morningHaze, twilightWaves, violetDusk, .wavePoints (+13 more)
+Nodes (11): MetalTextEffectParameters, .isActive, MetalTextEffectRenderer, TextEffectUniformsMetal, MetalTextEffectSupport, MetalTextEffectContainer, .body, MetalTextEffectRepresentable (+3 more)
 
-### Community 80 - "BibleBookInfo"
-Cohesion: 0.36
-Nodes (3): BibleBookCatalog, BibleBookInfo, .id
-
-### Community 82 - "AVPlayerLayerView"
-Cohesion: 0.25
-Nodes (5): AVPlayerLayerView, .body, .resolvedMode, .backgroundContent, .resolvedContentMode
-
-### Community 85 - "GlassIconButton"
-Cohesion: 0.12
-Nodes (10): VideoPlaybackMode, loop, .loopsVideo, playOnce, .toggled, Constants, PresentationActionsToolbar, .body (+2 more)
-
-### Community 86 - "LibrarySearchHighlight"
-Cohesion: 0.30
-Nodes (3): LibrarySearch, LibrarySearchHighlight, .body
-
-### Community 87 - "PresentationFontWeight"
-Cohesion: 0.16
-Nodes (6): AppSettings, PresentationTextSettings, BiblePresentationSettings, SettingsRepository, SettingsRepositoryProtocol, DefaultBackgroundSettings
-
-### Community 88 - "GlobalStyleEditorView"
+### Community 84 - "CaseIterable"
 Cohesion: 0.29
-Nodes (3): GlobalStyleEditorView, .body, .hasStyleChanges
+Nodes (5): AnimationApplyScope, allSlides, currentSlide, .id, .label
+
+### Community 86 - "SlideTypographyDirection"
+Cohesion: 0.25
+Nodes (9): LineTypographyTreatment, SlideTypographyDirection, TypographyComposition, contrast, flow, marquee, overlap, poster (+1 more)
+
+### Community 87 - "LyricTheme"
+Cohesion: 0.24
+Nodes (3): LyricTheme, .recentBibleThemes, .previewText
+
+### Community 88 - "LyricPlaySyncMessageKind"
+Cohesion: 0.14
+Nodes (14): LyricPlaySyncMessageKind, airFrame, catalogRequest, catalogResponse, error, linkSection, linkSectionAck, mediaCatalogRequest (+6 more)
 
 ### Community 89 - "ArtDirection"
 Cohesion: 0.27
 Nodes (12): ArtDirection, .cancel, .customStyleNote, .generateHelp, .inspectEmpty, .inspectHelp, .joyful, .moodMessage (+4 more)
 
+### Community 90 - "SlideDetailEditorView"
+Cohesion: 0.16
+Nodes (6): SlideDetailEditorView, .activeStyle, .animationProfileBinding, .body, .previewAnimationProfile, .resolvedStyleForWordSizing
+
 ### Community 91 - "SettingsSheet"
-Cohesion: 0.29
-Nodes (6): DefaultBackgroundPresetPreview, DefaultBackgroundPreviewCard, SettingsSheet, .defaultBackgroundSection, .languagePickerSelection, .lyricsLibrarySection
+Cohesion: 0.31
+Nodes (5): DefaultBackgroundPreviewCard, SettingsSheet, .defaultBackgroundSection, .languagePickerSelection, .lyricsLibrarySection
 
-### Community 93 - "PresentationAnimationQuality"
-Cohesion: 0.22
-Nodes (7): PresentationAnimationQuality, .effectFrameInterval, live, preview, ProTextRenderQuality, live, preview
+### Community 93 - "CodingKeys"
+Cohesion: 0.14
+Nodes (14): CodingKeys, animationProfile, backgroundMediaAssetID, id, importedBackgroundMediaAssetID, order, proPresenterLabel, simplePlaySectionID (+6 more)
 
-### Community 94 - "String"
-Cohesion: 0.23
-Nodes (5): Settings, .languageFooter, .languageSection, .languageSystem, .languageSection
+### Community 94 - "CodingKey"
+Cohesion: 0.20
+Nodes (9): CodingKeys, centerX, centerY, isCustomPlacement, widthRatio, CodingKeys, defaultAnimationProfile, defaultStyle (+1 more)
 
 ### Community 95 - "ParsedSlideText"
-Cohesion: 0.13
+Cohesion: 0.12
 Nodes (7): ParsedSlideText, .isEmpty, .totalWordCount, SlideTextTokenizer, TextAnimationSelectionResolver, .parsedSampleText, .scopeTargets
 
 ### Community 96 - "PlaylistEditorSheet"
-Cohesion: 0.10
-Nodes (20): .body, PlaylistGlassColumn, .body, PlaylistGlassEmptyState, .body, PlaylistGlassNameField, .body, PlaylistGlassRowButton (+12 more)
-
-### Community 97 - "PlaylistMediaPreview"
-Cohesion: 0.31
-Nodes (7): Image, PlaylistImagePreview, .body, PlaylistMediaPreview, .body, PlaylistVideoPreview, .body
+Cohesion: 0.09
+Nodes (23): .body, PlaylistGlassColumn, .body, PlaylistGlassEmptyState, .body, PlaylistGlassNameField, .body, PlaylistGlassRowButton (+15 more)
 
 ### Community 98 - "PlayerLayerView"
-Cohesion: 0.15
-Nodes (5): AVPlayerLayerRepresentable, PlayerLayerView, .layerClass, .playerLayer, AVPlayerViewRepresentable
+Cohesion: 0.13
+Nodes (6): AVPlayerLayerRepresentable, PlayerLayerView, .layerClass, .playerLayer, .body, AVPlayerViewRepresentable
 
-### Community 99 - "String"
-Cohesion: 0.09
-Nodes (25): CodingKeys, centerX, centerY, isCustomPlacement, widthRatio, CodingKeys, defaultAnimationProfile, defaultStyle (+17 more)
+### Community 99 - "BibleXMLParserError"
+Cohesion: 0.33
+Nodes (5): BibleXMLParser, BibleXMLParserError, .errorDescription, invalidFormat, parseFailed
 
-### Community 100 - "PresentationBackgroundView"
-Cohesion: 0.22
-Nodes (5): BiblePresentationFooterView, .body, .body, PresentationBackgroundView, .body
+### Community 100 - "GlobalStyleEditorView"
+Cohesion: 0.29
+Nodes (3): GlobalStyleEditorView, .body, .hasStyleChanges
 
 ### Community 101 - "ThemePrompt"
 Cohesion: 0.35
 Nodes (10): ThemePrompt, .defaultName, .dontSave, .exitMessage, .lyricMessage, .name, .namePlaceholder, .save (+2 more)
 
-### Community 102 - "TransitionSpeedControl"
-Cohesion: 0.20
-Nodes (4): .defaultTransitionControls, TransitionSpeedControl, .body, .durationLabel
+### Community 102 - "DefaultBackgroundSettings"
+Cohesion: 0.10
+Nodes (15): AppSettings, PresentationFontWeight, bold, .id, .label, medium, regular, semibold (+7 more)
 
 ### Community 103 - "MediaAssetKind"
-Cohesion: 0.15
-Nodes (9): .index, MediaAssetKind, image, video, MediaIndexEntry, MediaRepository, MediaRepositoryProtocol, PhotosPickerDisplayNameResolver (+1 more)
+Cohesion: 0.11
+Nodes (11): .index, MediaAsset, .listLabel, MediaAssetKind, image, video, MediaIndexEntry, MediaRepository (+3 more)
 
-### Community 104 - "BibleChapterIndex"
-Cohesion: 0.18
-Nodes (9): BiblePresentationSlide, BibleReadingSession, .canGoPreviousInStrip, .previewSlide, BibleSearchHint, BibleSearchHintKind, reference, textMatch (+1 more)
+### Community 104 - "CodingKeys"
+Cohesion: 0.33
+Nodes (6): CodingKeys, assetID, hideLyrics, kind, projectID, sectionID
 
-### Community 105 - "DisplayInfoSheet"
-Cohesion: 0.14
-Nodes (5): ExternalDisplayInfo, .resolutionDescription, DisplayInfoSheet, .body, .statusDescription
-
-### Community 107 - "MediaLibraryPanelView.swift"
-Cohesion: 0.26
-Nodes (8): ClipboardLinkReader, .string, LocalFileThumbnailImage, LocalFileVideoThumbnail, MediaImportContentTypes, .videosAndAudio, View, YouTubeLinkToolbarButton
+### Community 106 - "WorkspaceMediaBundle"
+Cohesion: 0.29
+Nodes (3): WorkspaceMediaBundle, .isEmpty, .totalCount
 
 ### Community 108 - "BibleSlideGridView"
-Cohesion: 0.11
-Nodes (13): BibleSlideGridView, .body, .canGoNext, .slideCounterLabel, .thumbnailWidth, BibleSlideThumbnailView, .borderColor, .borderWidth (+5 more)
+Cohesion: 0.14
+Nodes (10): BibleSlideGridView, .canGoNext, .header, .slideCounterLabel, .thumbnailWidth, BibleSlideThumbnailView, .borderColor, .borderWidth (+2 more)
 
 ### Community 109 - "LyricImportParser"
-Cohesion: 0.12
-Nodes (11): LyricClipboardImporter, LyricImportError, empty, .errorDescription, notText, unsupportedContent, LyricImportParser, ParsedSections (+3 more)
+Cohesion: 0.15
+Nodes (9): LyricImportError, empty, .errorDescription, notText, unsupportedContent, LyricImportParser, ParsedSections, LyricSectionParseResult (+1 more)
 
-### Community 110 - "content"
-Cohesion: 0.25
-Nodes (8): content, .body, .body, .body, PlaylistModalScrim, .body, PlaylistModalShell, .body
-
-### Community 111 - "MediaImportToolbarButton"
-Cohesion: 0.28
-Nodes (6): PlaylistFilterBar, MediaLibraryGridToggle, .body, MediaImportToolbarButton, .photoPickerSelection, .body
+### Community 111 - "DefaultBackgroundMeshStyle"
+Cohesion: 0.18
+Nodes (7): DefaultBackgroundMeshStyle, .colors, daylightWaves, morningHaze, twilightWaves, violetDusk, .wavePoints
 
 ### Community 112 - "PresentationFontFamily"
 Cohesion: 0.07
 Nodes (27): PresentationFontFamily, americanTypewriter, arial, avenirNext, baskerville, courierNew, didot, futura (+19 more)
 
-### Community 114 - "MediaThumbnailView"
-Cohesion: 0.10
-Nodes (16): MediaThumbnailLayoutStyle, expandedGrid, listRail, MediaThumbnailView, .body, .cornerRadius, .expandedGridBody, .listRailBody (+8 more)
+### Community 113 - "ViewModifier"
+Cohesion: 0.25
+Nodes (3): BibleImportRootModifier, LineRestingPoseModifier, WordRestingPoseModifier
 
 ### Community 115 - "PresentationPreviewView"
-Cohesion: 0.12
-Nodes (11): PresentationState, PresentationContentView, .textConfiguration, PresentationPreviewView, .isVideoBackground, .previewMetadataBar, .previewStage, .showsSlidePlaceholder (+3 more)
-
-### Community 116 - "MetalTextEffectRenderer.swift"
-Cohesion: 0.40
-Nodes (3): MetalTextEffectSupport, Metal, MetalKit
+Cohesion: 0.08
+Nodes (20): PresentationState, BiblePresentationFooterView, .body, PresentationContentView, .body, .textConfiguration, PresentationPreviewView, .body (+12 more)
 
 ### Community 117 - "ProPresenterPresentationParser"
-Cohesion: 0.15
+Cohesion: 0.16
 Nodes (6): ProPresenterParsedPresentation, .hasImportableContent, ProPresenterPresentationCue, .displayName, ProPresenterPresentationParser, ProPresenterPresentationParserTests
 
-### Community 119 - "VideoAssetMetadataLoader"
-Cohesion: 0.19
-Nodes (4): VideoAssetMetadataLoader, Metadata, VideoDurationFormatter, .body
-
-### Community 120 - "PresentationBackgroundPreference"
-Cohesion: 0.33
-Nodes (4): PresentationBackgroundPreference, followSlideCue, manual, none
-
-### Community 124 - "WorkspaceMediaBundle"
+### Community 118 - "AppLocale"
 Cohesion: 0.29
-Nodes (3): WorkspaceMediaBundle, .isEmpty, .totalCount
+Nodes (5): AppLocaleEnvironmentModifier, AppLocalization, .environmentLocale, .resolvedLocale, View
 
-### Community 125 - "LyricLanguage"
-Cohesion: 0.16
-Nodes (6): SlideDetailEditorView, .activeStyle, .animationProfileBinding, .body, .previewAnimationProfile, .resolvedStyleForWordSizing
+### Community 120 - "content"
+Cohesion: 0.33
+Nodes (5): content, .body, SlideTextBlockPosition, .body, .body
+
+### Community 122 - "DefaultBackgroundPreset.swift"
+Cohesion: 0.23
+Nodes (12): ConfigurableDefaultGradientView, .body, .scheme, DefaultBackgroundMeshView, .body, DefaultBackgroundPhoto, .body, IOSWindowAppearanceProbe (+4 more)
+
+### Community 123 - "AppTourStore"
+Cohesion: 0.22
+Nodes (3): AppTourStore, .hasCompleted, .appTourSection
+
+### Community 124 - ".videoID"
+Cohesion: 0.14
+Nodes (5): CharacterSet, MediaDisplayName, YouTubeLinkParser, .embedOrigin, .body
+
+### Community 125 - "Equatable"
+Cohesion: 0.12
+Nodes (13): BibleBookIndex, BibleChapterIndex, .verseCount, BiblePresentationSettings, BibleReadingSession, .canGoPreviousInStrip, .previewSlide, BibleSearchHintKind (+5 more)
 
 ### Community 128 - "LyricSlideLivePreview"
 Cohesion: 0.10
 Nodes (16): LyricPreviewBackgroundStyle, borderOnly, settingsDefault, LyricSlideLivePreview, .body, .compactCanvasPreview, .compactHeight, .cornerRadius (+8 more)
 
-### Community 130 - "TextStyleArtDirectionControls"
+### Community 131 - "BackgroundContentMode"
+Cohesion: 0.10
+Nodes (18): BackgroundContentMode, auto, fill, fit, .id, .label, landscape, portrait (+10 more)
+
+### Community 132 - "DisplayInfoSheet"
+Cohesion: 0.15
+Nodes (5): ExternalDisplayInfo, .resolutionDescription, DisplayInfoSheet, .body, .statusDescription
+
+### Community 133 - "BibleSearchIndex"
+Cohesion: 0.23
+Nodes (4): BibleSearchHint, BibleSearchIndex, BibleSearchIndexEntry, .hintsSection
+
+### Community 134 - "ZipError"
+Cohesion: 0.29
+Nodes (7): ZipError, entryTooLarge, .errorDescription, invalidArchive, missingEntry, unreadableEntry, unsupportedCompression
+
+### Community 135 - "TransitionSpeedControl"
+Cohesion: 0.22
+Nodes (3): .defaultTransitionControls, TransitionSpeedControl, .body
+
+### Community 139 - "Foundation"
+Cohesion: 0.11
+Nodes (8): CoreGraphics, Foundation, ImageIO, LvoqShow, TextFrameGeometry.ResizeDraft, .boxRect, Observation, Testing
+
+### Community 140 - "GlassToolbarIconSize"
+Cohesion: 0.11
+Nodes (14): .body, .body, GlassControlBorderModifier, GlassControlChrome, GlassPanel, .panelShape, GlassToolbarIconSize, .frameSize (+6 more)
+
+### Community 151 - "GlassIconButton"
+Cohesion: 0.09
+Nodes (17): VideoPlaybackMode, loop, .loopsVideo, playOnce, .toggled, .presentationToolbar, .body, GlassCapsuleToolbar (+9 more)
+
+### Community 156 - "LyricStyleProfile"
+Cohesion: 0.15
+Nodes (5): LyricStyleProfile, LyricClipboardImporter, LyricImportResult, MarkdownLyricParser, .activeThemeName
+
+### Community 157 - "TextStyleArtDirectionControls"
 Cohesion: 0.33
 Nodes (3): .artDirectionOverlay, TextStyleArtDirectionControls, .body
 
-### Community 139 - "Foundation"
-Cohesion: 0.09
-Nodes (10): CoreGraphics, Foundation, ImageIO, LvoqShow, ResolvedBackgroundContentMode, fill, fit, TextFrameGeometry.ResizeDraft (+2 more)
+### Community 158 - "TextFrameGeometryTests"
+Cohesion: 0.18
+Nodes (4): Orientation, horizontal, vertical, TextFrameGeometryTests
 
 ### Community 161 - "ThemeSavePromptSheet"
 Cohesion: 0.20
 Nodes (3): ThemeSavePromptSheet, .header, .trimmedThemeName
 
-### Community 162 - "SlideTypographyDirection"
-Cohesion: 0.57
-Nodes (3): LineTypographyTreatment, SlideTypographyDirection, WordTypographyPose
-
-### Community 166 - "BibleBookInfo"
-Cohesion: 0.23
-Nodes (3): BibleSearchEngine, BibleSearchIndex, BibleSearchIndexEntry
+### Community 162 - "PlaylistMediaPreview"
+Cohesion: 0.29
+Nodes (6): PlaylistImagePreview, .body, PlaylistMediaPreview, .body, PlaylistVideoPreview, .body
 
 ### Community 167 - "Kind"
 Cohesion: 0.33
 Nodes (6): Kind, blank, lowerThirdLabel, lyrics, mediaFile, other
 
 ### Community 169 - ".shadowColor"
-Cohesion: 0.14
-Nodes (10): .body, GlassControlChrome, GlassIconButton, .body, .foregroundColor, Action, GlassToolbarIconStyle, .expandedSearchField (+2 more)
+Cohesion: 0.19
+Nodes (6): .body, .foregroundColor, GlassToolbarIconStyle, .expandedSearchField, .themeNameField, .body
 
 ### Community 171 - "LyricEditorSlideRail"
-Cohesion: 0.11
-Nodes (13): LyricStyleProfile, tagStyles, LyricEditorSlideRail, .body, .emptyState, .header, .marksCustomStyle, .refreshID (+5 more)
+Cohesion: 0.12
+Nodes (12): tagStyles, LyricEditorSlideRail, .body, .emptyState, .header, .marksCustomStyle, .refreshID, .rows (+4 more)
 
 ### Community 174 - "CodingKeys"
 Cohesion: 0.10
 Nodes (21): CodingKeys, fontDesign, fontFamily, fontWeight, horizontalAlignment, horizontalPaddingRatio, isAdaptiveScalingEnabled, lineSpacing (+13 more)
-
-### Community 175 - "PresentationVideoControls"
-Cohesion: 0.28
-Nodes (6): .body, PresentationVideoControls, .activeDuration, .displayedCurrentTime, .sliderBinding, .usesYouTubePlayback
-
-### Community 179 - "AppViewModel.swift"
-Cohesion: 0.13
-Nodes (6): MacFileImportPanel, VideoControlsReveal, Observation, Photos, PhotosUI, UniformTypeIdentifiers
 
 ### Community 181 - "CodingKeys"
 Cohesion: 0.11
@@ -668,71 +694,59 @@ Nodes (18): CodingKeys, attachedMediaAssetIDs, colorSeed, createdAt, defaultBack
 
 ### Community 182 - "BiblePresentationSheet"
 Cohesion: 0.12
-Nodes (11): BiblePresentationSheet, .availableVerseCount, .bibleAnimationBinding, .bibleStyleBinding, .body, .filteredBooks, .hintsSection, .manualPassageCard (+3 more)
+Nodes (11): BibleBookCatalog, BibleBookInfo, .id, BiblePresentationSheet, .availableVerseCount, .body, .filteredBooks, .manualPassageCard (+3 more)
 
 ### Community 183 - "LyricEditorHeaderBar"
 Cohesion: 0.20
 Nodes (10): LyricEditorChrome, LyricEditorHeaderBar, .body, LyricEditorHeaderButton, LyricEditorNavRow, .body, MacLyricEditorHeaderChrome, .body (+2 more)
 
 ### Community 187 - "LyricSlideTag"
-Cohesion: 0.11
-Nodes (17): LyricSectionSource, LyricSlideTag, bridge, chorus, .displayName, .id, instrumental, intro (+9 more)
+Cohesion: 0.08
+Nodes (22): LyricLanguage, .displayName, english, .id, spanish, unknown, LyricSlideTag, bridge (+14 more)
 
 ### Community 189 - "MainView"
 Cohesion: 0.18
 Nodes (8): MainView, .adaptiveWorkspace, .iPadPortraitWorkspace, .iPhoneLandscapeWorkspace, .iPhonePortraitPrompt, .landscapeWorkspace, WorkspaceLayout, .iPhoneLyricsPanelWidth
 
 ### Community 191 - "MediaLibraryLayout"
-Cohesion: 0.17
-Nodes (5): MediaLibraryLayout, .expandedGridColumns, .overlayPopTransition, .overlayScrimTransition, .expandedThumbSize
+Cohesion: 0.15
+Nodes (6): MediaLibraryGridToggle, MediaLibraryLayout, .expandedGridColumns, .overlayPopTransition, .overlayScrimTransition, .expandedThumbSize
 
 ### Community 192 - "PresentationTextConfiguration"
 Cohesion: 0.16
 Nodes (5): PresentationTextConfiguration, .contentAlignment, SlideTextStyle, .emptyLinePlaceholder, .resolvedConfiguration
 
-### Community 196 - "String"
-Cohesion: 0.15
-Nodes (5): PendingLyricMediaLinks, ProPresenterImportOptions, ProPresenterPlaylistImporter, LoadedPresentation, ProPresenterPlaylistImportResult
-
 ### Community 197 - "SlideStyleControlsView"
-Cohesion: 0.17
-Nodes (7): SlideStyleControlsView, .fontSizeBinding, .horizontalMarginBinding, .layoutControls, .shadowControls, .verticalMarginBinding, .wordSizeSection
+Cohesion: 0.13
+Nodes (9): WordFontSizeOverride, WordFontSizeResolver, SlideStyleControlsView, .fontSizeBinding, .horizontalMarginBinding, .layoutControls, .shadowControls, .verticalMarginBinding (+1 more)
 
-### Community 200 - "LyricPlaySyncMessageKind"
-Cohesion: 0.14
-Nodes (14): LyricPlaySyncMessageKind, airFrame, catalogRequest, catalogResponse, error, linkSection, linkSectionAck, mediaCatalogRequest (+6 more)
-
-### Community 209 - ".videoID"
-Cohesion: 0.30
-Nodes (3): YouTubeLinkParser, .embedOrigin, .body
-
-### Community 215 - "PresentationBackgroundLayer"
-Cohesion: 0.12
-Nodes (12): PresentationBackground, .isYouTube, AppBackgroundAnimation, .transition, AppBackgroundView, .layerIdentity, .shellBackground, PresentationBackgroundLayer (+4 more)
+### Community 215 - "DefaultBackgroundSettings"
+Cohesion: 0.09
+Nodes (17): PresentationBackground, .isYouTube, AppBackgroundAnimation, .transition, AppBackgroundView, .body, .layerIdentity, .shellBackground (+9 more)
 
 ### Community 238 - "WorkspaceCompactLayout.swift"
-Cohesion: 0.29
-Nodes (6): EnvironmentValues, .workspaceCompactLayout, WorkspaceCompactLayoutKey, WorkspaceDevice, .isPad, .isPhone
+Cohesion: 0.33
+Nodes (5): EnvironmentValues, .workspaceCompactLayout, WorkspaceDevice, .isPad, .isPhone
 
 ## Knowledge Gaps
-- **643 isolated node(s):** `.displayName`, `.rotateIPhoneTitle`, `.rotateIPhoneBody`, `.languageSection`, `.languageSystem` (+638 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1028 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **55 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **668 isolated node(s):** `meshWaves`, `twilightWaves`, `daylightWaves`, `violetDusk`, `morningHaze` (+663 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 1058 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **58 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `AppViewModel` connect `AppViewModel` to `.resolveAssetID`, `LyricTheme`, `LvoqShowApp`, `LyricEditorView`, `LyricSlide`, `ContentView`, `Treatment`, `SlideGridView`, `VideoPlaybackController`, `PlaylistEditorSheet`, `MediaAsset`, `.scaleToFit`, `BackgroundContentMode`, `Sendable`, `String`, `GlobalStyleEditorContent`, `BibleBookInfo`, `LibraryPlaylist`, `LyricRepository`, `YouTubePlaybackController`, `PresentationVideoControls`, `AppViewModel.swift`, `VideoLibrarySection`, `BiblePresentationSheet`, `.showPresentation`, `BibleVersionIndex`, `LyricSlideTag`, `MainView`, `BibleVersionRepository`, `SimplePlaySyncDisplayState`, `CenterPanelView`, `SlideTransitionTextContainer`, `LyricsLibraryPanelView`, `GlassIconButton`, `PresentationBackgroundLayer`, `PresentationFontWeight`, `GlobalStyleEditorView`, `SettingsSheet`, `.showPresentation`, `MediaAssetKind`, `BibleChapterIndex`, `BibleSlideGridView`, `LyricImportParser`, `MediaImportToolbarButton`, `PresentationPreviewView`, `PresentationBackgroundPreference`?**
-  _High betweenness centrality (0.167) - this node is a cross-community bridge._
+- **Why does `AppViewModel` connect `AppViewModel` to `BibleSearchIndex`, `LyricEditorView`, `LyricSlide`, `SlideGridView`, `VideoPlaybackController`, `PresentationBackgroundPreference`, `PlaylistEditorSheet`, `MediaThumbnailView`, `.refreshDisplayInfo`, `GlassIconButton`, `ContentView`, `.scaleToFit`, `LyricStyleProfile`, `PresentationFontDesign`, `Sendable`, `.fileURL`, `GlobalStyleEditorContent`, `LvoqShowApp`, `PlaylistPickerSheet`, `LibraryPlaylist`, `LyricRepository`, `YouTubePlaybackController`, `.displayText`, `BiblePresentationSheet`, `.showPresentation`, `BibleVersionIndex`, `MainView`, `BibleVersionRepository`, `CenterPanelView`, `BibleSearchEngine`, `.makeSlides`, `SlideTransitionTextContainer`, `LyricsLibraryPanelView`, `DefaultBackgroundSettings`, `LyricTheme`, `SettingsSheet`, `GlobalStyleEditorView`, `DefaultBackgroundSettings`, `MediaAssetKind`, `BibleSlideGridView`, `ViewModifier`, `PresentationPreviewView`, `AppTourStore`, `.videoID`, `Equatable`?**
+  _High betweenness centrality (0.189) - this node is a cross-community bridge._
 - **Are the 19 inferred relationships involving `AppViewModel` (e.g. with `.body` and `LvoqShowApp`) actually correct?**
   _`AppViewModel` has 19 INFERRED edges - model-reasoned connections that need verification._
-- **What connects `.displayName`, `.rotateIPhoneTitle`, `.rotateIPhoneBody` to the rest of the system?**
-  _643 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `LyricTheme` be split into smaller, more focused modules?**
-  _Cohesion score 0.06127946127946128 - nodes in this community are weakly interconnected._
-- **Why does `LyricSlide` connect `LyricSlide` to `LyricSlideLivePreview`, `LyricEditorView`, `AppViewModel`, `Treatment`, `Foundation`, `SlideGridView`, `.apply`, `MediaAsset`, `SlideAnimationProfile`, `BackgroundContentMode`, `TextStyleSlidePreviewNavigator`, `Sendable`, `SlideTypographyDirection`, `GlobalStyleEditorContent`, `LyricEditorSlideRail`, `.body`, `LyricDocument`, `LyricSlideTag`, `.makeSlides`, `String`, `CodingKeys`, `.range`, `WordFontSizeOverride`, `MediaAssetKind`, `BibleChapterIndex`, `LyricImportParser`, `LyricLanguage`?**
-  _High betweenness centrality (0.087) - this node is a cross-community bridge._
+- **What connects `meshWaves`, `twilightWaves`, `daylightWaves` to the rest of the system?**
+  _668 weakly-connected nodes found - possible documentation gaps or missing edges._
+- **Should `String` be split into smaller, more focused modules?**
+  _Cohesion score 0.12318840579710146 - nodes in this community are weakly interconnected._
+- **Why does `SwiftUI` connect `SwiftUI` to `LyricSlideLivePreview`, `AdaptivePresentationText`, `Entry`, `TextFrameEditorCanvas`, `DisplayInfoSheet`, `LyricEditorView`, `TransitionSpeedControl`, `Foundation`, `SequentialWordTransitionModifier`, `GlassToolbarIconSize`, `SlideGridView`, `SlideWorkspaceMediaTile`, `AppTourStep`, `MediaThumbnailView`, `GlassIconButton`, `ContentView`, `ExplicitLinePresentationText`, `.scaleToFit`, `TextStyleArtDirectionControls`, `ThemeSavePromptSheet`, `PlaylistMediaPreview`, `LibraryMorphSearchHeader`, `.fileURL`, `LvoqShowApp`, `TextStyleSlidePreviewNavigator`, `LyricEditorSlideRail`, `.normalize`, `YouTubePlaybackController`, `RichTextSlide`, `TextAnimationStylePreset`, `BibleXMLDocumentPicker`, `BiblePresentationSheet`, `LyricEditorHeaderBar`, `ProTextSegmentView`, `ThemeMiniPreview`, `BlurredBackgroundLayer`, `IOSLyricSourceSelectionScroller`, `.linearGradient`, `MediaLibraryLayout`, `.init`, `MainView`, `CenterPanelView`, `SlideStyleControlsView`, `BibleThemeQuickPicker`, `SlideTransitionTextContainer`, `BackgroundFitToolbar`, `LyricsLibraryPanelView`, `MediaSectionKind`, `MetalTextEffectRenderer`, `DefaultBackgroundSettings`, `SlideDetailEditorView`, `SettingsSheet`, `PlaylistEditorSheet`, `GlobalStyleEditorView`, `SlideWorkspaceMissingMediaTile`, `BibleSlideGridView`, `PresentationFontFamily`, `ViewModifier`, `PresentationPreviewView`, `SlideAttachedMediaCueView`, `AppLocale`, `content`, `DefaultBackgroundPreset.swift`?**
+  _High betweenness centrality (0.088) - this node is a cross-community bridge._
 - **Are the 33 inferred relationships involving `LyricSlide` (e.g. with `.rebuildAttachedMediaAssetIDs()` and `.refreshAttachedMediaAssetIDs()`) actually correct?**
   _`LyricSlide` has 33 INFERRED edges - model-reasoned connections that need verification._
-- **Should `LyricEditorView` be split into smaller, more focused modules?**
-  _Cohesion score 0.04929895974672094 - nodes in this community are weakly interconnected._
+- **Should `TextFrameEditorCanvas` be split into smaller, more focused modules?**
+  _Cohesion score 0.1310344827586207 - nodes in this community are weakly interconnected._
