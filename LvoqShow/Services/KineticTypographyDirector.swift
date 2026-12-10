@@ -46,7 +46,7 @@ enum KineticTypographyDirector {
             case .contrast: .contrast
             case .breath: wordCount <= 5 ? .poster : .flow
             case .tilt: .flow
-            case .chorus: wordCount <= 5 ? .poster : .marquee
+            case .chorus: wordCount <= 3 ? .marquee : .poster
             }
         }
     }
@@ -139,8 +139,12 @@ enum KineticTypographyDirector {
         pass: PassStyle
     ) -> Treatment {
         let words = flatten(parsed)
-        let recipe = pass.recipe(at: slide.order)
-        let composition = recipe.composition(wordCount: words.count)
+        let recipe = pass.recipe(at: slide.order, tag: slide.tag)
+        // Reflective slides stay on one horizontal line. A vertical stack or a
+        // word turned on its side reads as sideways text once the motion is slow.
+        let composition: TypographyComposition = mood == .slow
+            ? (words.count <= 8 ? .marquee : .flow)
+            : recipe.composition(wordCount: words.count)
         let base = baseFontSize(composition: composition, wordCount: words.count, mood: mood)
         let emphasis = emphasisTokens(in: words)
         var drafts = words.enumerated().map { index, word in
@@ -168,15 +172,20 @@ enum KineticTypographyDirector {
 
         var style = slide.style ?? fallbackStyle
         style.isAdaptiveScalingEnabled = false
-        style.minFontSize = min(30, base)
+        style.minFontSize = mood == .slow ? base : min(30, base)
         style.maxFontSize = base
-        style.lineSpacing = composition == .poster ? 0 : (mood == .upbeat ? 4 : 10)
-        style.fontWeight = mood == .upbeat ? .bold : .semibold
+        style.lineSpacing = mood == .slow ? (composition == .poster ? 8 : 14) : (composition == .poster ? 0 : 4)
+        style.fontWeight = mood == .upbeat ? .bold : .regular
         style.fontFamily = slideFamily(recipe: recipe, mood: mood, anchor: fallbackStyle.fontFamily, pass: pass)
-        style.horizontalAlignment = composition == .contrast ? .leading : .center
+        style.horizontalAlignment = .center
         style.verticalAlignment = .center
-        style.horizontalPaddingRatio = composition == .poster || composition == .marquee ? 0.04 : style.horizontalPaddingRatio
-        style.verticalPaddingRatio = composition == .poster ? 0.04 : style.verticalPaddingRatio
+        if mood == .slow {
+            style.horizontalPaddingRatio = 0.08
+            style.verticalPaddingRatio = 0.08
+        } else {
+            style.horizontalPaddingRatio = composition == .poster || composition == .marquee ? 0.04 : style.horizontalPaddingRatio
+            style.verticalPaddingRatio = composition == .poster ? 0.04 : style.verticalPaddingRatio
+        }
         style.textFrame = textFrame(composition: composition, wordCount: words.count)
 
         var animation = SlideAnimationProfile()
@@ -184,7 +193,7 @@ enum KineticTypographyDirector {
         animation.transitionIntensity = intensity
         animation.transitionSpeed = speed
         animation.transitionWordStagger = motion.stagger
-        animation.effectFallback = recipe == .breath && words.count <= 8 ? .float : .none
+        animation.effectFallback = mood == .upbeat && recipe == .breath && words.count <= 8 ? .float : .none
         animation.effectIntensity = 0.4
         animation.effectSpeed = mood == .upbeat ? 1.4 : 0.55
         animation.transitionAssignments = drafts.map { draft in
@@ -238,7 +247,7 @@ enum KineticTypographyDirector {
         var result: [LyricSlide] = []
         var order = 0
         for slide in slides {
-            let phrases = phrases(from: slide.text, mood: mood)
+            let phrases = phrases(from: slide.text, mood: mood, tag: slide.tag)
             if phrases.isEmpty {
                 var kept = slide
                 kept.order = order
@@ -266,18 +275,19 @@ enum KineticTypographyDirector {
         return result
     }
 
-    private static func phrases(from text: String, mood: LyricMotionMood) -> [String] {
+    private static func phrases(from text: String, mood: LyricMotionMood, tag: LyricSlideTag) -> [String] {
         let words = SlideTextTokenizer
             .parse(SlideTextMarkup.displayText(for: text))
             .lines
             .flatMap { $0 }
         guard !words.isEmpty else { return [] }
-        let limit = mood == .upbeat ? 4 : 5
+        let isQuietChorus = mood == .slow && (tag == .chorus || tag == .tag)
+        let limit = isQuietChorus ? 3 : (mood == .upbeat ? 4 : 5)
         if words.count <= limit {
             return [words.joined(separator: " ")]
         }
 
-        let target = mood == .upbeat ? 3 : 4
+        let target = isQuietChorus ? 2 : (mood == .upbeat ? 3 : 4)
         var groups: [[String]] = []
         var index = 0
         while index < words.count {
@@ -314,7 +324,14 @@ enum KineticTypographyDirector {
         var reversed: Bool { (seed / 4) % 2 == 1 }
         var rotationSign: Double { seed == 0 || (seed / 128) % 2 == 0 ? -1 : 1 }
 
-        func recipe(at order: Int) -> Recipe {
+        func recipe(at order: Int, tag: LyricSlideTag) -> Recipe {
+            if mood == .slow {
+                let cycle: [Recipe] = tag == .chorus || tag == .tag
+                    ? [.chorus, .breath, .tilt, .poster]
+                    : [.breath, .poster, .tilt, .contrast]
+                let ordered = reversed ? Array(cycle.reversed()) : cycle
+                return ordered[(order + shift) % ordered.count]
+            }
             var cycle: [Recipe] = [.poster, .marquee, .overlap, .contrast]
             if reversed { cycle.reverse() }
             return cycle[(order + shift) % cycle.count]
@@ -323,14 +340,14 @@ enum KineticTypographyDirector {
         var posterEntrance: TextAnimationKind {
             let options: [TextAnimationKind] = mood == .upbeat
                 ? [.bounce, .popIn, .zoomPulse, .assemble]
-                : [.fadeIn, .float]
+                : [.fadeIn, .float, .tiltIn, .staggerFade]
             return options[Int((seed / 8) % UInt64(options.count))]
         }
 
         var marqueeEntrance: TextAnimationKind {
             let options: [TextAnimationKind] = mood == .upbeat
                 ? [.slideLeft, .slideRight, .slideUp, .slideDown]
-                : [.float, .fadeIn]
+                : [.fadeIn, .float, .tiltIn]
             return options[Int((seed / 32) % UInt64(options.count))]
         }
 
@@ -344,7 +361,7 @@ enum KineticTypographyDirector {
         var contrastQuietEntrance: TextAnimationKind {
             let options: [TextAnimationKind] = mood == .upbeat
                 ? [.slideUp, .float, .fadeIn]
-                : [.float, .fadeIn]
+                : [.float, .staggerFade]
             return options[Int((seed / 1024) % UInt64(options.count))]
         }
 
@@ -365,10 +382,10 @@ enum KineticTypographyDirector {
             let chosen = palette[Int((seed / 16) % UInt64(palette.count))]
             let slot: Int
             switch recipe {
-            case .poster, .chorus: slot = 0
-            case .marquee: slot = 1
-            case .overlap: slot = 2
-            case .contrast, .breath, .tilt: slot = 3
+            case .poster: slot = 0
+            case .chorus, .marquee: slot = 1
+            case .breath, .overlap: slot = 2
+            case .contrast, .tilt: slot = 3
             }
             return chosen[slot]
         }
@@ -393,10 +410,10 @@ enum KineticTypographyDirector {
         ]
 
         private static let slowPalettes: [[PresentationFontFamily]] = [
-            [.futura, .palatino, .gillSans, .georgia],
-            [.georgia, .baskerville, .avenirNext, .palatino],
-            [.palatino, .didot, .futura, .georgia],
-            [.baskerville, .georgia, .gillSans, .futura]
+            [.palatino, .georgia, .systemSerif, .baskerville],
+            [.georgia, .palatino, .baskerville, .systemSerif],
+            [.baskerville, .systemSerif, .palatino, .georgia],
+            [.systemSerif, .georgia, .palatino, .baskerville]
         ]
     }
 
@@ -405,7 +422,17 @@ enum KineticTypographyDirector {
         mood: LyricMotionMood
     ) -> (speed: Double, intensity: Double, stagger: Bool) {
         guard mood == .upbeat else {
-            return (0.58, 0.7, recipe == .poster || recipe == .overlap)
+            // Intensity stays at 1 so the fade settles fully opaque.
+            // Speed is what makes the arrival slow. Stagger keeps each word
+            // in place; the renderer does not collapse the line.
+            switch recipe {
+            case .chorus: return (0.4, 1, true)
+            case .breath: return (0.36, 1, true)
+            case .tilt: return (0.48, 1, false)
+            case .poster: return (0.52, 1, false)
+            case .contrast: return (0.42, 1, true)
+            case .marquee, .overlap: return (0.44, 1, true)
+            }
         }
         switch recipe {
         case .poster:
@@ -430,12 +457,12 @@ enum KineticTypographyDirector {
         case .poster:
             return mood == .upbeat ? 156 : 118
         case .marquee:
-            return mood == .upbeat ? 132 : 104
+            return mood == .upbeat ? 132 : 68
         case .overlap:
-            return mood == .upbeat ? 96 : 78
+            return mood == .upbeat ? 96 : 64
         case .contrast, .flow:
-            if wordCount >= 8 { return mood == .upbeat ? 88 : 72 }
-            return mood == .upbeat ? 112 : 90
+            if wordCount >= 8 { return mood == .upbeat ? 88 : 60 }
+            return mood == .upbeat ? 112 : 64
         }
     }
 
@@ -475,7 +502,6 @@ enum KineticTypographyDirector {
         let token = normalize(word.text)
         let isEmphasis = emphasis.contains(token)
         let isConnector = token.count <= 2 || fillers.contains(token)
-        let sign: Double = index % 2 == 0 ? -1 : 1
 
         var scale = 1.0
         var rotation = 0.0
@@ -484,6 +510,41 @@ enum KineticTypographyDirector {
         var tracking = 0.0
         var weight: PresentationFontWeight?
         var transition: TextAnimationKind = .fadeIn
+
+        if mood == .slow {
+            scale = 1
+            weight = .regular
+            switch recipe {
+            case .chorus:
+                tracking = 0.8
+                transition = .fadeIn
+            case .breath:
+                tracking = 0.6
+                transition = .float
+            case .contrast:
+                tracking = 0.5
+                transition = index.isMultiple(of: 2) ? .fadeIn : .float
+            case .tilt:
+                tracking = 0.7
+                transition = .float
+            case .poster, .marquee, .overlap:
+                tracking = 0.55
+                transition = .fadeIn
+            }
+            return WordDraft(
+                line: word.line,
+                word: word.word,
+                text: word.text,
+                token: token,
+                scale: min(1.12, max(1, scale)),
+                rotation: 0,
+                offsetX: 0,
+                offsetY: 0,
+                tracking: min(2, max(0, tracking)),
+                weight: weight,
+                transition: transition
+            )
+        }
 
         switch composition {
         case .poster:
@@ -502,22 +563,19 @@ enum KineticTypographyDirector {
                 transition = alternate ? pass.flipped(entrance) : entrance
             }
         case .overlap:
+            // The renderer keeps the rotated word beside the others.
+            // Only the sign of offsetX chooses which side it sits on.
             let isAccent = index == pass.accentIndex(wordCount: wordCount, order: slideOrder)
             if isAccent {
                 scale = mood == .upbeat ? 1.35 : 1.15
                 rotation = pass.rotationSign * (mood == .upbeat ? 82 : 28)
-                offsetX = pass.rotationSign * 80
-                offsetY = 16
+                offsetX = pass.rotationSign
                 transition = .spin
             } else if index == 0 || isEmphasis {
                 scale = mood == .upbeat ? 2.2 : 1.6
-                offsetX = 48
-                offsetY = -36
                 transition = mood == .upbeat ? .popIn : .fadeIn
             } else {
                 scale = mood == .upbeat ? 1.5 : 1.15
-                offsetX = sign * 56
-                offsetY = 40
                 transition = .fadeIn
             }
         case .contrast:
@@ -578,13 +636,13 @@ enum KineticTypographyDirector {
 
     /// A slide made of one repeated word gets a poster rhythm instead of one flat size.
     private static func applyIndexRhythm(_ drafts: inout [WordDraft], mood: LyricMotionMood) {
-        guard let last = drafts.indices.last else { return }
+        guard mood == .upbeat, let last = drafts.indices.last else { return }
         let hero = drafts.count / 2
         for index in drafts.indices {
             if index == 0 || index == hero {
-                drafts[index].scale = mood == .upbeat ? 2.4 : 1.7
+                drafts[index].scale = mood == .upbeat ? 2.4 : 1.22
             } else if index == last {
-                drafts[index].scale = mood == .upbeat ? 0.5 : 0.7
+                drafts[index].scale = mood == .upbeat ? 0.5 : 0.84
             } else {
                 drafts[index].scale = 1
             }
@@ -635,9 +693,12 @@ enum KineticTypographyDirector {
         }
         if mood == .slow {
             switch recipe {
-            case .breath, .tilt: return .georgia
-            case .poster, .chorus: return .futura
-            default: return anchor == .systemRounded ? .palatino : anchor
+            case .chorus: return .palatino
+            case .breath: return .georgia
+            case .tilt: return .systemSerif
+            case .poster: return .baskerville
+            case .contrast: return .palatino
+            case .marquee, .overlap: return .georgia
             }
         }
         switch recipe {

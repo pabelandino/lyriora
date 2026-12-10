@@ -77,10 +77,11 @@ struct AnimatedPresentationText: View {
         guard !suppressesMotionEffects, let pose = restingPose(lineIndex: lineIndex, wordIndex: wordIndex) else {
             return WordRestingPoseModifier(rotationDegrees: 0, offsetX: 0, offsetY: 0)
         }
+        let separatesInComposition = typographyDirection?.composition == .overlap
         return WordRestingPoseModifier(
             rotationDegrees: pose.rotationDegrees,
-            offsetX: pose.offsetX,
-            offsetY: pose.offsetY
+            offsetX: separatesInComposition ? 0 : pose.offsetX,
+            offsetY: separatesInComposition ? 0 : pose.offsetY
         )
     }
 
@@ -217,26 +218,68 @@ struct AnimatedPresentationText: View {
     }
 
     private func marqueeComposition(time: TimeInterval) -> some View {
-        HStack(spacing: max(8, fontSize * 0.06)) {
+        let isQuiet = typographyDirection?.mood == .slow
+        let gap = isQuiet ? max(28, fontSize * 0.46) : max(8, fontSize * 0.06)
+        return HStack(spacing: gap) {
             ForEach(kineticWords) { item in
                 kineticWord(item, time: time)
             }
         }
         .scaledToFitWidth(
-            maxWidth: availableSize.width * widthFill,
+            maxWidth: availableSize.width * (isQuiet ? 0.84 : widthFill),
             enabled: true,
-            fillsWidth: true
+            fillsWidth: !isQuiet
         )
     }
 
+    /// The rotated word sits in its own column. The others stack beside it,
+    /// so a steep angle cannot cover the rest of the line. The fitted scale is
+    /// applied before anything is shown, so the entrance never plays at full size.
     private func overlapComposition(time: TimeInterval) -> some View {
-        ZStack {
-            ForEach(kineticWords) { item in
-                kineticWord(item, time: time)
-                    .fixedSize()
+        let words = kineticWords
+        let accent = words.first { item in
+            abs(restingPose(lineIndex: item.lineIndex, wordIndex: item.wordIndex)?.rotationDegrees ?? 0) > 12
+        }
+        let accentOffset = accent.flatMap { restingPose(lineIndex: $0.lineIndex, wordIndex: $0.wordIndex)?.offsetX } ?? -1
+        let accentLeads = accentOffset <= 0
+        let gap = max(22, fontSize * 0.42)
+
+        return HStack(alignment: .center, spacing: gap) {
+            if accentLeads, let accent {
+                separatedOverlapWord(accent, time: time)
+            }
+
+            VStack(alignment: .center, spacing: gap) {
+                ForEach(words.filter { $0.id != accent?.id }) { item in
+                    separatedOverlapWord(item, time: time)
+                }
+            }
+
+            if !accentLeads, let accent {
+                separatedOverlapWord(accent, time: time)
             }
         }
-        .scaledToFitBox(availableSize)
+        .scaledToFitBox(availableSize, defersUntilMeasured: true)
+    }
+
+    private func separatedOverlapWord(_ item: KineticWordPlacement, time: TimeInterval) -> some View {
+        let degrees = restingPose(lineIndex: item.lineIndex, wordIndex: item.wordIndex)?.rotationDegrees ?? 0
+        let size = resolvedFontSize(lineIndex: item.lineIndex, wordIndex: item.wordIndex)
+        let slot = overlapInkSlot(text: item.text, fontSize: size, degrees: degrees)
+        return kineticWord(item, time: time)
+            .fixedSize()
+            .frame(minWidth: slot.width, minHeight: slot.height)
+    }
+
+    /// The slot is at least the rotated ink, so a short steep word cannot spill into its neighbor.
+    private func overlapInkSlot(text: String, fontSize: CGFloat, degrees: Double) -> CGSize {
+        let theta = abs(degrees) * .pi / 180
+        let width = max(fontSize * 0.8, CGFloat(max(text.count, 1)) * fontSize * 0.5)
+        let height = fontSize * 1.05
+        let inkWidth = width * abs(cos(theta)) + height * abs(sin(theta))
+        let inkHeight = width * abs(sin(theta)) + height * abs(cos(theta))
+        let margin = fontSize * 0.22
+        return CGSize(width: inkWidth + margin, height: inkHeight + margin)
     }
 
     private func kineticWord(_ item: KineticWordPlacement, time: TimeInterval) -> some View {
@@ -483,7 +526,8 @@ struct AnimatedPresentationText: View {
                 totalWords: totalWords,
                 isExiting: transitionState.isExiting,
                 intensity: transitionIntensity,
-                speed: transitionSpeed
+                speed: transitionSpeed,
+                keepsLayout: typographyDirection?.mood == .slow
             )
         } else {
             let usesSpatialLayout = transitionKind.usesSpatialTransitionLayout
@@ -622,8 +666,8 @@ private extension View {
         modifier(ScaledToFitWidthModifier(maxWidth: maxWidth, enabled: enabled, fillsWidth: fillsWidth))
     }
 
-    func scaledToFitBox(_ maxSize: CGSize) -> some View {
-        modifier(ScaledToFitBoxModifier(maxSize: maxSize))
+    func scaledToFitBox(_ maxSize: CGSize, defersUntilMeasured: Bool = false) -> some View {
+        modifier(ScaledToFitBoxModifier(maxSize: maxSize, defersUntilMeasured: defersUntilMeasured))
     }
 }
 
@@ -682,9 +726,12 @@ private struct BoxFitSizePreferenceKey: PreferenceKey {
 
 private struct ScaledToFitBoxModifier: ViewModifier {
     let maxSize: CGSize
+    var defersUntilMeasured = false
     @State private var naturalSize: CGSize = .zero
 
     func body(content: Content) -> some View {
+        let isReady = naturalSize.width > 0 && naturalSize.height > 0
+            && maxSize.width > 0 && maxSize.height > 0
         content
             .fixedSize()
             .background {
@@ -693,8 +740,15 @@ private struct ScaledToFitBoxModifier: ViewModifier {
                         .preference(key: BoxFitSizePreferenceKey.self, value: proxy.size)
                 }
             }
-            .onPreferenceChange(BoxFitSizePreferenceKey.self) { naturalSize = $0 }
+            .onPreferenceChange(BoxFitSizePreferenceKey.self) { newSize in
+                var transaction = Transaction()
+                transaction.disablesAnimations = true
+                withTransaction(transaction) {
+                    naturalSize = newSize
+                }
+            }
             .scaleEffect(scaleAmount, anchor: .center)
+            .opacity(defersUntilMeasured && !isReady ? 0 : 1)
             .frame(width: maxSize.width, height: maxSize.height)
     }
 

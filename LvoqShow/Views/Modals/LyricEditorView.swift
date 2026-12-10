@@ -4,6 +4,11 @@
 //
 
 import SwiftUI
+#if os(macOS)
+import AppKit
+#else
+import UIKit
+#endif
 
 struct LyricEditorView: View {
     @Bindable var viewModel: AppViewModel
@@ -38,14 +43,17 @@ struct LyricEditorView: View {
     /// Art direction rewrites the slides itself. The next max-lines update must
     /// not rebuild them and collapse the song back into the first phrase.
     @State private var skipNextLayoutRechunk = false
+    @State private var revealedSlideID: UUID?
+    @State private var lyricSelection: TextSelection?
+    @State private var revealToken = 0
+    @State private var revealedRange: NSRange?
 
-    private let contentMaxWidth: CGFloat = 700
-    private let sidebarWidth: CGFloat = 280
+    private let sidebarWidth: CGFloat = 224
 
     private var isEditing: Bool { existingLyricID != nil }
 
     private var editorTitle: String {
-        isEditing ? "Edit Lyric" : "New Lyric"
+        isEditing ? L10n.LyricEditor.editTitle : L10n.LyricEditor.newTitle
     }
 
     private var usesPersistentSidebar: Bool {
@@ -89,7 +97,7 @@ struct LyricEditorView: View {
 
         let profileName = styleProfile.name.trimmingCharacters(in: .whitespacesAndNewlines)
         if profileName.isEmpty {
-            return "Custom Style"
+            return L10n.LyricEditor.customStyle
         }
         return profileName
     }
@@ -110,6 +118,7 @@ struct LyricEditorView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(editorBackground)
+        .ignoresSafeArea(edges: .top)
         .modifier(LyricEditorLifecycleModifier(
             configureOnAppear: handleEditorAppear,
             importError: $importError,
@@ -217,7 +226,7 @@ struct LyricEditorView: View {
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
-            Button("Cancel") {
+            Button(L10n.Common.cancel) {
                 closeEditor()
             }
         }
@@ -228,7 +237,7 @@ struct LyricEditorView: View {
         }
 
         ToolbarItem(placement: .confirmationAction) {
-            Button("Save") {
+            Button(L10n.Common.save) {
                 handleSaveTapped()
             }
             .fontWeight(.semibold)
@@ -238,14 +247,16 @@ struct LyricEditorView: View {
     }
 
     private var saveHint: String? {
-        canSave ? nil : "Add a title and at least one slide to save"
+        canSave ? nil : L10n.LyricEditor.saveHint
     }
 
     @ViewBuilder
     private var sidebarList: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 16) {
+                #if os(iOS)
                 sidebarHeader
+                #endif
 
                 VStack(spacing: 6) {
                     ForEach(LyricEditorNavigationOption.mainPages) { page in
@@ -258,11 +269,15 @@ struct LyricEditorView: View {
                         }
                     }
                 }
-
-                sidebarActiveTheme
             }
             .padding(LyricEditorChrome.sidebarInset)
+
+            Spacer(minLength: 12)
+
+            sidebarActiveTheme
+                .padding(LyricEditorChrome.sidebarInset)
         }
+        .frame(maxHeight: .infinity, alignment: .top)
         .frame(minWidth: 200)
     }
 
@@ -294,66 +309,64 @@ struct LyricEditorView: View {
         .background(editorBackground)
     }
 
+    #if os(iOS)
     @ViewBuilder
     private var sidebarHeader: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            #if os(iOS)
-            Text(editorTitle)
-                .font(.title2.weight(.bold))
-                .foregroundStyle(.primary)
-            #endif
-
-            Text("Create and customize your lyrics")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 4)
+        Text(editorTitle)
+            .font(.title2.weight(.bold))
+            .foregroundStyle(.primary)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, 4)
     }
+    #endif
 
     @ViewBuilder
     private var sidebarActiveTheme: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 12) {
-                ThemeMiniPreview(
-                    style: styleProfile.defaultStyle,
-                    height: 48,
-                    defaultBackgroundSettings: viewModel.settings.defaultBackground
-                )
-                .frame(width: 56)
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(activeThemeName)
-                        .font(.subheadline.weight(.semibold))
-                        .lineLimit(1)
-
-                    Text(styleProfile.defaultStyle.fontFamily.label)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
-
-                Spacer(minLength: 0)
-            }
+        VStack(alignment: .leading, spacing: 8) {
+            Text(L10n.LyricEditor.styleSection)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
 
             Button {
                 selectPage(.typography)
             } label: {
-                Label("Preview", systemImage: "eye")
-                    .font(.caption.weight(.semibold))
-                    .frame(maxWidth: .infinity)
+                HStack(spacing: 10) {
+                    ThemeMiniPreview(
+                        style: styleProfile.defaultStyle,
+                        height: 36,
+                        defaultBackgroundSettings: viewModel.settings.defaultBackground
+                    )
+                    .frame(width: 48)
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(activeThemeName)
+                            .font(.caption.weight(.semibold))
+                            .lineLimit(1)
+
+                        Text(styleProfile.defaultStyle.fontFamily.label)
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                    }
+
+                    Spacer(minLength: 0)
+
+                    Image(systemName: "chevron.right")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.tertiary)
+                }
+                .padding(10)
+                .background {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .fill(Color.primary.opacity(0.04))
+                }
+                .overlay {
+                    RoundedRectangle(cornerRadius: 12, style: .continuous)
+                        .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
+                }
             }
-            .buttonStyle(.bordered)
-            .controlSize(.small)
-        }
-        .padding(14)
-        .background {
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .fill(Color.primary.opacity(0.04))
-        }
-        .overlay {
-            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                .strokeBorder(Color.primary.opacity(0.08), lineWidth: 1)
+            .buttonStyle(.plain)
+            .accessibilityLabel("\(L10n.LyricEditor.openTextStyle), \(activeThemeName)")
         }
     }
 
@@ -408,18 +421,161 @@ struct LyricEditorView: View {
 
     @ViewBuilder
     private var lyricsSectionContent: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 20) {
-                importSection
-                lyricsInfoSection
-                slidesSection
-                rawLyricsSection
+        VStack(spacing: 0) {
+            lyricIdentityBar
+            Divider()
+
+            if usesPersistentSidebar {
+                HStack(spacing: 0) {
+                    LyricEditorSlideRail(
+                        slides: slides,
+                        styleProfile: styleProfile,
+                        language: language,
+                        defaultBackgroundSettings: viewModel.settings.defaultBackground,
+                        revealedSlideID: revealedSlideID,
+                        onSelect: revealSlideInSource
+                    )
+                    .frame(width: 340)
+
+                    Divider()
+
+                    lyricSourcePane
+                }
+            } else {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 0) {
+                        LyricEditorSlideRail(
+                            slides: slides,
+                            styleProfile: styleProfile,
+                            language: language,
+                            defaultBackgroundSettings: viewModel.settings.defaultBackground,
+                            revealedSlideID: revealedSlideID,
+                            scrollsIndependently: false,
+                            onSelect: revealSlideInSource
+                        )
+                        Divider()
+                        lyricSourcePane
+                            .frame(minHeight: 320)
+                    }
+                }
+                .scrollDismissesKeyboard(.interactively)
             }
-            .padding(24)
-            .frame(maxWidth: contentMaxWidth)
-            .frame(maxWidth: .infinity)
         }
-        .scrollDismissesKeyboard(.interactively)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    private var lyricIdentityBar: some View {
+        Group {
+            if usesPersistentSidebar {
+                HStack(alignment: .bottom, spacing: 12) {
+                    identityField(
+                        title: L10n.LyricEditor.title,
+                        prompt: L10n.LyricEditor.titlePlaceholder,
+                        text: $title
+                    )
+                    identityField(
+                        title: L10n.LyricEditor.artist,
+                        prompt: L10n.LyricEditor.artistPlaceholder,
+                        text: $author
+                    )
+                    pasteLyricsButton
+                }
+            } else {
+                VStack(alignment: .leading, spacing: 12) {
+                    identityField(
+                        title: L10n.LyricEditor.title,
+                        prompt: L10n.LyricEditor.titlePlaceholder,
+                        text: $title
+                    )
+                    identityField(
+                        title: L10n.LyricEditor.artist,
+                        prompt: L10n.LyricEditor.artistPlaceholder,
+                        text: $author
+                    )
+                    pasteLyricsButton
+                }
+            }
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 14)
+    }
+
+    private func identityField(title: String, prompt: String, text: Binding<String>) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+
+            TextField("", text: text, prompt: Text(prompt))
+                .textFieldStyle(.roundedBorder)
+                .accessibilityLabel(title)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var pasteLyricsButton: some View {
+        Button(action: importFromClipboard) {
+            Label(L10n.LyricEditor.pasteLyrics, systemImage: "doc.on.clipboard")
+        }
+        .buttonStyle(.bordered)
+        .fixedSize()
+        .help(L10n.LyricEditor.pasteHelp)
+        .accessibilityHint(L10n.LyricEditor.pasteHelp)
+    }
+
+    private var lyricSourcePane: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(L10n.LyricEditor.source)
+                        .font(.subheadline.weight(.semibold))
+
+                    Text(L10n.LyricEditor.sourceHelp(maxLines: styleProfile.defaultStyle.maxLinesPerSlide))
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                Spacer(minLength: 12)
+
+                Button(action: reparseFromRawContent) {
+                    Label(L10n.LyricEditor.updateSlides, systemImage: "arrow.clockwise")
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(rawContent.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                .fixedSize()
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 16)
+            .padding(.bottom, 12)
+
+            ZStack(alignment: .topLeading) {
+                TextEditor(text: $rawContent, selection: $lyricSelection)
+                    .font(.body)
+                    .scrollContentBackground(.hidden)
+                    .padding(.horizontal, 12)
+                    .padding(.bottom, 12)
+                    .accessibilityLabel(L10n.LyricEditor.source)
+
+                LyricSourceSelectionScroller(token: revealToken, range: revealedRange)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+
+                if rawContent.isEmpty {
+                    Text(L10n.LyricEditor.sourcePlaceholder)
+                        .font(.body)
+                        .foregroundStyle(.secondary)
+                        .padding(.top, 8)
+                        .padding(.leading, 17)
+                        .padding(.trailing, 20)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
     private var editorBackgroundColor: Color {
@@ -435,109 +591,29 @@ struct LyricEditorView: View {
         editorBackgroundColor
     }
 
-    @ViewBuilder
-    private var slidesSection: some View {
-        EditorCard(title: "Slides (\(slides.count))", systemImage: "rectangle.on.rectangle") {
-            LyricEditorSlideHorizontalListView(
-                slides: slides,
-                styleProfile: styleProfile,
-                language: language,
-                defaultBackgroundSettings: viewModel.settings.defaultBackground
-            )
+    private func revealSlideInSource(_ slide: LyricSlide) {
+        revealToken += 1
+        let token = revealToken
+        let match = LyricSlideTextSpan.range(of: slide, in: rawContent, slides: slides)
+        withAnimation(.easeOut(duration: 0.2)) {
+            revealedSlideID = slide.id
         }
-    }
-
-    @ViewBuilder
-    private var importSection: some View {
-        EditorCard(title: "Import Lyrics", systemImage: "square.and.arrow.down") {
-            VStack(spacing: 16) {
-                Button {
-                    importFromClipboard()
-                } label: {
-                    VStack(spacing: 10) {
-                        Image(systemName: "doc.on.clipboard")
-                            .font(.title2)
-                            .foregroundStyle(Color.accentColor)
-
-                        Text("Import from Clipboard")
-                            .font(.headline)
-                            .foregroundStyle(.primary)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 28)
-                    .background {
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [8, 6]))
-                            .foregroundStyle(Color.primary.opacity(0.15))
-                    }
-                }
-                .buttonStyle(.plain)
-
-                Text("Paste lyrics with section headers (Coro, Puente, Chorus, Verse 1). Slides are created automatically with up to \(styleProfile.defaultStyle.maxLinesPerSlide) lines each.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .frame(maxWidth: .infinity)
-            }
+        if let match {
+            lyricSelection = TextSelection(range: match)
+            revealedRange = NSRange(match, in: rawContent)
+        } else {
+            lyricSelection = nil
+            revealedRange = nil
         }
-    }
 
-    @ViewBuilder
-    private var lyricsInfoSection: some View {
-        EditorCard(title: "Lyrics Information", systemImage: "info.circle") {
-            HStack(spacing: 16) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Title")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
-
-                    TextField("Song title", text: $title)
-                        .textFieldStyle(.roundedBorder)
-                }
-
-                VStack(alignment: .leading, spacing: 6) {
-                    Text("Author / Artist")
-                        .font(.caption.weight(.semibold))
-                        .foregroundStyle(.secondary)
-
-                    TextField("Unknown", text: $author)
-                        .textFieldStyle(.roundedBorder)
-                }
+        Task {
+            try? await Task.sleep(for: .milliseconds(1400))
+            guard token == revealToken else { return }
+            withAnimation(.easeOut(duration: 0.35)) {
+                revealedSlideID = nil
             }
-        }
-    }
-
-    @ViewBuilder
-    private var rawLyricsSection: some View {
-        EditorCard(title: "Raw Lyrics", systemImage: "doc.text") {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack {
-                    Spacer()
-                    Button {
-                        reparseFromRawContent()
-                    } label: {
-                        Label("Re-parse Slides", systemImage: "arrow.clockwise")
-                            .font(.subheadline.weight(.medium))
-                    }
-                    .disabled(rawContent.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                }
-
-                ZStack(alignment: .topLeading) {
-                    TextEditor(text: $rawContent)
-                        .frame(minHeight: 280)
-                        .scrollContentBackground(.hidden)
-                        .padding(10)
-                        .background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
-
-                    if rawContent.isEmpty {
-                        Text("Paste lyrics here with section tags like [Verse 1] or Coro.")
-                            .foregroundStyle(.secondary)
-                            .padding(.top, 18)
-                            .padding(.leading, 14)
-                            .allowsHitTesting(false)
-                    }
-                }
-            }
+            lyricSelection = nil
+            revealedRange = nil
         }
     }
 
@@ -723,7 +799,7 @@ struct LyricEditorView: View {
 
     private func handleSaveTapped() {
         if hasStyleChanges {
-            themeNameDraft = styleProfile.name.isEmpty ? "My Theme" : styleProfile.name
+            themeNameDraft = styleProfile.name.isEmpty ? L10n.ThemePrompt.defaultName : styleProfile.name
             KeyboardDismissal.dismissIfNeeded()
             showSaveThemePrompt = true
         } else {
@@ -794,8 +870,8 @@ private struct LyricEditorLifecycleModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .onAppear(perform: configureOnAppear)
-            .alert("Import Error", isPresented: importErrorPresented) {
-                Button("OK", role: .cancel) {}
+            .alert(L10n.LyricEditor.importError, isPresented: importErrorPresented) {
+                Button(L10n.Common.ok, role: .cancel) {}
             } message: {
                 Text(importError ?? "")
             }
@@ -803,8 +879,8 @@ private struct LyricEditorLifecycleModifier: ViewModifier {
                 ThemeSavePromptSheet(
                     isPresented: $showSaveThemePrompt,
                     themeName: $themeNameDraft,
-                    message: "You changed the text style. Save it as a theme to reuse with other lyrics?",
-                    secondaryButtonTitle: "Save Lyric Only",
+                    message: L10n.ThemePrompt.lyricMessage,
+                    secondaryButtonTitle: L10n.ThemePrompt.saveLyricOnly,
                     onSaveTheme: saveThemeAndLyric,
                     onSecondary: performSaveLyric
                 )
@@ -836,36 +912,107 @@ private struct LyricEditorLifecycleModifier: ViewModifier {
     }
 }
 
-private struct EditorCard<Content: View>: View {
-    let title: String
-    var systemImage: String?
-    @ViewBuilder var content: () -> Content
+/// Scrolls the lyric editor to a passage and flashes it, without leaving the caret there.
+private struct LyricSourceSelectionScroller: View {
+    let token: Int
+    let range: NSRange?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            Label(title, systemImage: systemImage ?? "square")
-                .font(.headline)
-                .foregroundStyle(.primary)
-
-            content()
-        }
-        .padding(20)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(cardBackground)
-        }
-        .overlay {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .strokeBorder(Color.primary.opacity(0.06), lineWidth: 1)
-        }
-    }
-
-    private var cardBackground: Color {
         #if os(macOS)
-        Color(nsColor: .controlBackgroundColor)
+        MacLyricSourceSelectionScroller(token: token, range: range)
         #else
-        Color(uiColor: .systemBackground)
+        IOSLyricSourceSelectionScroller(token: token, range: range)
         #endif
     }
 }
+
+#if os(macOS)
+private struct MacLyricSourceSelectionScroller: NSViewRepresentable {
+    let token: Int
+    let range: NSRange?
+
+    func makeNSView(context: Context) -> NSView {
+        let view = NSView(frame: .zero)
+        view.isHidden = true
+        return view
+    }
+
+    func updateNSView(_ nsView: NSView, context: Context) {
+        guard let range, context.coordinator.token != token else { return }
+        context.coordinator.token = token
+        DispatchQueue.main.async {
+            guard let textView = Self.textView(near: nsView) else { return }
+            guard range.location != NSNotFound, NSMaxRange(range) <= textView.string.utf16.count else { return }
+            textView.scrollRangeToVisible(range)
+            textView.showFindIndicator(for: range)
+        }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    final class Coordinator {
+        var token = 0
+    }
+
+    private static func textView(near view: NSView) -> NSTextView? {
+        var ancestor: NSView? = view.superview
+        while let current = ancestor {
+            if let textView = findTextView(in: current) { return textView }
+            ancestor = current.superview
+        }
+        return nil
+    }
+
+    private static func findTextView(in view: NSView) -> NSTextView? {
+        if let textView = view as? NSTextView { return textView }
+        for subview in view.subviews {
+            if let textView = findTextView(in: subview) { return textView }
+        }
+        return nil
+    }
+}
+#else
+private struct IOSLyricSourceSelectionScroller: UIViewRepresentable {
+    let token: Int
+    let range: NSRange?
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView(frame: .zero)
+        view.isHidden = true
+        return view
+    }
+
+    func updateUIView(_ uiView: UIView, context: Context) {
+        guard let range, context.coordinator.token != token else { return }
+        context.coordinator.token = token
+        DispatchQueue.main.async {
+            guard let textView = Self.textView(near: uiView) else { return }
+            guard range.location != NSNotFound, NSMaxRange(range) <= textView.text.utf16.count else { return }
+            textView.scrollRangeToVisible(range)
+        }
+    }
+
+    func makeCoordinator() -> Coordinator { Coordinator() }
+
+    final class Coordinator {
+        var token = 0
+    }
+
+    private static func textView(near view: UIView) -> UITextView? {
+        var ancestor: UIView? = view.superview
+        while let current = ancestor {
+            if let textView = findTextView(in: current) { return textView }
+            ancestor = current.superview
+        }
+        return nil
+    }
+
+    private static func findTextView(in view: UIView) -> UITextView? {
+        if let textView = view as? UITextView { return textView }
+        for subview in view.subviews {
+            if let textView = findTextView(in: subview) { return textView }
+        }
+        return nil
+    }
+}
+#endif

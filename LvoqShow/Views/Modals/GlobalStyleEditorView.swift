@@ -31,6 +31,8 @@ struct GlobalStyleEditorContent: View {
     @State private var artDirectionNote: String?
     @State private var sampleDirection: SlideTypographyDirection?
     @State private var sampleAnimation = SlideAnimationProfile()
+    /// Profile updates caused by selecting another slide are not a new replay.
+    @State private var isSwitchingPreviewSlide = false
 
     private var lyricSlides: [LyricSlide] {
         slides?.wrappedValue ?? []
@@ -263,7 +265,18 @@ struct GlobalStyleEditorContent: View {
             }
         }
         .onChange(of: previewSlideIndex) { _, _ in
+            isSwitchingPreviewSlide = true
+            transitionSettingsReplayTask?.cancel()
             restoreAnimationSelectionTargets()
+            // Generated slides already enter once from the slide change.
+            // Plain slides have no container entrance, so start that one here.
+            if displayedTypographyDirection == nil {
+                isAnimationPreviewPlaying = true
+                transitionReplayToken += 1
+            }
+            Task { @MainActor in
+                isSwitchingPreviewSlide = false
+            }
         }
         .onChange(of: animationApplyScope) { _, _ in
             restoreAnimationSelectionTargets()
@@ -308,6 +321,7 @@ struct GlobalStyleEditorContent: View {
     }
 
     private func scheduleDebouncedTransitionReplay() {
+        guard !isSwitchingPreviewSlide else { return }
         transitionSettingsReplayTask?.cancel()
         transitionSettingsReplayTask = Task {
             try? await Task.sleep(for: .milliseconds(160))
@@ -431,6 +445,7 @@ struct GlobalStyleEditorContent: View {
     }
 
     private func replayTransitionPreview() {
+        guard !isSwitchingPreviewSlide else { return }
         isAnimationPreviewPlaying = true
         transitionReplayToken += 1
     }
@@ -501,7 +516,7 @@ struct GlobalStyleEditorView: View {
         }
         .onAppear {
             styleSnapshot = style
-            themeNameDraft = profileName.isEmpty ? "My Theme" : profileName
+            themeNameDraft = profileName.isEmpty ? L10n.ThemePrompt.defaultName : profileName
             syncSelectedThemeID()
         }
         .onChange(of: style) { _, _ in
@@ -511,8 +526,8 @@ struct GlobalStyleEditorView: View {
             ThemeSavePromptSheet(
                 isPresented: $showExitThemePrompt,
                 themeName: $themeNameDraft,
-                message: "Save this typography as a Theme to reuse with other lyrics?",
-                secondaryButtonTitle: "Don't Save",
+                message: L10n.ThemePrompt.exitMessage,
+                secondaryButtonTitle: L10n.ThemePrompt.dontSave,
                 onSaveTheme: {
                     saveTheme(named: themeNameDraft)
                     dismiss()
@@ -526,7 +541,7 @@ struct GlobalStyleEditorView: View {
 
     private func handleBack() {
         if hasStyleChanges {
-            themeNameDraft = profileName.isEmpty ? "My Theme" : profileName
+            themeNameDraft = profileName.isEmpty ? L10n.ThemePrompt.defaultName : profileName
             KeyboardDismissal.dismissIfNeeded()
             showExitThemePrompt = true
         } else {

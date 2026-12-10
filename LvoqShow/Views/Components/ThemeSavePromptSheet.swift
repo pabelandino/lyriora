@@ -32,8 +32,8 @@ struct ThemeSavePromptSheet: View {
 
             VStack(spacing: 14) {
                 PlaylistModalActionBar(
-                    cancelTitle: "Cancel",
-                    confirmTitle: "Save Theme",
+                    cancelTitle: L10n.Common.cancel,
+                    confirmTitle: L10n.ThemePrompt.save,
                     isConfirmDisabled: trimmedThemeName.isEmpty,
                     onCancel: { isPresented = false },
                     onConfirm: saveTheme
@@ -92,7 +92,7 @@ struct ThemeSavePromptSheet: View {
             }
 
             VStack(alignment: .leading, spacing: 6) {
-                Text("Save as Theme?")
+                Text(L10n.ThemePrompt.title)
                     .font(.title3.weight(.bold))
                     .foregroundStyle(.primary)
 
@@ -109,13 +109,13 @@ struct ThemeSavePromptSheet: View {
     @ViewBuilder
     private var themeNameField: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Theme name")
+            Text(L10n.ThemePrompt.name)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .textCase(.uppercase)
                 .tracking(0.5)
 
-            TextField("My Theme", text: $themeName)
+            TextField(L10n.ThemePrompt.namePlaceholder, text: $themeName)
                 .font(.title3.weight(.semibold))
                 .textFieldStyle(.plain)
                 .focused($isThemeNameFocused)

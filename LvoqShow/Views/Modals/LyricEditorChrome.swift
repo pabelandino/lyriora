@@ -6,8 +6,9 @@
 import SwiftUI
 
 enum LyricEditorChrome {
-    static let macHeaderTopInset: CGFloat = 22
-    static let macHeaderBottomInset: CGFloat = 6
+    /// One row, aligned with the window traffic lights.
+    static let macHeaderHeight: CGFloat = 38
+    static let macTrafficLightGutter: CGFloat = 74
     static let navCornerRadius: CGFloat = 10
     static let sidebarInset: CGFloat = 16
 
@@ -61,15 +62,16 @@ struct LyricEditorHeaderButton: View {
     let title: String
     var isEmphasized: Bool = false
     var isEnabled: Bool = true
+    var helpText: String? = nil
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(isEmphasized ? .subheadline.weight(.bold) : .subheadline.weight(.semibold))
+                .font(.subheadline.weight(isEmphasized ? .semibold : .medium))
                 .foregroundStyle(.primary)
-                .padding(.horizontal, isEmphasized ? 18 : 14)
-                .padding(.vertical, 6)
+                .padding(.horizontal, isEmphasized ? 14 : 12)
+                .padding(.vertical, 3)
                 .background {
                     Capsule()
                         .fill(.clear)
@@ -81,10 +83,11 @@ struct LyricEditorHeaderButton: View {
         .buttonStyle(.plain)
         .disabled(!isEnabled)
         .opacity(isEnabled ? 1 : 0.45)
+        .lyricEditorHelp(helpText)
         .shadow(
-            color: GlassControlChrome.shadowColor(for: colorScheme).opacity(isEmphasized ? 0.9 : 0.55),
-            radius: 2,
-            y: 1
+            color: GlassControlChrome.shadowColor(for: colorScheme).opacity(isEmphasized ? 0.7 : 0.35),
+            radius: 1,
+            y: 0.5
         )
     }
 }
@@ -97,41 +100,33 @@ struct LyricEditorHeaderBar: View {
     let onSave: () -> Void
 
     var body: some View {
-        HStack(spacing: 0) {
-            HStack {
-                LyricEditorHeaderButton(title: "Cancel", action: onCancel)
-            }
-            .frame(width: 116, alignment: .leading)
+        ZStack {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(.primary)
+                .lineLimit(1)
+                .padding(.horizontal, 148)
 
-            Spacer(minLength: 12)
+            HStack(spacing: 0) {
+                Color.clear
+                    .frame(width: LyricEditorChrome.macTrafficLightGutter)
+                    .accessibilityHidden(true)
 
-            VStack(spacing: 2) {
-                Text(title)
-                    .font(.headline)
-                    .foregroundStyle(.primary)
+                LyricEditorHeaderButton(title: L10n.Common.cancel, action: onCancel)
 
-                if let saveHint {
-                    Text(saveHint)
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                }
-            }
-            .multilineTextAlignment(.center)
+                Spacer(minLength: 8)
 
-            Spacer(minLength: 12)
-
-            HStack {
                 LyricEditorHeaderButton(
-                    title: "Save",
+                    title: L10n.Common.save,
                     isEmphasized: true,
                     isEnabled: canSave,
+                    helpText: canSave ? nil : saveHint,
                     action: onSave
                 )
             }
-            .frame(width: 116, alignment: .trailing)
+            .padding(.trailing, 12)
         }
-        .padding(.leading, 72)
-        .padding(.trailing, 20)
+        .frame(height: LyricEditorChrome.macHeaderHeight)
         .frame(maxWidth: .infinity)
     }
 }
@@ -153,19 +148,25 @@ struct MacLyricEditorHeaderChrome: View {
                 onCancel: onCancel,
                 onSave: onSave
             )
-            .padding(.top, LyricEditorChrome.macHeaderTopInset)
-            .padding(.bottom, LyricEditorChrome.macHeaderBottomInset)
 
             Divider()
         }
         .frame(maxWidth: .infinity)
-        .background {
-            Color(nsColor: .windowBackgroundColor)
-                .ignoresSafeArea(edges: .top)
-        }
+        .background(Color(nsColor: .windowBackgroundColor))
         .zIndex(1)
         #else
         EmptyView()
         #endif
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func lyricEditorHelp(_ text: String?) -> some View {
+        if let text, !text.isEmpty {
+            help(text)
+        } else {
+            self
+        }
     }
 }

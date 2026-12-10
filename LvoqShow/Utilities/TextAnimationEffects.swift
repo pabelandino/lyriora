@@ -480,6 +480,8 @@ struct SequentialWordTransitionModifier: AnimatableModifier {
     let isExiting: Bool
     let intensity: Double
     let speed: Double
+    /// Hidden words keep their place, so a slow reveal does not shove the line.
+    var keepsLayout: Bool = false
 
     var animatableData: Double {
         get { globalProgress }
@@ -504,12 +506,18 @@ struct SequentialWordTransitionModifier: AnimatableModifier {
         )
 
         if localProgress < 0 {
-            content
-                .fixedSize(horizontal: true, vertical: false)
-                .opacity(0)
-                .frame(maxWidth: 0)
-                .clipped()
-                .allowsHitTesting(false)
+            if keepsLayout {
+                content
+                    .opacity(0)
+                    .allowsHitTesting(false)
+            } else {
+                content
+                    .fixedSize(horizontal: true, vertical: false)
+                    .opacity(0)
+                    .frame(maxWidth: 0)
+                    .clipped()
+                    .allowsHitTesting(false)
+            }
         } else {
             let transform = TextAnimationEffects.transitionTransform(
                 kind: kind,
@@ -606,7 +614,8 @@ extension View {
         totalWords: Int,
         isExiting: Bool,
         intensity: Double,
-        speed: Double
+        speed: Double,
+        keepsLayout: Bool = false
     ) -> some View {
         modifier(
             SequentialWordTransitionModifier(
@@ -616,7 +625,8 @@ extension View {
                 totalWords: totalWords,
                 isExiting: isExiting,
                 intensity: intensity,
-                speed: speed
+                speed: speed,
+                keepsLayout: keepsLayout
             )
         )
     }

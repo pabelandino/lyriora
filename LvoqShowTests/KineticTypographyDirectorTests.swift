@@ -226,6 +226,64 @@ struct KineticTypographyDirectorTests {
         #expect(decoded.typographyDirection == nil)
     }
 
+    @Test func reflectiveStaysSolemnAndKeepsVerticalWordsForTheFastMood() {
+        let solemnFaces: Set<PresentationFontFamily> = [
+            .georgia, .baskerville, .palatino, .systemSerif
+        ]
+
+        var verseSlides = [LyricSlide(order: 0, text: verse, tag: .verse)]
+        KineticTypographyDirector.apply(mood: .slow, to: &verseSlides, fallbackStyle: .default, seed: 5)
+        for slide in verseSlides {
+            let direction = slide.typographyDirection
+            #expect(direction?.composition == .marquee || direction?.composition == .flow)
+            #expect(direction?.recipeID != "overlap")
+            #expect((direction?.poses ?? []).allSatisfy { abs($0.rotationDegrees) < 0.01 })
+            #expect((direction?.poses ?? []).allSatisfy { $0.offsetX == 0 && $0.offsetY == 0 })
+            #expect((direction?.poses ?? []).allSatisfy { $0.fontScale >= 1 })
+            #expect(solemnFaces.contains(slide.style?.fontFamily ?? .futura))
+            #expect(slide.style?.fontWeight == .regular)
+            #expect((slide.style?.maxFontSize ?? 0) >= 60)
+            #expect((slide.style?.maxFontSize ?? 99) <= 80)
+            #expect(slide.style?.minFontSize == slide.style?.maxFontSize)
+            let kinds = slide.animationProfile?.transitionAssignments.map(\.kind) ?? []
+            #expect(!kinds.isEmpty)
+            #expect(kinds.allSatisfy { $0 == .fadeIn || $0 == .float })
+            #expect((slide.animationProfile?.transitionSpeed ?? 2) <= 0.6)
+        }
+        #expect(verseSlides.contains { $0.animationProfile?.transitionWordStagger == true })
+        #expect(verseSlides.contains { $0.animationProfile?.transitionKind == .float })
+
+        var chorusSlides = [
+            LyricSlide(
+                order: 0,
+                text: "You are God, You are good You are life, You are love Alive alive alive in us",
+                tag: .chorus
+            )
+        ]
+        KineticTypographyDirector.apply(mood: .slow, to: &chorusSlides, fallbackStyle: .default, seed: 3)
+        #expect(chorusSlides.count >= 3)
+        let chorusRecipes = Set(chorusSlides.compactMap { $0.typographyDirection?.recipeID })
+        #expect(chorusRecipes.isSubset(of: ["chorus", "breath", "tilt", "poster"]))
+        #expect(chorusRecipes.count >= 2)
+        for slide in chorusSlides {
+            #expect(slide.tag == .chorus)
+            #expect(slide.text.split(whereSeparator: \.isWhitespace).count <= 3)
+            #expect(slide.typographyDirection?.composition == .marquee)
+            #expect((slide.typographyDirection?.poses ?? []).allSatisfy { abs($0.rotationDegrees) < 0.01 })
+            #expect((slide.typographyDirection?.poses ?? []).allSatisfy { $0.fontScale >= 1 })
+            let kinds = slide.animationProfile?.transitionAssignments.map(\.kind) ?? []
+            #expect(kinds.allSatisfy { $0 == .fadeIn || $0 == .float })
+            #expect(solemnFaces.contains(slide.style?.fontFamily ?? .futura))
+        }
+
+        var fast = [LyricSlide(order: 0, text: verse, tag: .verse)]
+        KineticTypographyDirector.apply(mood: .upbeat, to: &fast, fallbackStyle: .default, seed: 0)
+        let hasVerticalWord = fast.contains { slide in
+            (slide.typographyDirection?.poses ?? []).contains { abs($0.rotationDegrees) > 45 }
+        }
+        #expect(hasVerticalWord)
+    }
+
     @Test func emptySlidesAreLeftAlone() {
         var slides = [LyricSlide(order: 0, text: "   ", tag: .verse)]
         KineticTypographyDirector.apply(mood: .upbeat, to: &slides, fallbackStyle: .default, seed: 0)
