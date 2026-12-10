@@ -183,4 +183,50 @@ enum L10n {
             String(localized: key, table: table, locale: AppLocalization.resolvedLocale)
         }
     }
+
+    enum AppTour {
+        static var skip: String { string("appTour.skip") }
+        static var next: String { string("appTour.next") }
+        static var done: String { string("appTour.done") }
+        static var settingsTitle: String { string("appTour.settings.title") }
+        static var settingsAction: String { string("appTour.settings.action") }
+        static var settingsFooter: String { string("appTour.settings.footer") }
+        static var welcomeTitle: String { string("appTour.welcome.title") }
+        static var welcomeBody: String { string("appTour.welcome.body") }
+        static var welcomeHighlight: String { string("appTour.welcome.highlight") }
+        static var mediaTitle: String { string("appTour.media.title") }
+        static var mediaBody: String { string("appTour.media.body") }
+        static var mediaHighlight: String { string("appTour.media.highlight") }
+        static var lyricsTitle: String { string("appTour.lyrics.title") }
+        static var lyricsBody: String { string("appTour.lyrics.body") }
+        static var lyricsHighlight: String { string("appTour.lyrics.highlight") }
+        static var slidesTitle: String { string("appTour.slides.title") }
+        static var slidesBody: String { string("appTour.slides.body") }
+        static var slidesHighlight: String { string("appTour.slides.highlight") }
+        static var clearTitle: String { string("appTour.clear.title") }
+        static var clearBody: String { string("appTour.clear.body") }
+        static var clearHighlight: String { string("appTour.clear.highlight") }
+        static var effectsTitle: String { string("appTour.effects.title") }
+        static var effectsBody: String { string("appTour.effects.body") }
+        static var effectsHighlight: String { string("appTour.effects.highlight") }
+        static var bibleTitle: String { string("appTour.bible.title") }
+        static var bibleBody: String { string("appTour.bible.body") }
+        static var bibleHighlight: String { string("appTour.bible.highlight") }
+        static var displayTitle: String { string("appTour.display.title") }
+        static var displayBody: String { string("appTour.display.body") }
+        static var displayHighlight: String { string("appTour.display.highlight") }
+
+        static func progress(current: Int, total: Int) -> String {
+            String(
+                format: string("appTour.progress"),
+                locale: AppLocalization.resolvedLocale,
+                current,
+                total
+            )
+        }
+
+        private static func string(_ key: String.LocalizationValue) -> String {
+            String(localized: key, table: table, locale: AppLocalization.resolvedLocale)
+        }
+    }
 }

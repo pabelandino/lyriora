@@ -22,10 +22,12 @@ struct CenterPanelView: View {
                 presentationCanvasSize: viewModel.externalDisplayManager.presentationCanvasSize,
                 displayInfo: viewModel.externalDisplayManager.displayInfo
             )
+            .appTourAnchor(.preview)
             .frame(maxWidth: .infinity, maxHeight: workspaceCompactLayout ? .infinity : nil)
             .layoutPriority(workspaceCompactLayout ? 1 : 0)
 
             slideGridSection
+                .appTourAnchor(.slides)
 
             if !workspaceCompactLayout {
                 WorkspaceDisplayToolbar(viewModel: viewModel)
@@ -113,6 +115,7 @@ struct CenterPanelView: View {
             GlassIconButton(systemName: "book", accessibilityLabel: "Bible presentation") {
                 viewModel.openBiblePresentation()
             }
+            .appTourAnchor(.bible)
 
             Color.clear
                 .frame(
@@ -145,6 +148,7 @@ struct WorkspaceDisplayToolbar: View {
             ) {
                 viewModel.toggleExternalDisplay()
             }
+            .appTourAnchor(.display)
 
             GlassIconButton(systemName: "gearshape", accessibilityLabel: "Settings") {
                 viewModel.isSettingsSheetPresented = true

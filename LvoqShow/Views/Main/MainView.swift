@@ -12,6 +12,7 @@ struct MainView: View {
     @State private var imageMediaSearchText = ""
     @State private var videoMediaSearchText = ""
     @State private var mediaSectionFrames: [MediaSectionKind: CGRect] = [:]
+    @State private var appTourAnchors: [AppTourAnchorID: CGRect] = [:]
 
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
@@ -27,12 +28,22 @@ struct MainView: View {
             )
 
             adaptiveWorkspace
+
+            if viewModel.isAppTourPresented {
+                AppTourOverlay(anchors: appTourAnchors, onFinish: viewModel.completeAppTour)
+                    .zIndex(40)
+            }
         }
+        .coordinateSpace(name: "appTour")
+        .onPreferenceChange(AppTourAnchorKey.self) { appTourAnchors = $0 }
         .onAppear {
             viewModel.loadInitialData()
             viewModel.startSimplePlaySyncService()
             viewModel.startAirService()
             viewModel.externalDisplayManager.refreshDisplayInfo()
+            if !AppTourStore.hasCompleted {
+                viewModel.isAppTourPresented = true
+            }
         }
         .onChange(of: viewModel.airSignature) { _, _ in
             viewModel.publishAirFrame()

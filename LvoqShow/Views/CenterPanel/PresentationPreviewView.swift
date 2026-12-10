@@ -346,52 +346,54 @@ struct PresentationContentView: View {
     }
 
     var body: some View {
-        Color.black
-            .ignoresSafeArea()
-            .overlay {
-                ZStack {
-                    if state.showBackground, let background = state.background {
-                        PresentationBackgroundView(
-                            background: background,
-                            defaultBackgroundSettings: defaultBackgroundSettings,
-                            contentMode: backgroundContentMode,
-                            canvasSize: canvasSize,
-                            sharedVideoPlayer: sharedVideoPlayer,
-                            videoLoops: state.videoLoops,
-                            isVideoPlaying: state.isVideoPlaying,
-                            videoStopToken: state.videoStopToken,
-                            youtubePlayback: youtubePlayback
-                        )
-                    }
-
-                    if state.showLyrics, let slideText = state.slideText {
-                        AdaptivePresentationText(
-                            text: slideText,
-                            configuration: textConfiguration,
-                            animationProfile: state.slideAnimationProfile ?? SlideAnimationProfile(),
-                            wordFontSizeOverrides: state.wordFontSizeOverrides,
-                            typographyDirection: state.typographyDirection,
-                            slideID: state.slideID ?? AdaptivePresentationText.placeholderSlideID,
-                            presentationToken: state.slidePresentationToken,
-                            isAnimating: isAnimating,
-                            animationQuality: animationQuality
-                        )
-                    }
-
-                    if state.isBiblePresentation,
-                       let reference = state.bibleReferenceLabel,
-                       let version = state.bibleVersionName {
-                        VStack {
-                            Spacer()
-                            BiblePresentationFooterView(reference: reference, versionName: version)
-                                .padding(.horizontal, canvasSize.width * 0.06)
-                                .padding(.bottom, canvasSize.height * 0.05)
-                        }
-                    }
+        ZStack {
+            if state.showBackground {
+                if let background = state.background {
+                    PresentationBackgroundView(
+                        background: background,
+                        defaultBackgroundSettings: defaultBackgroundSettings,
+                        contentMode: backgroundContentMode,
+                        canvasSize: canvasSize,
+                        sharedVideoPlayer: sharedVideoPlayer,
+                        videoLoops: state.videoLoops,
+                        isVideoPlaying: state.isVideoPlaying,
+                        videoStopToken: state.videoStopToken,
+                        youtubePlayback: youtubePlayback
+                    )
+                } else {
+                    ConfigurableDefaultGradientView(settings: defaultBackgroundSettings)
                 }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else {
+                Color.black
             }
-            .ignoresSafeArea()
+
+            if state.showLyrics, let slideText = state.slideText {
+                AdaptivePresentationText(
+                    text: slideText,
+                    configuration: textConfiguration,
+                    animationProfile: state.slideAnimationProfile ?? SlideAnimationProfile(),
+                    wordFontSizeOverrides: state.wordFontSizeOverrides,
+                    typographyDirection: state.typographyDirection,
+                    slideID: state.slideID ?? AdaptivePresentationText.placeholderSlideID,
+                    presentationToken: state.slidePresentationToken,
+                    isAnimating: isAnimating,
+                    animationQuality: animationQuality
+                )
+            }
+
+            if state.isBiblePresentation,
+               let reference = state.bibleReferenceLabel,
+               let version = state.bibleVersionName {
+                VStack {
+                    Spacer()
+                    BiblePresentationFooterView(reference: reference, versionName: version)
+                        .padding(.horizontal, canvasSize.width * 0.06)
+                        .padding(.bottom, canvasSize.height * 0.05)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .ignoresSafeArea()
     }
 }
 

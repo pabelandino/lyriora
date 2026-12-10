@@ -15,6 +15,7 @@ struct SettingsSheet: View {
         NavigationStack {
             Form {
                 languageSection
+                appTourSection
                 lyricsLibrarySection
                 defaultBackgroundSection
 
@@ -103,6 +104,19 @@ struct SettingsSheet: View {
         )
     }
 
+    private var appTourSection: some View {
+        Section {
+            Button(L10n.AppTour.settingsAction) {
+                viewModel.presentAppTour()
+                dismiss()
+            }
+        } header: {
+            Text(L10n.AppTour.settingsTitle)
+        } footer: {
+            Text(L10n.AppTour.settingsFooter)
+        }
+    }
+
     private var lyricsLibrarySection: some View {
         Section {
             LabeledContent("Stored in", value: viewModel.lyricsStorageDirectoryPath)
@@ -122,17 +136,6 @@ struct SettingsSheet: View {
 
     private var defaultBackgroundSection: some View {
         Section {
-            Picker("Style", selection: $viewModel.settings.defaultBackground.preset) {
-                ForEach(DefaultBackgroundPreset.allCases) { preset in
-                    Label {
-                        Text(preset.label)
-                    } icon: {
-                        DefaultBackgroundPresetPreview(preset: preset)
-                    }
-                    .tag(preset)
-                }
-            }
-
             DefaultBackgroundPreviewCard(settings: viewModel.settings.defaultBackground)
                 .frame(height: 88)
                 .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
@@ -157,7 +160,7 @@ struct SettingsSheet: View {
         } header: {
             Text("Default Background")
         } footer: {
-            Text("Mesh Waves adapts to light and dark mode. Other styles stay fixed. Used when no image is selected across the app, preview, slides, and external display.")
+            Text("Follows light and dark mode. Used when no image is selected across the app, preview, slides, and external display.")
         }
     }
 
@@ -195,24 +198,6 @@ struct SettingsSheet: View {
         } footer: {
             Text(description)
         }
-    }
-}
-
-private struct DefaultBackgroundPresetPreview: View {
-    let preset: DefaultBackgroundPreset
-    @Environment(\.colorScheme) private var colorScheme
-
-    var body: some View {
-        RoundedRectangle(cornerRadius: 4, style: .continuous)
-            .fill(
-                MeshGradient(
-                    width: 3,
-                    height: 3,
-                    points: preset.resolvedStyle(for: colorScheme).wavePoints,
-                    colors: preset.resolvedStyle(for: colorScheme).colors
-                )
-            )
-            .frame(width: 28, height: 18)
     }
 }
 

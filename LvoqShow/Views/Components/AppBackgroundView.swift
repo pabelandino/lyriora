@@ -89,7 +89,10 @@ struct PresentationBackgroundLayer: View {
     var showsDefaultWhenEmpty: Bool = true
 
     private var layerIdentity: String {
-        background?.url.absoluteString ?? "default-\(defaultBackgroundSettings.preset.rawValue)-\(showsDefaultWhenEmpty)"
+        if let background {
+            return background.url.absoluteString
+        }
+        return "default-\(defaultBackgroundSettings.preset.rawValue)-\(showsDefaultWhenEmpty)"
     }
 
     var body: some View {

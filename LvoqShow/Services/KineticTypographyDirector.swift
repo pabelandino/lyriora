@@ -422,16 +422,15 @@ enum KineticTypographyDirector {
         mood: LyricMotionMood
     ) -> (speed: Double, intensity: Double, stagger: Bool) {
         guard mood == .upbeat else {
-            // Intensity stays at 1 so the fade settles fully opaque.
-            // Speed is what makes the arrival slow. Stagger keeps each word
-            // in place; the renderer does not collapse the line.
+            // Still calmer than the fast pass, but quick enough that a line
+            // does not feel stuck. Stagger keeps each word in place.
             switch recipe {
-            case .chorus: return (0.4, 1, true)
-            case .breath: return (0.36, 1, true)
-            case .tilt: return (0.48, 1, false)
-            case .poster: return (0.52, 1, false)
-            case .contrast: return (0.42, 1, true)
-            case .marquee, .overlap: return (0.44, 1, true)
+            case .chorus: return (1.15, 1, true)
+            case .breath: return (1.05, 1, true)
+            case .tilt: return (1.2, 1, false)
+            case .poster: return (1.25, 1, false)
+            case .contrast: return (1.1, 1, true)
+            case .marquee, .overlap: return (1.15, 1, true)
             }
         }
         switch recipe {
