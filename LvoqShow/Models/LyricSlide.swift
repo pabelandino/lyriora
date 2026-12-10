@@ -23,6 +23,8 @@ struct LyricSlide: Identifiable, Codable, Equatable, Sendable {
     var importedBackgroundMediaAssetID: UUID?
     /// Label from ProPresenter slide list (cue name / shape name).
     var proPresenterLabel: String?
+    /// Generated kinetic treatment. Nil until the operator runs automatic art direction.
+    var typographyDirection: SlideTypographyDirection?
 
     var index: Int { order }
 
@@ -47,7 +49,8 @@ struct LyricSlide: Identifiable, Codable, Equatable, Sendable {
         simplePlaySectionID: UUID? = nil,
         backgroundMediaAssetID: UUID? = nil,
         importedBackgroundMediaAssetID: UUID? = nil,
-        proPresenterLabel: String? = nil
+        proPresenterLabel: String? = nil,
+        typographyDirection: SlideTypographyDirection? = nil
     ) {
         self.id = id
         self.order = order
@@ -61,12 +64,13 @@ struct LyricSlide: Identifiable, Codable, Equatable, Sendable {
         self.backgroundMediaAssetID = backgroundMediaAssetID
         self.importedBackgroundMediaAssetID = importedBackgroundMediaAssetID
         self.proPresenterLabel = proPresenterLabel
+        self.typographyDirection = typographyDirection
     }
 
     private enum CodingKeys: String, CodingKey {
         case id, order, text, tag, style, animationProfile, wordFontSizeOverrides
         case sourceSectionID, simplePlaySectionID, backgroundMediaAssetID, importedBackgroundMediaAssetID
-        case proPresenterLabel
+        case proPresenterLabel, typographyDirection
     }
 
     init(from decoder: Decoder) throws {
@@ -83,6 +87,7 @@ struct LyricSlide: Identifiable, Codable, Equatable, Sendable {
         backgroundMediaAssetID = try container.decodeIfPresent(UUID.self, forKey: .backgroundMediaAssetID)
         importedBackgroundMediaAssetID = try container.decodeIfPresent(UUID.self, forKey: .importedBackgroundMediaAssetID)
         proPresenterLabel = try container.decodeIfPresent(String.self, forKey: .proPresenterLabel)
+        typographyDirection = try container.decodeIfPresent(SlideTypographyDirection.self, forKey: .typographyDirection)
     }
 
     func encode(to encoder: Encoder) throws {
@@ -101,6 +106,7 @@ struct LyricSlide: Identifiable, Codable, Equatable, Sendable {
         try container.encodeIfPresent(backgroundMediaAssetID, forKey: .backgroundMediaAssetID)
         try container.encodeIfPresent(importedBackgroundMediaAssetID, forKey: .importedBackgroundMediaAssetID)
         try container.encodeIfPresent(proPresenterLabel, forKey: .proPresenterLabel)
+        try container.encodeIfPresent(typographyDirection, forKey: .typographyDirection)
     }
 
     init(index: Int, text: String) {

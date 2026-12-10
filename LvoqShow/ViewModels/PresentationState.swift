@@ -14,6 +14,7 @@ struct PresentationState: Equatable, Sendable {
     var slideStyle: SlideTextStyle?
     var slideAnimationProfile: SlideAnimationProfile?
     var wordFontSizeOverrides: [WordFontSizeOverride] = []
+    var typographyDirection: SlideTypographyDirection? = nil
     var slideID: UUID?
     var slidePresentationToken: Int = 0
     var videoLoops: Bool = true

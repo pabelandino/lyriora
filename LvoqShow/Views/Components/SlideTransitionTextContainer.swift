@@ -67,14 +67,6 @@ struct SlideTransitionTextContainer<Content: View>: View {
         )
     }
 
-    private var exitDuration: TimeInterval {
-        SlideTransitionTiming.exitDuration(
-            wordCount: effectiveWordCount,
-            speed: transitionSpeed,
-            wordStagger: transitionWordStagger
-        )
-    }
-
     private var enterAnimation: Animation {
         if transitionWordStagger && wordCount > 1 {
             return .linear(duration: enterDuration)
@@ -99,13 +91,12 @@ struct SlideTransitionTextContainer<Content: View>: View {
                     runEnterAnimationIfNeeded()
                 }
             }
-            .onChange(of: slideID) { _, newID in
-                guard newID != activeSlideID else { return }
-                scheduleSlideChange(to: newID, text: text)
-            }
-            .onChange(of: text) { _, newText in
-                guard slideID == activeSlideID, !isExiting else { return }
-                displayedText = newText
+            .onChange(of: SlideContent(id: slideID, text: text)) { _, newValue in
+                // `newValue` is the incoming slide. Reading `text` from the
+                // slide-id callback can still see the previous phrase, and a
+                // speed change on the new composition cancels the deferred
+                // swap, so every slide kept showing the first words.
+                commitSlideContent(newValue)
             }
             .onChange(of: replayToken) { _, _ in
                 guard playsTransition else { return }
@@ -148,28 +139,23 @@ struct SlideTransitionTextContainer<Content: View>: View {
         }
     }
 
-    private func scheduleSlideChange(to newID: UUID, text newText: String) {
-        cancelTransitionWork()
-        let generation = transitionGeneration
+    private func commitSlideContent(_ content: SlideContent) {
+        let slideChanged = content.id != activeSlideID
+        activeSlideID = content.id
+        displayedText = content.text
+        isExiting = false
+        guard slideChanged else { return }
 
         guard playsTransition, !skipsTransitionOnSlideChange else {
-            completeSlideChange(to: newID, text: newText)
+            cancelTransitionWork()
+            enterProgress = 1
             return
         }
+        scheduleReplayEnter()
+    }
 
-        withAnimation(.easeIn(duration: exitDuration)) {
-            isExiting = true
-            enterProgress = 0
-        }
-
-        transitionTask = Task {
-            try? await Task.sleep(for: .seconds(exitDuration))
-            guard !Task.isCancelled else { return }
-            await MainActor.run {
-                guard generation == transitionGeneration else { return }
-                completeSlideChange(to: newID, text: newText)
-            }
-        }
+    private func scheduleSlideChange(to newID: UUID, text newText: String) {
+        commitSlideContent(SlideContent(id: newID, text: newText))
     }
 
     private func scheduleReplayEnter() {
@@ -198,19 +184,6 @@ struct SlideTransitionTextContainer<Content: View>: View {
     }
 
     @MainActor
-    private func completeSlideChange(to newID: UUID, text newText: String) {
-        activeSlideID = newID
-        displayedText = newText
-        isExiting = false
-        if skipsTransitionOnSlideChange {
-            enterProgress = 1
-        } else {
-            enterProgress = 0
-            runEnterAnimationIfNeeded()
-        }
-    }
-
-    @MainActor
     private func runEnterAnimationIfNeeded() {
         guard playsTransition else {
             enterProgress = 1
@@ -230,4 +203,9 @@ struct SlideTransitionTextContainer<Content: View>: View {
             enterProgress = 1
         }
     }
+}
+
+private struct SlideContent: Equatable {
+    var id: UUID
+    var text: String
 }

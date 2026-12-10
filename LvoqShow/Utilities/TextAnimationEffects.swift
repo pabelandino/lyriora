@@ -10,6 +10,8 @@ struct TextAnimationTransform: Equatable {
     var offset: CGSize = .zero
     var scale: CGFloat = 1
     var rotation: Angle = .zero
+    /// Depth tilt that settles to zero. Kept off the resting pose so type stays readable.
+    var rotationX: Angle = .zero
     var blur: CGFloat = 0
 }
 
@@ -140,6 +142,31 @@ enum TextAnimationEffects {
             return TextAnimationTransform(
                 opacity: amount,
                 rotation: Angle(degrees: (1 - amount) * 120 * direction)
+            )
+
+        case .assemble:
+            let side: Double = segmentIndex % 2 == 0 ? -1 : 1
+            return TextAnimationTransform(
+                opacity: amount,
+                offset: CGSize(
+                    width: 52 * side * (1 - amount) * clampedIntensity,
+                    height: -22 * (1 - amount) * direction
+                ),
+                scale: 0.68 + 0.32 * amount,
+                rotation: Angle(degrees: (1 - amount) * 18 * side),
+                rotationX: Angle(degrees: (1 - amount) * 32 * clampedIntensity)
+            )
+
+        case .tiltIn:
+            let side: Double = segmentIndex % 2 == 0 ? -1 : 1
+            return TextAnimationTransform(
+                opacity: amount,
+                offset: CGSize(
+                    width: 12 * side * (1 - amount),
+                    height: 14 * (1 - amount) * direction
+                ),
+                scale: 0.94 + 0.06 * amount,
+                rotation: Angle(degrees: (1 - amount) * 8 * side * clampedIntensity)
             )
 
         case .blink:
@@ -412,6 +439,9 @@ enum TextAnimationEffects {
             let scale = 0.92 + 0.12 * (0.5 + 0.5 * sin((phase + stagger) * .pi * 2)) * clampedIntensity
             return TextAnimationTransform(scale: scale)
 
+        case .assemble, .tiltIn:
+            return TextAnimationTransform()
+
         case .neonGlow, .gradientNeon, .echoTrail, .vibrateEcho, .chromaticShift, .outlineStack, .kineticSlam:
             return TextAnimationTransform()
 
@@ -427,12 +457,18 @@ struct AnimatedTextSegmentModifier: ViewModifier {
     let transform: TextAnimationTransform
 
     func body(content: Content) -> some View {
-        content
+        let settled = content
             .opacity(transform.opacity)
             .offset(transform.offset)
             .scaleEffect(transform.scale)
             .rotationEffect(transform.rotation)
-            .blur(radius: transform.blur)
+        if transform.rotationX == .zero {
+            settled.blur(radius: transform.blur)
+        } else {
+            settled
+                .rotation3DEffect(transform.rotationX, axis: (x: 1, y: 0, z: 0), perspective: 0.45)
+                .blur(radius: transform.blur)
+        }
     }
 }
 
@@ -521,12 +557,18 @@ struct SlideTransitionModifier: AnimatableModifier {
             applyTimingStagger: false
         )
 
-        content
+        let settled = content
             .opacity(transform.opacity)
             .offset(transform.offset)
             .scaleEffect(transform.scale)
             .rotationEffect(transform.rotation)
-            .blur(radius: transform.blur)
+        if transform.rotationX == .zero {
+            settled.blur(radius: transform.blur)
+        } else {
+            settled
+                .rotation3DEffect(transform.rotationX, axis: (x: 1, y: 0, z: 0), perspective: 0.45)
+                .blur(radius: transform.blur)
+        }
     }
 }
 

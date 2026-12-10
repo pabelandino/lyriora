@@ -10,6 +10,7 @@ struct AdaptivePresentationText: View {
     let configuration: PresentationTextConfiguration
     var animationProfile: SlideAnimationProfile = SlideAnimationProfile()
     var wordFontSizeOverrides: [WordFontSizeOverride] = []
+    var typographyDirection: SlideTypographyDirection? = nil
     var slideID: UUID = AdaptivePresentationText.placeholderSlideID
     var presentationToken: Int = 0
     var isAnimating: Bool = true
@@ -50,7 +51,7 @@ struct AdaptivePresentationText: View {
                 canvasSize: canvas,
                 alignment: configuration.contentAlignment
             ) {
-                if animationProfile.hasAnimations || !wordFontSizeOverrides.isEmpty {
+                if animationProfile.hasAnimations || !wordFontSizeOverrides.isEmpty || typographyDirection != nil {
                     SlideTransitionTextContainer(
                         slideID: slideID,
                         text: text,
@@ -69,7 +70,8 @@ struct AdaptivePresentationText: View {
                             isAnimating: isAnimating,
                             animationQuality: animationQuality,
                             scalesToFitWidth: configuration.isAdaptiveScalingEnabled,
-                            wordFontSizeOverrides: wordFontSizeOverrides
+                            wordFontSizeOverrides: wordFontSizeOverrides,
+                            typographyDirection: typographyDirection
                         )
                     }
                 } else {

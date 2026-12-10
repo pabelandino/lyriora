@@ -151,6 +151,7 @@ struct PresentationPreviewView: View {
                         configuration: textConfiguration,
                         animationProfile: state.slideAnimationProfile ?? SlideAnimationProfile(),
                         wordFontSizeOverrides: state.wordFontSizeOverrides,
+                        typographyDirection: state.typographyDirection,
                         slideID: state.slideID ?? AdaptivePresentationText.placeholderSlideID,
                         presentationToken: state.slidePresentationToken,
                         animationQuality: .preview
@@ -369,6 +370,7 @@ struct PresentationContentView: View {
                             configuration: textConfiguration,
                             animationProfile: state.slideAnimationProfile ?? SlideAnimationProfile(),
                             wordFontSizeOverrides: state.wordFontSizeOverrides,
+                            typographyDirection: state.typographyDirection,
                             slideID: state.slideID ?? AdaptivePresentationText.placeholderSlideID,
                             presentationToken: state.slidePresentationToken,
                             isAnimating: isAnimating,

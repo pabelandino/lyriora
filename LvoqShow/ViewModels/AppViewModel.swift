@@ -192,6 +192,7 @@ final class AppViewModel {
                 selectedLyric.map { $0.styleProfile.resolvedAnimationProfile(for: selectedSlide) }
             },
             wordFontSizeOverrides: slide?.wordFontSizeOverrides ?? [],
+            typographyDirection: slide?.typographyDirection,
             slideID: slide?.id,
             slidePresentationToken: slidePresentationToken,
             videoLoops: resolvedVideoLoops,
