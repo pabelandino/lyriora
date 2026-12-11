@@ -23,6 +23,8 @@ struct PresentationState: Equatable, Sendable {
     var bibleReferenceLabel: String?
     var bibleVersionName: String?
     var isBiblePresentation: Bool = false
+    /// Library playback owns the video player. A cue from Lvoq Doc plays its own file.
+    var usesLibraryVideoPlayer: Bool = true
 
     static let empty = PresentationState(
         showBackground: false,
