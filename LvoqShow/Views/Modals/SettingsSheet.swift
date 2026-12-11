@@ -19,24 +19,12 @@ struct SettingsSheet: View {
                 lyricsLibrarySection
                 defaultBackgroundSection
 
-                presentationSection(
-                    title: "External Display",
-                    description: "Controls how lyrics appear on the connected screen.",
-                    settings: $viewModel.settings.externalDisplay
-                )
-
-                presentationSection(
-                    title: "Preview",
-                    description: "Controls how lyrics appear in the center preview.",
-                    settings: $viewModel.settings.preview
-                )
-
                 Section {
                     Button("Reset to Default Settings", role: .destructive) {
                         isResetConfirmationPresented = true
                     }
                 } footer: {
-                    Text("Restore all presentation settings to their original values.")
+                    Text("Restores the default background and the other saved options.")
                 }
             }
             .navigationTitle("Settings")
@@ -70,11 +58,11 @@ struct SettingsSheet: View {
                     viewModel.resetSettings()
                 }
             } message: {
-                Text("All settings including the default background, external display, and preview options will be restored to their defaults. This action cannot be undone.")
+                Text("All settings, including the default background, will be restored to their defaults. This action cannot be undone.")
             }
         }
         #if os(macOS)
-        .frame(minWidth: 460, minHeight: 620)
+        .frame(minWidth: 460, minHeight: 480)
         #endif
     }
 
@@ -161,42 +149,6 @@ struct SettingsSheet: View {
             Text("Default Background")
         } footer: {
             Text("Follows light and dark mode. Used when no image is selected across the app, preview, slides, and external display.")
-        }
-    }
-
-    @ViewBuilder
-    private func presentationSection(
-        title: String,
-        description: String,
-        settings: Binding<PresentationTextSettings>
-    ) -> some View {
-        Section {
-            Toggle("Adaptive text scaling", isOn: settings.isAdaptiveScalingEnabled)
-
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Maximum font size: \(Int(settings.wrappedValue.maxFontSize)) pt")
-                Slider(value: settings.maxFontSize, in: 20...120, step: 1)
-            }
-
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Minimum font size: \(Int(settings.wrappedValue.minFontSize)) pt")
-                Slider(value: settings.minFontSize, in: 8...48, step: 1)
-            }
-
-            Picker("Font weight", selection: settings.fontWeight) {
-                ForEach(PresentationFontWeight.allCases) { weight in
-                    Text(weight.label).tag(weight)
-                }
-            }
-
-            VStack(alignment: .leading, spacing: 8) {
-                Text("Padding: \(Int(settings.wrappedValue.paddingRatio * 100))%")
-                Slider(value: settings.paddingRatio, in: 0.02...0.16, step: 0.01)
-            }
-        } header: {
-            Text(title)
-        } footer: {
-            Text(description)
         }
     }
 }

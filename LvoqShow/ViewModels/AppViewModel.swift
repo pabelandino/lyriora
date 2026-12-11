@@ -9,6 +9,13 @@ import PhotosUI
 import SwiftUI
 import UniformTypeIdentifiers
 
+struct DocPresentationCue: Equatable {
+    var title: String
+    var body: String
+    var reference: String
+    var background: PresentationBackground?
+}
+
 @MainActor
 @Observable
 final class AppViewModel {
@@ -60,6 +67,7 @@ final class AppViewModel {
     var bibleSearchQuery = ""
     private(set) var bibleSearchHints: [BibleSearchHint] = []
     var bibleReadingSession: BibleReadingSession?
+    var docPresentationCue: DocPresentationCue?
     private(set) var loadedBibleIndex: BibleVersionIndex?
     private(set) var loadedBibleSearchIndex: BibleSearchIndex?
     private(set) var isSearchingBible = false
@@ -155,6 +163,30 @@ final class AppViewModel {
     }
 
     var presentationState: PresentationState {
+        if let cue = docPresentationCue {
+            let trimmed = cue.body.trimmingCharacters(in: .whitespacesAndNewlines)
+            let hasText = !trimmed.isEmpty
+            return PresentationState(
+                showBackground: true,
+                showLyrics: hasText,
+                slideText: hasText ? trimmed : nil,
+                lyricTitle: cue.title,
+                background: cue.background ?? activePresentationBackground,
+                slideStyle: settings.biblePresentation.style,
+                slideAnimationProfile: settings.biblePresentation.animationProfile.transitionsOnly,
+                wordFontSizeOverrides: [],
+                slideID: nil,
+                slidePresentationToken: slidePresentationToken,
+                videoLoops: true,
+                isVideoPlaying: true,
+                videoStopToken: videoStopToken,
+                bibleReferenceLabel: cue.reference.isEmpty ? nil : cue.reference,
+                bibleVersionName: nil,
+                isBiblePresentation: !cue.reference.isEmpty,
+                usesLibraryVideoPlayer: cue.background?.kind != .video
+            )
+        }
+
         if let session = bibleReadingSession, let slide = session.previewSlide {
             let animationProfile = settings.biblePresentation.animationProfile.transitionsOnly
             return PresentationState(
@@ -1483,6 +1515,14 @@ final class AppViewModel {
             return LyricPlaySyncMessage(kind: .linkSectionAck)
         case .presence:
             return LyricPlaySyncMessage(kind: .presenceAck)
+        case .presentCue:
+            guard let command = message.presentCue else {
+                return LyricPlaySyncMessage(kind: .error, errorMessage: "Missing present cue payload.")
+            }
+            guard applyDocPresentationCue(command) else {
+                return LyricPlaySyncMessage(kind: .error, errorMessage: "Could not present the teaching cue.")
+            }
+            return LyricPlaySyncMessage(kind: .linkSectionAck)
         default:
             return LyricPlaySyncMessage(kind: .error, errorMessage: "Unsupported sync message.")
         }
@@ -2202,6 +2242,56 @@ extension AppViewModel {
 
     func clearBibleReadingSession() {
         bibleReadingSession = nil
+        docPresentationCue = nil
+    }
+
+    @discardableResult
+    func applyDocPresentationCue(_ command: PresentCueCommand) -> Bool {
+        let directory = FileManager.default.temporaryDirectory
+        var background: PresentationBackground?
+        if let videoBase64 = command.videoBase64,
+           let data = Data(base64Encoded: videoBase64),
+           !data.isEmpty {
+            let ext = Self.safeMediaExtension(command.mediaExtension) ?? "mp4"
+            let url = directory.appendingPathComponent("lvoqdoc-cue.\(ext)")
+            do {
+                try data.write(to: url, options: .atomic)
+                background = PresentationBackground(url: url, kind: .video, youtubeVideoID: nil)
+            } catch {
+                return false
+            }
+        } else if let imageBase64 = command.imageJPEGBase64,
+                  let data = Data(base64Encoded: imageBase64),
+                  !data.isEmpty {
+            let url = directory.appendingPathComponent("lvoqdoc-cue.jpg")
+            do {
+                try data.write(to: url, options: .atomic)
+                background = PresentationBackground(url: url, kind: .image, youtubeVideoID: nil)
+            } catch {
+                return false
+            }
+        }
+
+        bibleReadingSession = nil
+        selectedSlideIndex = nil
+        docPresentationCue = DocPresentationCue(
+            title: command.title,
+            body: command.body,
+            reference: command.reference,
+            background: background
+        )
+        slidePresentationToken += 1
+        let hasText = !command.body.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        showLyrics = hasText
+        showBackground = true
+        return true
+    }
+
+    private static func safeMediaExtension(_ raw: String?) -> String? {
+        guard let raw else { return nil }
+        let cleaned = raw.lowercased().filter { $0.isLetter || $0.isNumber }
+        guard !cleaned.isEmpty, cleaned.count <= 5 else { return nil }
+        return cleaned
     }
 
     func dismissBibleReadingSession() {

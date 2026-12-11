@@ -354,7 +354,7 @@ struct PresentationContentView: View {
                         defaultBackgroundSettings: defaultBackgroundSettings,
                         contentMode: backgroundContentMode,
                         canvasSize: canvasSize,
-                        sharedVideoPlayer: sharedVideoPlayer,
+                        sharedVideoPlayer: state.usesLibraryVideoPlayer ? sharedVideoPlayer : nil,
                         videoLoops: state.videoLoops,
                         isVideoPlaying: state.isVideoPlaying,
                         videoStopToken: state.videoStopToken,

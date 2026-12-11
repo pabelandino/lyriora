@@ -30,6 +30,8 @@ enum LyricPlaySyncMessageKind: String, Codable, Sendable {
     /// EasyStream stays connected and receives `airFrame` pushes.
     case subscribeAir
     case airFrame
+    /// Lvoq Doc asks Lvoq Show to present teaching text or a local image/video.
+    case presentCue
 }
 
 enum LyricPlaySyncMediaKind: String, Codable, Sendable {
@@ -55,6 +57,18 @@ struct LyricPlaySyncMessage: Codable, Sendable {
     var showMedia: ShowMediaCommand?
     var errorMessage: String?
     var air: LyricAirSnapshot?
+    /// Shared with Lvoq Doc. Keep the field name in sync with that app.
+    var presentCue: PresentCueCommand? = nil
+}
+
+struct PresentCueCommand: Codable, Equatable, Sendable {
+    var title: String
+    var body: String
+    var reference: String
+    var imageJPEGBase64: String?
+    var videoBase64: String?
+    /// File extension for a video cue, such as "mp4" or "mov".
+    var mediaExtension: String?
 }
 
 struct LyricSlideCatalog: Codable, Sendable {
