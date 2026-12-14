@@ -31,7 +31,18 @@ enum BibleSearchEngine {
         in index: BibleVersionIndex,
         limit: Int
     ) -> [BibleSearchHint]? {
-        guard let parsed = parseReference(query) else { return nil }
+        guard let parsed = parseReference(query) else {
+            guard let book = BibleBookCatalog.exactBook(in: query) else { return nil }
+            let chapter = index.book(book.number)?.chapters.first?.number ?? 1
+            let label = book.localizedReference(chapter: chapter)
+            return [
+                BibleSearchHint(
+                    title: label,
+                    subtitle: book.localizedName,
+                    kind: .reference(bookNumber: book.number, chapter: chapter, verse: nil)
+                )
+            ]
+        }
 
         var hints: [BibleSearchHint] = []
 
@@ -42,10 +53,9 @@ enum BibleSearchEngine {
                 verse: verse,
                 in: index
             ) {
-                let label = parsed.book.formattedReference(
+                let label = parsed.book.localizedReference(
                     chapter: parsed.chapter,
-                    verse: verse,
-                    preferSpanish: true
+                    verse: verse
                 )
                 hints.append(
                     BibleSearchHint(
@@ -56,21 +66,21 @@ enum BibleSearchEngine {
                 )
             }
 
-            let chapterLabel = parsed.book.formattedReference(chapter: parsed.chapter, preferSpanish: true)
+            let chapterLabel = parsed.book.localizedReference(chapter: parsed.chapter)
             hints.append(
                 BibleSearchHint(
                     title: chapterLabel,
-                    subtitle: "Whole chapter",
+                    subtitle: L10n.Bible.wholeChapter,
                     kind: .reference(bookNumber: parsed.bookNumber, chapter: parsed.chapter, verse: nil)
                 )
             )
         } else {
-            let chapterLabel = parsed.book.formattedReference(chapter: parsed.chapter, preferSpanish: true)
+            let chapterLabel = parsed.book.localizedReference(chapter: parsed.chapter)
             let verseCount = index.book(parsed.bookNumber)?.chapter(parsed.chapter)?.verseCount ?? 0
             hints.append(
                 BibleSearchHint(
                     title: chapterLabel,
-                    subtitle: verseCount > 0 ? "\(verseCount) verses" : nil,
+                    subtitle: verseCount > 0 ? L10n.Bible.verseCount(verseCount) : nil,
                     kind: .reference(bookNumber: parsed.bookNumber, chapter: parsed.chapter, verse: nil)
                 )
             )
@@ -78,10 +88,9 @@ enum BibleSearchEngine {
             if let firstVerse = index.book(parsed.bookNumber)?.chapter(parsed.chapter)?.verses.first {
                 hints.append(
                     BibleSearchHint(
-                        title: parsed.book.formattedReference(
+                        title: parsed.book.localizedReference(
                             chapter: parsed.chapter,
-                            verse: firstVerse.number,
-                            preferSpanish: true
+                            verse: firstVerse.number
                         ),
                         subtitle: preview(firstVerse.text),
                         kind: .reference(
@@ -115,10 +124,9 @@ enum BibleSearchEngine {
                         chapter: chapter.number,
                         verse: verse.number
                     )
-                    let title = bookInfo.formattedReference(
+                    let title = bookInfo.localizedReference(
                         chapter: chapter.number,
-                        verse: verse.number,
-                        preferSpanish: true
+                        verse: verse.number
                     )
                     let snippet = highlightedSnippet(in: verse.text, matching: query)
                     let score = snippetScore(normalizedText: normalizedText, query: normalizedQuery)
@@ -147,10 +155,16 @@ enum BibleSearchEngine {
     }
 
     static func parseReference(_ query: String) -> (book: BibleBookInfo, bookNumber: Int, chapter: Int, verse: Int?)? {
-        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = query
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .replacingOccurrences(
+                of: #"^\s*san\s+"#,
+                with: "",
+                options: [.regularExpression, .caseInsensitive]
+            )
         guard !trimmed.isEmpty else { return nil }
 
-        let pattern = #"^(\d?\s*[\p{L}\.'\s]+?)\s+(\d+)\s*(?::\s*(\d+))?\s*$"#
+        let pattern = #"^(\d?\s*[\p{L}][\p{L}\.'’\s]*?)\s*(\d+)\s*(?:[:.,]\s*(\d+))?\s*$"#
         guard let regex = try? NSRegularExpression(pattern: pattern, options: [.caseInsensitive]) else {
             return nil
         }

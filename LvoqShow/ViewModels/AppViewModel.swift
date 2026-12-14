@@ -1419,7 +1419,6 @@ final class AppViewModel {
     }
 
     func presentAppTour() {
-        AppTourStore.restart()
         isSettingsSheetPresented = false
         isAppTourPresented = true
     }
@@ -1985,10 +1984,15 @@ extension AppViewModel {
 
     func loadBibleVersions() {
         do {
+            try bibleVersionRepository.installBundledEditionsIfNeeded()
             bibleVersions = try bibleVersionRepository.loadManifests()
             if let savedID = settings.biblePresentation.selectedVersionID,
                bibleVersions.contains(where: { $0.id == savedID }) {
                 selectedBibleVersionID = savedID
+            } else if let match = bibleVersions.first(where: { $0.languageCode == BundledBibleCatalog.preferredLanguageCode }) {
+                selectedBibleVersionID = match.id
+                settings.biblePresentation.selectedVersionID = match.id
+                saveSettings()
             } else {
                 selectedBibleVersionID = bibleVersions.first?.id
             }
@@ -2044,7 +2048,7 @@ extension AppViewModel {
 
         guard let searchIndex = loadedBibleSearchIndex else {
             bibleSearchHints = []
-            isSearchingBible = false
+            isSearchingBible = true
             return
         }
 
@@ -2127,9 +2131,10 @@ extension AppViewModel {
         Task { await reloadBibleIndex() }
     }
 
-    func presentBibleHint(_ hint: BibleSearchHint) {
+    @discardableResult
+    func presentBibleHint(_ hint: BibleSearchHint) -> Bool {
         guard let index = loadedBibleIndex,
-              let version = selectedBibleVersion else { return }
+              let version = selectedBibleVersion else { return false }
 
         let (bookNumber, chapter, verse) = passageContext(for: hint)
         let slides = BibleSlideBuilder.slides(
@@ -2138,7 +2143,7 @@ extension AppViewModel {
             style: settings.biblePresentation.style,
             containerSize: presentationLayoutCanvasSize
         )
-        guard !slides.isEmpty else { return }
+        guard !slides.isEmpty else { return false }
 
         bibleReadingSession = BibleReadingSession(
             versionID: version.id,
@@ -2152,11 +2157,13 @@ extension AppViewModel {
         showLyrics = true
         slidePresentationToken += 1
         isBiblePresentationPresented = false
+        return true
     }
 
-    func presentBibleSelection(bookNumber: Int, chapter: Int, verse: Int?) {
+    @discardableResult
+    func presentBibleSelection(bookNumber: Int, chapter: Int, verse: Int?) -> Bool {
         guard let index = loadedBibleIndex,
-              let version = selectedBibleVersion else { return }
+              let version = selectedBibleVersion else { return false }
 
         let slides = BibleSlideBuilder.initialSlides(
             bookNumber: bookNumber,
@@ -2166,7 +2173,7 @@ extension AppViewModel {
             style: settings.biblePresentation.style,
             containerSize: presentationLayoutCanvasSize
         )
-        guard !slides.isEmpty else { return }
+        guard !slides.isEmpty else { return false }
 
         bibleReadingSession = BibleReadingSession(
             versionID: version.id,
@@ -2180,6 +2187,7 @@ extension AppViewModel {
         showLyrics = true
         slidePresentationToken += 1
         isBiblePresentationPresented = false
+        return true
     }
 
     func selectBibleSlide(at index: Int) {
@@ -2339,11 +2347,26 @@ extension AppViewModel {
         }
 
         isLoadingBibleIndex = true
-        defer { isLoadingBibleIndex = false }
+        let requestID = version.id
+        defer {
+            if selectedBibleVersionID == requestID {
+                isLoadingBibleIndex = false
+            }
+        }
 
         do {
-            let index = try bibleVersionRepository.loadIndex(for: version)
+            let xmlURL = bibleVersionRepository.xmlURL(for: version)
+            let indexURL = xmlURL
+                .deletingLastPathComponent()
+                .appendingPathComponent("\(version.id.uuidString).index.json")
+            let index = try await Task.detached(priority: .userInitiated) {
+                try BibleVersionRepository.loadCachedOrParse(xmlURL: xmlURL, indexURL: indexURL)
+            }.value
+            guard selectedBibleVersionID == requestID else { return }
             loadedBibleIndex = index
+            if !bibleSearchQuery.isEmpty {
+                updateBibleSearchQuery(bibleSearchQuery)
+            }
             rebuildBibleSearchIndex(from: index)
         } catch {
             loadedBibleIndex = nil

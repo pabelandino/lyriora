@@ -66,7 +66,12 @@ struct BibleSearchIndex: Sendable {
                 (
                     score,
                     BibleSearchHint(
-                        title: entry.referenceTitle,
+                        title: BibleBookCatalog.book(number: entry.location.bookNumber)?
+                            .localizedReference(
+                                chapter: entry.location.chapter,
+                                verse: entry.location.verse
+                            )
+                            ?? entry.referenceTitle,
                         subtitle: snippet,
                         kind: .textMatch(location: entry.location, snippet: snippet)
                     )

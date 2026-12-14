@@ -108,20 +108,20 @@ enum BibleImportPresentation {
                 onCancel: onCancel
             )
         #else
-        content
-            .fileImporter(
-                isPresented: isPresented,
-                allowedContentTypes: BibleVersionRepository.importableContentTypes,
-                allowsMultipleSelection: false
-            ) { result in
-                switch result {
-                case let .success(urls):
-                    guard let url = urls.first else { return }
-                    onPick(url)
-                case .failure:
-                    onCancel()
+        // macOS presents NSOpenPanel from the Import button. fileImporter does not
+        // appear while the Bible sheet is already presented.
+        content.background {
+            Color.clear
+                .onChange(of: isPresented.wrappedValue) { _, presented in
+                    guard presented else { return }
+                    isPresented.wrappedValue = false
+                    if let url = MacFileImportPanel.pickBibleXML() {
+                        onPick(url)
+                    } else {
+                        onCancel()
+                    }
                 }
-            }
+        }
         #endif
     }
 }

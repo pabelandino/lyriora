@@ -42,6 +42,7 @@ struct MainView: View {
             viewModel.startAirService()
             viewModel.externalDisplayManager.refreshDisplayInfo()
             if !AppTourStore.hasCompleted {
+                AppTourStore.markCompleted()
                 viewModel.isAppTourPresented = true
             }
         }

@@ -29,15 +29,27 @@ enum L10n {
 
     enum Settings {
         static var languageSection: String {
-            String(localized: "settings.language.section", table: table)
+            String(
+                localized: "settings.language.section",
+                table: table,
+                locale: AppLocalization.resolvedLocale
+            )
         }
 
         static var languageSystem: String {
-            String(localized: "settings.language.system", table: table)
+            String(
+                localized: "settings.language.system",
+                table: table,
+                locale: AppLocalization.resolvedLocale
+            )
         }
 
         static var languageFooter: String {
-            String(localized: "settings.language.footer", table: table)
+            String(
+                localized: "settings.language.footer",
+                table: table,
+                locale: AppLocalization.resolvedLocale
+            )
         }
 
         static func languageName(for locale: AppLocale) -> String {
@@ -222,6 +234,50 @@ enum L10n {
                 locale: AppLocalization.resolvedLocale,
                 current,
                 total
+            )
+        }
+
+        private static func string(_ key: String.LocalizationValue) -> String {
+            String(localized: key, table: table, locale: AppLocalization.resolvedLocale)
+        }
+    }
+
+    enum Bible {
+        static var importXML: String { string("bible.import.xml") }
+        static var importPrompt: String { string("bible.import.prompt") }
+        static var allLanguages: String { string("bible.language.all") }
+        static var language: String { string("bible.language") }
+        static var noVersionForLanguage: String { string("bible.language.empty") }
+        static var emptyLibrary: String { string("bible.library.empty") }
+        static var title: String { string("bible.title") }
+        static var close: String { string("bible.close") }
+        static var removeVersion: String { string("bible.removeVersion") }
+        static var searchPlaceholder: String { string("bible.search.placeholder") }
+        static var searchHint: String { string("bible.search.hint") }
+        static var suggestions: String { string("bible.suggestions") }
+        static var noMatches: String { string("bible.noMatches") }
+        static var noMatchesDetail: String { string("bible.noMatches.detail") }
+        static var goToPassage: String { string("bible.goToPassage") }
+        static var book: String { string("bible.book") }
+        static var chapter: String { string("bible.chapter") }
+        static var verse: String { string("bible.verse") }
+        static var textStyle: String { string("bible.textStyle") }
+        static var selectVersion: String { string("bible.selectVersion") }
+        static var wholeChapter: String { string("bible.wholeChapter") }
+
+        static func verseCount(_ count: Int) -> String {
+            String(
+                format: string("bible.verseCount"),
+                locale: AppLocalization.resolvedLocale,
+                count
+            )
+        }
+
+        static func present(_ reference: String) -> String {
+            String(
+                format: string("bible.present"),
+                locale: AppLocalization.resolvedLocale,
+                reference
             )
         }
 

@@ -45,60 +45,60 @@ enum BibleXMLParser {
     }
 }
 
-private final class ParserDelegate: NSObject, XMLParserDelegate {
-    var translation = ""
-    var link: String?
-    var status: String?
-    private(set) var books: [BibleBookIndex] = []
+private final class ParserDelegate: NSObject, XMLParserDelegate, @unchecked Sendable {
+    nonisolated(unsafe) var translation = ""
+    nonisolated(unsafe) var link: String?
+    nonisolated(unsafe) var status: String?
+    nonisolated(unsafe) private(set) var books: [BibleBookIndex] = []
 
-    private var currentBookNumber: Int?
-    private var currentChapters: [BibleChapterIndex] = []
-    private var currentChapterNumber: Int?
-    private var currentVerses: [BibleVerseIndex] = []
-    private var currentVerseNumber: Int?
-    private var currentVerseText = ""
+    nonisolated(unsafe) private var currentBookNumber: Int?
+    nonisolated(unsafe) private var currentChapters: [BibleChapterIndex] = []
+    nonisolated(unsafe) private var currentChapterNumber: Int?
+    nonisolated(unsafe) private var currentVerses: [BibleVerseIndex] = []
+    nonisolated(unsafe) private var currentVerseNumber: Int?
+    nonisolated(unsafe) private var currentVerseText = ""
 
-    func parser(
+    nonisolated func parser(
         _ parser: XMLParser,
         didStartElement elementName: String,
         namespaceURI: String?,
         qualifiedName qName: String?,
         attributes attributeDict: [String: String] = [:]
     ) {
-        switch elementName {
-        case "bible":
-            translation = attributeDict["translation"] ?? "Bible"
-            link = attributeDict["link"]
-            status = attributeDict["status"]
-        case "book":
+        switch elementName.lowercased() {
+        case "bible", "xmlbible":
+            translation = stringAttribute(attributeDict, keys: ["translation", "biblename", "name"]) ?? "Bible"
+            link = stringAttribute(attributeDict, keys: ["link"])
+            status = stringAttribute(attributeDict, keys: ["status"])
+        case "book", "b", "biblebook":
             flushChapter()
             flushBook()
-            currentBookNumber = Int(attributeDict["number"] ?? "")
+            currentBookNumber = bookNumber(in: attributeDict)
             currentChapters = []
-        case "chapter":
+        case "chapter", "c":
             flushChapter()
-            currentChapterNumber = Int(attributeDict["number"] ?? "")
+            currentChapterNumber = intAttribute(attributeDict, keys: ["number", "n", "cnumber", "id"])
             currentVerses = []
-        case "verse":
-            currentVerseNumber = Int(attributeDict["number"] ?? "")
+        case "verse", "v", "vers":
+            currentVerseNumber = intAttribute(attributeDict, keys: ["number", "n", "vnumber", "id"])
             currentVerseText = ""
         default:
             break
         }
     }
 
-    func parser(_ parser: XMLParser, foundCharacters string: String) {
+    nonisolated func parser(_ parser: XMLParser, foundCharacters string: String) {
         currentVerseText += string
     }
 
-    func parser(
+    nonisolated func parser(
         _ parser: XMLParser,
         didEndElement elementName: String,
         namespaceURI: String?,
         qualifiedName qName: String?
     ) {
-        switch elementName {
-        case "verse":
+        switch elementName.lowercased() {
+        case "verse", "v", "vers":
             guard let number = currentVerseNumber else { return }
             let text = currentVerseText
                 .replacingOccurrences(of: "\n", with: " ")
@@ -109,9 +109,9 @@ private final class ParserDelegate: NSObject, XMLParserDelegate {
             }
             currentVerseNumber = nil
             currentVerseText = ""
-        case "chapter":
+        case "chapter", "c":
             flushChapter()
-        case "book":
+        case "book", "b", "biblebook":
             flushChapter()
             flushBook()
         default:
@@ -119,7 +119,31 @@ private final class ParserDelegate: NSObject, XMLParserDelegate {
         }
     }
 
-    private func flushChapter() {
+    nonisolated private func bookNumber(in attributes: [String: String]) -> Int? {
+        if let number = intAttribute(attributes, keys: ["number", "n", "bnumber", "id"]) {
+            return number
+        }
+        let name = stringAttribute(attributes, keys: ["name", "bname", "title"]) ?? ""
+        return BibleBookCatalog.matchBook(in: name)?.number
+    }
+
+    nonisolated private func intAttribute(_ attributes: [String: String], keys: [String]) -> Int? {
+        guard let raw = stringAttribute(attributes, keys: keys) else { return nil }
+        return Int(raw)
+    }
+
+    nonisolated private func stringAttribute(_ attributes: [String: String], keys: [String]) -> String? {
+        for key in keys {
+            guard let value = attributes.first(where: {
+                $0.key.compare(key, options: .caseInsensitive) == .orderedSame
+            })?.value else { continue }
+            let trimmed = value.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !trimmed.isEmpty { return trimmed }
+        }
+        return nil
+    }
+
+    nonisolated private func flushChapter() {
         guard let chapterNumber = currentChapterNumber else { return }
         if !currentVerses.isEmpty {
             currentChapters.append(
@@ -133,7 +157,7 @@ private final class ParserDelegate: NSObject, XMLParserDelegate {
         currentVerses = []
     }
 
-    private func flushBook() {
+    nonisolated private func flushBook() {
         guard let bookNumber = currentBookNumber else { return }
         if !currentChapters.isEmpty {
             books.append(
