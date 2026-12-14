@@ -25,6 +25,8 @@ final class LyricPlaySyncServer {
     private var airSubscribers: [NWConnection] = []
     private var latestAir = LyricPlaySyncMessage(kind: .airFrame)
     private let queue = DispatchQueue(label: "com.lyriora.sync.server", qos: .userInitiated)
+    /// A leftover Lvoq Show can keep 47621. One retry on a dynamic port still advertises Bonjour.
+    private var fellBackFromFixedPort = false
 
     typealias MessageHandler = @MainActor (LyricPlaySyncMessage) -> LyricPlaySyncMessage
 
@@ -35,41 +37,61 @@ final class LyricPlaySyncServer {
         messageHandler = handler
         state = .starting
 
+        fellBackFromFixedPort = false
+        let port = NWEndpoint.Port(rawValue: LyricPlaySync.loopbackPort) ?? .any
         do {
-            let parameters = NWParameters.tcp
-            parameters.allowLocalEndpointReuse = true
-            parameters.includePeerToPeer = true
-            let listener: NWListener
-            if let port = NWEndpoint.Port(rawValue: LyricPlaySync.loopbackPort),
-               let bound = try? NWListener(using: parameters, on: port) {
-                listener = bound
-            } else {
-                airLog.error("Loopback port \(LyricPlaySync.loopbackPort) is busy; advertising a dynamic port")
-                listener = try NWListener(using: parameters, on: .any)
-            }
-            listener.service = NWListener.Service(
-                name: LyricPlaySync.serviceName,
-                type: LyricPlaySync.bonjourType
-            )
-
-            listener.stateUpdateHandler = { [weak self] update in
-                Task { @MainActor in
-                    self?.handleListenerState(update)
-                }
-            }
-
-            listener.newConnectionHandler = { [weak self] connection in
-                Task { @MainActor in
-                    self?.handleIncomingConnection(connection)
-                }
-            }
-
+            let listener = try makeListener(on: port)
             listener.start(queue: queue)
             self.listener = listener
+        } catch {
+            airLog.error("Loopback port \(LyricPlaySync.loopbackPort) is busy; advertising a dynamic port")
+            startDynamicListener()
+        }
+    }
+
+    private func makeListener(on port: NWEndpoint.Port) throws -> NWListener {
+        let parameters = NWParameters.tcp
+        parameters.allowLocalEndpointReuse = true
+        parameters.includePeerToPeer = true
+        let listener = try NWListener(using: parameters, on: port)
+        listener.service = NWListener.Service(
+            name: LyricPlaySync.serviceName,
+            type: LyricPlaySync.bonjourType
+        )
+        listener.stateUpdateHandler = { [weak self] update in
+            Task { @MainActor in
+                self?.handleListenerState(update)
+            }
+        }
+        listener.newConnectionHandler = { [weak self] connection in
+            Task { @MainActor in
+                self?.handleIncomingConnection(connection)
+            }
+        }
+        return listener
+    }
+
+    /// `NWListener` accepts a busy port and fails later. Keep this instance on the network anyway.
+    private func startDynamicListener() {
+        fellBackFromFixedPort = true
+        detachListener()
+        do {
+            let listener = try makeListener(on: .any)
+            listener.start(queue: queue)
+            self.listener = listener
+            state = .starting
         } catch {
             state = .failed(error.localizedDescription)
             airLog.error("Sync listener failed to start: \(error.localizedDescription, privacy: .public)")
         }
+    }
+
+    private func detachListener() {
+        let previous = listener
+        listener = nil
+        previous?.stateUpdateHandler = nil
+        previous?.newConnectionHandler = nil
+        previous?.cancel()
     }
 
     func stop() {
@@ -107,6 +129,12 @@ final class LyricPlaySyncServer {
             let port = listener?.port?.rawValue ?? 0
             airLog.info("Sync listener ready on port \(port) type \(LyricPlaySync.bonjourType, privacy: .public) loopback \(LyricPlaySync.loopbackPort)")
         case .failed(let error):
+            // The port is often nil until `.ready`, so a busy 47621 must retry once anyway.
+            if !fellBackFromFixedPort {
+                airLog.error("Port \(LyricPlaySync.loopbackPort) unavailable (\(error.localizedDescription, privacy: .public)); advertising a dynamic port")
+                startDynamicListener()
+                return
+            }
             state = .failed(error.localizedDescription)
             airLog.error("Sync listener failed: \(error.localizedDescription, privacy: .public)")
             stop()
