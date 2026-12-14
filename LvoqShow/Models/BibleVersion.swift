@@ -11,19 +11,23 @@ struct BibleVersionManifest: Identifiable, Codable, Equatable, Sendable {
     var translation: String
     var fileName: String
     var importedAt: Date
+    /// `en`, `es`, or `pt` when the edition is one of the app languages. Nil for other imports.
+    var languageCode: String?
 
     init(
         id: UUID = UUID(),
         displayName: String,
         translation: String,
         fileName: String,
-        importedAt: Date = .now
+        importedAt: Date = .now,
+        languageCode: String? = nil
     ) {
         self.id = id
         self.displayName = displayName
         self.translation = translation
         self.fileName = fileName
         self.importedAt = importedAt
+        self.languageCode = languageCode
     }
 }
 

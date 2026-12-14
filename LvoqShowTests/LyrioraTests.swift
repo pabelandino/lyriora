@@ -5,10 +5,56 @@
 //  Created by Pabel Andino on 8/3/26.
 //
 
+import Foundation
 import Testing
 @testable import LvoqShow
 
 struct LvoqShowTests {
+
+    @Test func bibleVersionNameKeepsKingJamesTitleCase() {
+        #expect(BibleVersionDisplayFormatter.prettyName(from: "King James Version") == "King James Version")
+        #expect(BibleVersionDisplayFormatter.prettyName(from: "Reina Valera 1909") == "Reina Valera 1909")
+        #expect(BibleVersionDisplayFormatter.prettyName(from: "KJV") == "KJV")
+    }
+
+    @Test func bundledBiblesParseOpeningVerse() throws {
+        let expected = [
+            "en": "In the beginning",
+            "es": "principio",
+            "pt": "princípio"
+        ]
+
+        for edition in BundledBibleCatalog.editions {
+            let url = try #require(edition.bundleURL)
+            let index = try BibleXMLParser.parse(data: Data(contentsOf: url))
+            let text = try #require(
+                index.book(1)?.chapter(1)?.verses.first { $0.number == 1 }?.text
+            )
+            let fragment = try #require(expected[edition.languageCode])
+            #expect(text.localizedCaseInsensitiveContains(fragment))
+        }
+    }
+
+    @Test func bibleSearchParsesBookChapterAndVerse() {
+        let juan = BibleSearchEngine.parseReference("Juan 3:16")
+        #expect(juan?.bookNumber == 43)
+        #expect(juan?.chapter == 3)
+        #expect(juan?.verse == 16)
+
+        let compact = BibleSearchEngine.parseReference("Juan3,16")
+        #expect(compact?.bookNumber == 43)
+        #expect(compact?.chapter == 3)
+        #expect(compact?.verse == 16)
+
+        let sanJuan = BibleSearchEngine.parseReference("San Juan 3")
+        #expect(sanJuan?.bookNumber == 43)
+        #expect(sanJuan?.chapter == 3)
+        #expect(sanJuan?.verse == nil)
+
+        let abbreviated = BibleSearchEngine.parseReference("Jn. 3.16")
+        #expect(abbreviated?.bookNumber == 43)
+        #expect(abbreviated?.verse == 16)
+    }
 
     @Test func parseSections_respectsUnicodeLineSeparatorsFromWebClipboard() {
         let lineBreak = "\u{2028}"

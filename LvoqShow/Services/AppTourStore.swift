@@ -16,8 +16,4 @@ enum AppTourStore {
     static func markCompleted() {
         UserDefaults.standard.set(true, forKey: completedKey)
     }
-
-    static func restart() {
-        UserDefaults.standard.set(false, forKey: completedKey)
-    }
 }

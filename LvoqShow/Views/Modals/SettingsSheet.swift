@@ -27,6 +27,9 @@ struct SettingsSheet: View {
                     Text("Restores the default background and the other saved options.")
                 }
             }
+            #if os(macOS)
+            .formStyle(.grouped)
+            #endif
             .navigationTitle("Settings")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -62,7 +65,9 @@ struct SettingsSheet: View {
             }
         }
         #if os(macOS)
-        .frame(minWidth: 460, minHeight: 480)
+        .frame(width: 540)
+        .frame(minHeight: 640)
+        .presentationSizing(.fitted)
         #endif
     }
 
@@ -107,9 +112,7 @@ struct SettingsSheet: View {
 
     private var lyricsLibrarySection: some View {
         Section {
-            LabeledContent("Stored in", value: viewModel.lyricsStorageDirectoryPath)
-                .font(.caption)
-                .textSelection(.enabled)
+            lyricsStorageRow
 
             Button("Delete All Lyrics", role: .destructive) {
                 isDeleteAllLyricsConfirmationPresented = true
@@ -125,8 +128,8 @@ struct SettingsSheet: View {
     private var defaultBackgroundSection: some View {
         Section {
             DefaultBackgroundPreviewCard(settings: viewModel.settings.defaultBackground)
-                .frame(height: 88)
-                .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
+                .frame(height: previewCardHeight)
+                .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12))
 
             VStack(alignment: .leading, spacing: 8) {
                 Text("Blur: \(Int(viewModel.settings.defaultBackground.blurRadius)) pt")
@@ -151,6 +154,34 @@ struct SettingsSheet: View {
             Text("Follows light and dark mode. Used when no image is selected across the app, preview, slides, and external display.")
         }
     }
+
+    private var previewCardHeight: CGFloat {
+        #if os(macOS)
+        132
+        #else
+        88
+        #endif
+    }
+
+    @ViewBuilder
+    private var lyricsStorageRow: some View {
+        #if os(macOS)
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Stored in")
+                .font(.subheadline.weight(.medium))
+            Text(viewModel.lyricsStorageDirectoryPath)
+                .font(.callout.monospaced())
+                .foregroundStyle(.secondary)
+                .textSelection(.enabled)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, 4)
+        #else
+        LabeledContent("Stored in", value: viewModel.lyricsStorageDirectoryPath)
+            .font(.caption)
+            .textSelection(.enabled)
+        #endif
+    }
 }
 
 private struct DefaultBackgroundPreviewCard: View {
@@ -158,11 +189,21 @@ private struct DefaultBackgroundPreviewCard: View {
 
     var body: some View {
         BlurredBackgroundLayer(
-            blurRadius: settings.blurRadius,
+            blurRadius: settings.blurRadius * Metrics.previewBlurScale,
             overlayOpacity: settings.overlayOpacity
         ) {
             ConfigurableDefaultGradientView(settings: settings)
         }
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .strokeBorder(.primary.opacity(0.12), lineWidth: 1)
+        }
     }
+}
+
+private enum Metrics {
+    /// Stage blur is sized for a full screen. The settings card is much smaller,
+    /// so the same radius would hide the photo.
+    static let previewBlurScale: CGFloat = 0.22
 }

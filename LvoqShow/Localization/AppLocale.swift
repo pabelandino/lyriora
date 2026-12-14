@@ -19,7 +19,9 @@ enum AppLocale: String, CaseIterable, Sendable, Identifiable {
 
     /// End-user label for the language picker (in that language).
     var localizedName: String {
-        Locale(identifier: languageCode).localizedString(forLanguageCode: languageCode) ?? languageCode
+        let name = Locale(identifier: languageCode).localizedString(forLanguageCode: languageCode) ?? languageCode
+        guard let first = name.first else { return name }
+        return first.uppercased() + name.dropFirst()
     }
 }
 

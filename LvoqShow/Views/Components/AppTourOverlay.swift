@@ -25,9 +25,10 @@ struct AppTourOverlay: View {
             ZStack(alignment: .topLeading) {
                 spotlight(target: target, canvas: canvas)
                 if let target {
-                    coachMark(from: cardRect, to: target, canvas: canvas)
+                    dashedTail(from: cardRect, to: target, canvas: canvas)
+                    targetRing(around: target, canvas: canvas)
                 }
-                card(target: target)
+                card
                     .offset(x: origin.x, y: origin.y)
             }
             .frame(width: canvas.width, height: canvas.height)
@@ -69,7 +70,7 @@ struct AppTourOverlay: View {
         .allowsHitTesting(true)
     }
 
-    private func coachMark(from card: CGRect, to target: CGRect, canvas: CGSize) -> some View {
+    private func dashedTail(from card: CGRect, to target: CGRect, canvas: CGSize) -> some View {
         let start = tailStart(card: card, target: target)
         let end = tailEnd(from: start, target: target)
         let bend = controlPoint(from: start, to: end)
@@ -86,18 +87,21 @@ struct AppTourOverlay: View {
                 .frame(width: 8, height: 8)
                 .position(start)
                 .opacity(tailProgress > 0.05 || reduceMotion ? 1 : 0)
-            CoachArrowHead(tip: end, aim: bend)
-                .opacity(tailProgress > 0.82 || reduceMotion ? 1 : 0)
-            RoundedRectangle(cornerRadius: 18, style: .continuous)
-                .strokeBorder(Color.white.opacity(chipPulse && !reduceMotion ? 0.95 : 0.45), lineWidth: 2)
-                .frame(width: target.width + 16, height: target.height + 16)
-                .position(x: target.midX, y: target.midY)
         }
         .frame(width: canvas.width, height: canvas.height, alignment: .topLeading)
         .allowsHitTesting(false)
     }
 
-    private func card(target: CGRect?) -> some View {
+    private func targetRing(around target: CGRect, canvas: CGSize) -> some View {
+        RoundedRectangle(cornerRadius: 18, style: .continuous)
+            .strokeBorder(Color.white.opacity(chipPulse && !reduceMotion ? 0.95 : 0.45), lineWidth: 2)
+            .frame(width: target.width + 16, height: target.height + 16)
+            .position(x: target.midX, y: target.midY)
+            .frame(width: canvas.width, height: canvas.height, alignment: .topLeading)
+            .allowsHitTesting(false)
+    }
+
+    private var card: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 10) {
                 Image(systemName: step.symbolName)
@@ -170,6 +174,14 @@ struct AppTourOverlay: View {
         .accessibilityElement(children: .contain)
     }
 
+    private func playTail() {
+        tailProgress = reduceMotion ? 1 : 0
+        guard !reduceMotion else { return }
+        withAnimation(.easeOut(duration: 0.55)) {
+            tailProgress = 1
+        }
+    }
+
     private func advance() {
         guard let next = AppTourStep(rawValue: step.rawValue + 1) else {
             onFinish()
@@ -177,14 +189,6 @@ struct AppTourOverlay: View {
         }
         withAnimation(.spring(duration: 0.42)) {
             step = next
-        }
-    }
-
-    private func playTail() {
-        tailProgress = reduceMotion ? 1 : 0
-        guard !reduceMotion else { return }
-        withAnimation(.easeOut(duration: 0.55)) {
-            tailProgress = 1
         }
     }
 
@@ -231,7 +235,7 @@ struct AppTourOverlay: View {
         let dx = center.x - start.x
         let dy = center.y - start.y
         let length = max(hypot(dx, dy), 1)
-        let reach = max(target.width, target.height) / 2 + 22
+        let reach = max(target.width, target.height) / 2 + 14
         return CGPoint(
             x: center.x - dx / length * reach,
             y: center.y - dy / length * reach
@@ -258,25 +262,6 @@ private struct DashedCoachTail: Shape {
         path.move(to: from)
         path.addQuadCurve(to: to, control: control)
         return path
-    }
-}
-
-private struct CoachArrowHead: View {
-    var tip: CGPoint
-    var aim: CGPoint
-
-    var body: some View {
-        let angle = atan2(tip.y - aim.y, tip.x - aim.x)
-        Path { path in
-            path.move(to: CGPoint(x: 11, y: 0))
-            path.addLine(to: CGPoint(x: -7, y: 6.5))
-            path.addLine(to: CGPoint(x: -7, y: -6.5))
-            path.closeSubpath()
-        }
-        .fill(Color.white)
-        .frame(width: 18, height: 14)
-        .rotationEffect(.radians(angle))
-        .position(tip)
     }
 }
 

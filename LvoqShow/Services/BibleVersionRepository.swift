@@ -9,6 +9,7 @@ import UniformTypeIdentifiers
 protocol BibleVersionRepositoryProtocol {
     func loadManifests() throws -> [BibleVersionManifest]
     func saveManifests(_ manifests: [BibleVersionManifest]) throws
+    func installBundledEditionsIfNeeded() throws
     func importXML(from sourceURL: URL, suggestedName: String?) throws -> (BibleVersionManifest, BibleVersionIndex)
     func loadIndex(for manifest: BibleVersionManifest) throws -> BibleVersionIndex
     func delete(_ manifest: BibleVersionManifest) throws
@@ -58,6 +59,42 @@ final class BibleVersionRepository: BibleVersionRepositoryProtocol {
         try data.write(to: manifestURL, options: .atomic)
     }
 
+    /// Copies the shipped public-domain Bibles into Documents the first time the library is empty of them.
+    /// A later delete stays deleted.
+    func installBundledEditionsIfNeeded() throws {
+        let defaults = UserDefaults.standard
+        if defaults.bool(forKey: Self.bundledSeedKey) {
+            return
+        }
+
+        var manifests = (try? loadManifests()) ?? []
+        var changed = false
+
+        for edition in BundledBibleCatalog.editions {
+            if manifests.contains(where: { $0.id == edition.id }) {
+                continue
+            }
+            guard let source = edition.bundleURL else { continue }
+
+            let fileName = "\(edition.id.uuidString).xml"
+            let destination = versionsDirectory.appendingPathComponent(fileName)
+            if !fileManager.fileExists(atPath: destination.path) {
+                try fileManager.copyItem(at: source, to: destination)
+            }
+            manifests.append(edition.makeManifest(fileName: fileName))
+            changed = true
+        }
+
+        let installedIDs = Set(manifests.map(\.id))
+        let allPresent = BundledBibleCatalog.editions.allSatisfy { installedIDs.contains($0.id) }
+        guard allPresent else { return }
+
+        if changed {
+            try saveManifests(manifests)
+        }
+        defaults.set(true, forKey: Self.bundledSeedKey)
+    }
+
     func importXML(from sourceURL: URL, suggestedName: String?) throws -> (BibleVersionManifest, BibleVersionIndex) {
         let data = try Self.readImportedData(from: sourceURL, fileManager: fileManager)
         let index = try BibleXMLParser.parse(data: data)
@@ -87,7 +124,11 @@ final class BibleVersionRepository: BibleVersionRepositoryProtocol {
             displayName: displayName,
             translation: index.translation,
             fileName: xmlFileName,
-            importedAt: .now
+            importedAt: .now,
+            languageCode: BundledBibleCatalog.inferLanguageCode(
+                displayName: displayName,
+                translation: index.translation
+            )
         )
 
         return (manifest, index)
@@ -95,12 +136,16 @@ final class BibleVersionRepository: BibleVersionRepositoryProtocol {
 
     func loadIndex(for manifest: BibleVersionManifest) throws -> BibleVersionIndex {
         let indexURL = versionsDirectory.appendingPathComponent("\(manifest.id.uuidString).index.json")
+        return try Self.loadCachedOrParse(xmlURL: xmlURL(for: manifest), indexURL: indexURL)
+    }
+
+    nonisolated static func loadCachedOrParse(xmlURL: URL, indexURL: URL) throws -> BibleVersionIndex {
+        let fileManager = FileManager.default
         if fileManager.fileExists(atPath: indexURL.path) {
             let data = try Data(contentsOf: indexURL)
             return try JSONDecoder().decode(BibleVersionIndex.self, from: data)
         }
 
-        let xmlURL = xmlURL(for: manifest)
         let data = try Data(contentsOf: xmlURL)
         let index = try BibleXMLParser.parse(data: data)
         let indexData = try JSONEncoder().encode(index)
@@ -149,6 +194,8 @@ final class BibleVersionRepository: BibleVersionRepositoryProtocol {
         return try Data(contentsOf: sourceURL)
         #endif
     }
+
+    private static let bundledSeedKey = "lvoq.bible.bundledSeeded"
 }
 
 private extension String {

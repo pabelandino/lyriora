@@ -11,10 +11,12 @@ struct BiblePresentationSheet: View {
 
     private let hintsListHeight: CGFloat = 280
 
-    @State private var showsStyleControls = true
+    @State private var showsStyleControls = false
+    @State private var passageMessage: String?
     @State private var manualBookNumber = 43
     @State private var manualChapter = 3
     @State private var manualVerse = 16
+    @State private var languageFilter = "all"
 
     var body: some View {
         NavigationStack {
@@ -34,17 +36,21 @@ struct BiblePresentationSheet: View {
                 }
                 .padding(20)
             }
-            .navigationTitle("Bible")
+            .navigationTitle(L10n.Bible.title)
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close") { dismiss() }
+                    Button(L10n.Bible.close) { dismiss() }
                 }
             }
         }
         .onAppear {
+            if let code = viewModel.selectedBibleVersion?.languageCode,
+               AppLocale(rawValue: code) != nil {
+                languageFilter = code
+            }
             syncManualSelection()
         }
         .onChange(of: viewModel.loadedBibleIndex?.books.count) { _, _ in
@@ -53,64 +59,166 @@ struct BiblePresentationSheet: View {
     }
 
     private var versionHeader: some View {
-        HStack(spacing: 12) {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 12) {
+                languageFilterMenu
+
+                Spacer(minLength: 0)
+
+                Button {
+                    beginBibleImport()
+                } label: {
+                    Label(L10n.Bible.importXML, systemImage: "square.and.arrow.down")
+                }
+                .accessibilityLabel(L10n.Bible.importXML)
+
+                if let selected = viewModel.selectedBibleVersion {
+                    Button(role: .destructive) {
+                        viewModel.deleteBibleVersion(selected)
+                    } label: {
+                        Image(systemName: "trash")
+                    }
+                    .accessibilityLabel(L10n.Bible.removeVersion)
+                }
+            }
+
             if viewModel.bibleVersions.isEmpty {
-                Label("Import a Bible XML to begin", systemImage: "book.closed")
+                Label(L10n.Bible.emptyLibrary, systemImage: "book.closed")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            } else if visibleBibleVersions.isEmpty {
+                Text(L10n.Bible.noVersionForLanguage)
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             } else {
-                Menu {
-                    ForEach(viewModel.bibleVersions) { version in
-                        Button {
-                            viewModel.selectBibleVersion(version)
-                        } label: {
-                            if version.id == viewModel.selectedBibleVersionID {
-                                Label(version.prettyDisplayName, systemImage: "checkmark")
-                            } else {
-                                Text(version.prettyDisplayName)
-                            }
-                        }
-                    }
-                } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: "book.closed.fill")
-                        Text(viewModel.selectedBibleVersion?.prettyDisplayName ?? "Select version")
-                            .font(.headline)
-                        Image(systemName: "chevron.up.chevron.down")
-                            .font(.caption.weight(.semibold))
-                            .foregroundStyle(.secondary)
-                    }
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 10)
-                    .background {
-                        Capsule(style: .continuous)
-                            .fill(.primary.opacity(0.06))
-                    }
-                }
-                .menuStyle(.button)
+                HStack(spacing: 12) {
+                    versionMenu
 
-                if viewModel.isLoadingBibleIndex {
-                    ProgressView()
-                        .controlSize(.small)
+                    if viewModel.isLoadingBibleIndex {
+                        ProgressView()
+                            .controlSize(.small)
+                    }
                 }
             }
+        }
+    }
 
-            Spacer(minLength: 0)
-
+    private var languageFilterMenu: some View {
+        Menu {
             Button {
-                viewModel.isBibleVersionImportPresented = true
+                applyLanguageFilter("all")
             } label: {
-                Label("Import", systemImage: "square.and.arrow.down")
+                languageFilterRow(title: L10n.Bible.allLanguages, isSelected: languageFilter == "all")
             }
 
-            if let selected = viewModel.selectedBibleVersion {
-                Button(role: .destructive) {
-                    viewModel.deleteBibleVersion(selected)
+            ForEach(AppLocale.allCases) { locale in
+                Button {
+                    applyLanguageFilter(locale.languageCode)
                 } label: {
-                    Image(systemName: "trash")
+                    languageFilterRow(
+                        title: locale.localizedName,
+                        isSelected: languageFilter == locale.languageCode
+                    )
                 }
-                .accessibilityLabel("Remove version")
             }
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "globe")
+                Text(languageFilterTitle)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .background {
+                Capsule(style: .continuous)
+                    .fill(.primary.opacity(0.06))
+            }
+        }
+        .biblePickerMenu(hugsContent: true)
+        .accessibilityLabel(L10n.Bible.language)
+    }
+
+    private var versionMenu: some View {
+        Menu {
+            ForEach(visibleBibleVersions) { version in
+                Button {
+                    viewModel.selectBibleVersion(version)
+                } label: {
+                    if version.id == viewModel.selectedBibleVersionID {
+                        Label(version.prettyDisplayName, systemImage: "checkmark")
+                    } else {
+                        Text(version.prettyDisplayName)
+                    }
+                }
+            }
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "book.closed.fill")
+                Text(selectedVersionTitle)
+                    .font(.headline)
+                Image(systemName: "chevron.up.chevron.down")
+                    .font(.caption.weight(.semibold))
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 10)
+            .background {
+                Capsule(style: .continuous)
+                    .fill(.primary.opacity(0.06))
+            }
+        }
+        .biblePickerMenu(hugsContent: true)
+    }
+
+    private var visibleBibleVersions: [BibleVersionManifest] {
+        guard languageFilter != "all" else { return viewModel.bibleVersions }
+        return viewModel.bibleVersions.filter { $0.languageCode == languageFilter }
+    }
+
+    private var languageFilterTitle: String {
+        guard languageFilter != "all" else { return L10n.Bible.allLanguages }
+        return AppLocale(rawValue: languageFilter)?.localizedName ?? L10n.Bible.allLanguages
+    }
+
+    private var selectedVersionTitle: String {
+        if let selected = viewModel.selectedBibleVersion,
+           visibleBibleVersions.contains(where: { $0.id == selected.id }) {
+            return selected.prettyDisplayName
+        }
+        return visibleBibleVersions.first?.prettyDisplayName ?? L10n.Bible.noVersionForLanguage
+    }
+
+    @ViewBuilder
+    private func languageFilterRow(title: String, isSelected: Bool) -> some View {
+        if isSelected {
+            Label(title, systemImage: "checkmark")
+        } else {
+            Text(title)
+        }
+    }
+
+    private func beginBibleImport() {
+        #if os(macOS)
+        guard let url = MacFileImportPanel.pickBibleXML() else { return }
+        viewModel.importBibleVersion(from: url)
+        #else
+        viewModel.isBibleVersionImportPresented = true
+        #endif
+    }
+
+    private func applyLanguageFilter(_ code: String) {
+        languageFilter = code
+        let visible = visibleBibleVersions
+        guard let selected = viewModel.selectedBibleVersion else {
+            if let first = visible.first {
+                viewModel.selectBibleVersion(first)
+            }
+            return
+        }
+        if !visible.contains(where: { $0.id == selected.id }), let first = visible.first {
+            viewModel.selectBibleVersion(first)
         }
     }
 
@@ -119,7 +227,7 @@ struct BiblePresentationSheet: View {
             HStack(spacing: 10) {
                 Image(systemName: "magnifyingglass")
                     .foregroundStyle(.secondary)
-                TextField("Juan 3:16 or verse text…", text: searchBinding)
+                TextField(L10n.Bible.searchPlaceholder, text: searchBinding)
                     #if os(iOS)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
@@ -132,7 +240,7 @@ struct BiblePresentationSheet: View {
                     .fill(.primary.opacity(0.05))
             }
 
-            Text("Reference or phrase — e.g. Juan 3:16, Juan 3, or \"porque de tal manera\"")
+            Text(L10n.Bible.searchHint)
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -143,7 +251,7 @@ struct BiblePresentationSheet: View {
         if !viewModel.bibleSearchHints.isEmpty || viewModel.isSearchingBible {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 8) {
-                    Text("Suggestions")
+                    Text(L10n.Bible.suggestions)
                         .font(.subheadline.weight(.semibold))
                         .foregroundStyle(.secondary)
 
@@ -169,14 +277,14 @@ struct BiblePresentationSheet: View {
                   !viewModel.isLoadingBibleIndex,
                   !viewModel.isSearchingBible {
             VStack(alignment: .leading, spacing: 8) {
-                Text("Suggestions")
+                Text(L10n.Bible.suggestions)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.secondary)
 
                 ContentUnavailableView(
-                    "No matches",
+                    L10n.Bible.noMatches,
                     systemImage: "text.magnifyingglass",
-                    description: Text("Try another reference or phrase.")
+                    description: Text(L10n.Bible.noMatchesDetail)
                 )
                 .frame(height: hintsListHeight)
                 .frame(maxWidth: .infinity)
@@ -186,8 +294,11 @@ struct BiblePresentationSheet: View {
 
     private func hintRow(_ hint: BibleSearchHint) -> some View {
         Button {
-            viewModel.presentBibleHint(hint)
-            dismiss()
+            if viewModel.presentBibleHint(hint) {
+                dismiss()
+            } else {
+                passageMessage = Self.passageMissingMessage
+            }
         } label: {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 4) {
@@ -218,34 +329,47 @@ struct BiblePresentationSheet: View {
 
     private var manualPassageCard: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Go to passage")
+            Text(L10n.Bible.goToPassage)
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(.secondary)
 
             VStack(spacing: 12) {
-                HStack(spacing: 10) {
-                    passagePicker(title: "Book", selection: $manualBookNumber) {
-                        ForEach(filteredBooks) { book in
-                            Text(book.spanishName).tag(book.number)
-                        }
-                    }
-                    .onChange(of: manualBookNumber) { _, _ in
-                        clampManualChapterAndVerse()
-                    }
-
-                    if let book = BibleBookCatalog.book(number: manualBookNumber) {
-                        passagePicker(title: "Chapter", selection: $manualChapter) {
-                            ForEach(1...book.chapterCount, id: \.self) { chapter in
-                                Text("\(chapter)").tag(chapter)
+                HStack(alignment: .top, spacing: 10) {
+                    passageMenu(title: L10n.Bible.book, value: selectedBook?.localizedName ?? "—") {
+                        ForEach(BibleBookCatalog.books) { book in
+                            Button(book.localizedName) {
+                                manualBookNumber = book.number
+                                passageMessage = nil
+                                clampManualChapterAndVerse()
                             }
                         }
-                        .onChange(of: manualChapter) { _, _ in
-                            clampManualVerse()
+                    }
+
+                    if let book = selectedBook {
+                        passageMenu(title: L10n.Bible.chapter, value: "\(manualChapter)") {
+                            ForEach(1...book.chapterCount, id: \.self) { chapter in
+                                Button("\(chapter)") {
+                                    manualChapter = chapter
+                                    passageMessage = nil
+                                    clampManualVerse()
+                                }
+                            }
                         }
 
-                        passagePicker(title: "Verse", selection: $manualVerse) {
-                            ForEach(1...max(1, availableVerseCount), id: \.self) { verse in
-                                Text("\(verse)").tag(verse)
+                        passageMenu(
+                            title: L10n.Bible.verse,
+                            value: indexedVerses.isEmpty ? "—" : "\(manualVerse)"
+                        ) {
+                            if indexedVerses.isEmpty {
+                                Button(Self.noVersesMessage) {}
+                                    .disabled(true)
+                            } else {
+                                ForEach(indexedVerses, id: \.number) { verse in
+                                    Button("\(verse.number)") {
+                                        manualVerse = verse.number
+                                        passageMessage = nil
+                                    }
+                                }
                             }
                         }
                     }
@@ -256,19 +380,30 @@ struct BiblePresentationSheet: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, 2)
 
+                if let passageMessage {
+                    Text(passageMessage)
+                        .font(.footnote)
+                        .foregroundStyle(.red)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+
                 Button {
-                    viewModel.presentBibleSelection(
+                    let presented = viewModel.presentBibleSelection(
                         bookNumber: manualBookNumber,
                         chapter: manualChapter,
                         verse: manualVerse
                     )
-                    dismiss()
+                    if presented {
+                        dismiss()
+                    } else {
+                        passageMessage = Self.passageMissingMessage
+                    }
                 } label: {
-                    Label("Present \(manualReferencePreview)", systemImage: "play.rectangle.fill")
+                    Label(L10n.Bible.present(manualReferencePreview), systemImage: "play.rectangle.fill")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(viewModel.loadedBibleIndex == nil || availableVerseCount == 0)
+                .disabled(viewModel.loadedBibleIndex == nil || indexedVerses.isEmpty)
             }
             .padding(16)
             .background {
@@ -304,43 +439,61 @@ struct BiblePresentationSheet: View {
             }
             .padding(.top, 8)
         } label: {
-            Text("Text style")
+            Text(L10n.Bible.textStyle)
                 .font(.subheadline.weight(.semibold))
         }
     }
 
-    private func passagePicker<Content: View>(
+    private func passageMenu<Content: View>(
         title: String,
-        selection: Binding<Int>,
+        value: String,
         @ViewBuilder content: () -> Content
     ) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title)
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
-            Picker(title, selection: selection, content: content)
-                .labelsHidden()
-                .pickerStyle(.menu)
-                .frame(maxWidth: .infinity)
+            Menu {
+                content()
+            } label: {
+                HStack(spacing: 6) {
+                    Text(value)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                    Spacer(minLength: 4)
+                    Image(systemName: "chevron.up.chevron.down")
+                        .font(.caption2.weight(.semibold))
+                        .foregroundStyle(.secondary)
+                }
                 .padding(.horizontal, 10)
                 .padding(.vertical, 8)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .background {
                     RoundedRectangle(cornerRadius: 10, style: .continuous)
                         .fill(.background.opacity(0.55))
                 }
+            }
+            .biblePickerMenu()
         }
         .frame(maxWidth: .infinity)
     }
 
-    private var filteredBooks: [BibleBookInfo] {
-        BibleBookCatalog.books
+    private var selectedBook: BibleBookInfo? {
+        BibleBookCatalog.book(number: manualBookNumber)
+    }
+
+    private var indexedVerses: [BibleVerseIndex] {
+        viewModel.loadedBibleIndex?
+            .book(manualBookNumber)?
+            .chapter(manualChapter)?
+            .verses ?? []
     }
 
     private var manualReferencePreview: String {
         guard let book = BibleBookCatalog.book(number: manualBookNumber) else {
             return "—"
         }
-        return book.formattedReference(chapter: manualChapter, verse: manualVerse, preferSpanish: true)
+        return book.localizedReference(chapter: manualChapter, verse: manualVerse)
     }
 
     private var searchBinding: Binding<String> {
@@ -391,8 +544,37 @@ struct BiblePresentationSheet: View {
         clampManualVerse()
     }
 
+    private static var passageMissingMessage: String {
+        String(
+            localized: "This passage is not in the imported Bible.",
+            locale: AppLocalization.resolvedLocale
+        )
+    }
+
+    private static var noVersesMessage: String {
+        String(
+            localized: "No verses in this chapter.",
+            locale: AppLocalization.resolvedLocale
+        )
+    }
+
     private func clampManualVerse() {
         let count = max(1, availableVerseCount)
         manualVerse = min(max(1, manualVerse), count)
+    }
+}
+
+private extension View {
+    /// One custom menu label. The system menu button was drawing a second border and chevron on top.
+    func biblePickerMenu(hugsContent: Bool = false) -> some View {
+        #if os(macOS)
+        self
+            .buttonStyle(.plain)
+            .menuStyle(.borderlessButton)
+            .menuIndicator(.hidden)
+            .fixedSize(horizontal: hugsContent, vertical: false)
+        #else
+        self.buttonStyle(.plain)
+        #endif
     }
 }

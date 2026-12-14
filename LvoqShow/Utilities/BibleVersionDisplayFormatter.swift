@@ -128,11 +128,11 @@ enum BibleVersionDisplayFormatter {
     private static func titleCase(_ value: String) -> String {
         value.split(separator: " ")
             .map { word in
-                let upper = word.uppercased()
-                if upper.count <= 4, upper == String(word.uppercased()) {
-                    return upper
+                let text = String(word)
+                if text.count <= 4, text == text.uppercased(), text.contains(where: \.isLetter) {
+                    return text
                 }
-                return word.prefix(1).uppercased() + word.dropFirst().lowercased()
+                return text.prefix(1).uppercased() + text.dropFirst().lowercased()
             }
             .joined(separator: " ")
     }
