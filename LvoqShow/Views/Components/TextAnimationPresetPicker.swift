@@ -37,10 +37,10 @@ struct TextAnimationPresetPicker: View {
             apply(preset)
         } label: {
             VStack(alignment: .leading, spacing: 4) {
-                Label(preset.name, systemImage: preset.systemImage)
+                Label(preset.localizedName, systemImage: preset.systemImage)
                     .font(.caption.weight(.semibold))
                     .lineLimit(1)
-                Text(preset.subtitle)
+                Text(preset.localizedSubtitle)
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                     .lineLimit(2)

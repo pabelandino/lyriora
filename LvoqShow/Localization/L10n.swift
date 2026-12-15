@@ -55,6 +55,16 @@ enum L10n {
         static func languageName(for locale: AppLocale) -> String {
             locale.localizedName
         }
+
+        static var bibleCitationSection: String { string("settings.bibleCitation.section") }
+        static var bibleCitationToggle: String { string("settings.bibleCitation.toggle") }
+        static var bibleCitationFooter: String { string("settings.bibleCitation.footer") }
+        static var bibleCitationReset: String { string("settings.bibleCitation.reset") }
+        static var bibleCitationDragHelp: String { string("settings.bibleCitation.dragHelp") }
+
+        private static func string(_ key: String.LocalizationValue) -> String {
+            String(localized: key, table: table, locale: AppLocalization.resolvedLocale)
+        }
     }
 
     enum TextStyle {

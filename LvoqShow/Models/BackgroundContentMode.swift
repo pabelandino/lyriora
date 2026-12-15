@@ -21,23 +21,23 @@ enum BackgroundContentMode: String, Codable, CaseIterable, Identifiable, Sendabl
 
     var label: String {
         switch self {
-        case .fill: "Fill"
-        case .fit: "Fit"
-        case .auto: "Auto"
-        case .landscape: "Landscape"
-        case .portrait: "Portrait"
-        case .square: "Square"
+        case .fill: AppLocalization.text("Fill")
+        case .fit: AppLocalization.text("Fit")
+        case .auto: AppLocalization.text("Auto")
+        case .landscape: AppLocalization.text("Landscape")
+        case .portrait: AppLocalization.text("Portrait")
+        case .square: AppLocalization.text("Square")
         }
     }
 
     var subtitle: String {
         switch self {
-        case .fill: "Crop to fill the screen"
-        case .fit: "Show the entire image"
-        case .auto: "Best fit for any orientation"
-        case .landscape: "Optimized for wide images"
-        case .portrait: "Optimized for tall images"
-        case .square: "Optimized for square images"
+        case .fill: AppLocalization.text("Crop to fill the screen")
+        case .fit: AppLocalization.text("Show the entire image")
+        case .auto: AppLocalization.text("Best fit for any orientation")
+        case .landscape: AppLocalization.text("Optimized for wide images")
+        case .portrait: AppLocalization.text("Optimized for tall images")
+        case .square: AppLocalization.text("Optimized for square images")
         }
     }
 

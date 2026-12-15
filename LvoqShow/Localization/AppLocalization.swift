@@ -27,6 +27,15 @@ enum AppLocalization {
         return Locale(identifier: code)
     }
 
+    /// Looks up `Localizable.xcstrings` in the in-app language, including the system language.
+    static func text(_ key: String.LocalizationValue) -> String {
+        String(localized: key, locale: resolvedLocale)
+    }
+
+    static func format(_ key: String.LocalizationValue, _ args: CVarArg...) -> String {
+        String(format: text(key), locale: resolvedLocale, arguments: args)
+    }
+
     /// Use with `.environment(\.locale, …)` only when overriding; omit the modifier for system default.
     static var environmentLocale: Locale? {
         guard let code = preferredLanguageCode else { return nil }

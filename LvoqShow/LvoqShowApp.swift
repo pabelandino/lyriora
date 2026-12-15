@@ -18,7 +18,7 @@ struct LvoqShowApp: App {
         }
         #if os(macOS)
         .windowStyle(.hiddenTitleBar)
-        .defaultSize(width: 1320, height: 880)
+        .defaultSize(width: 1440, height: 900)
         #endif
 
         #if os(macOS)

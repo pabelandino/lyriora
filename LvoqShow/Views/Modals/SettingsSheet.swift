@@ -15,6 +15,7 @@ struct SettingsSheet: View {
         NavigationStack {
             Form {
                 languageSection
+                bibleCitationSection
                 appTourSection
                 lyricsLibrarySection
                 defaultBackgroundSection
@@ -95,6 +96,20 @@ struct SettingsSheet: View {
                 viewModel.settings.uiLanguageCode = newValue == "system" ? nil : newValue
             }
         )
+    }
+
+    private var bibleCitationSection: some View {
+        Section {
+            Toggle(L10n.Settings.bibleCitationToggle, isOn: $viewModel.settings.showsBibleCitation)
+            Button(L10n.Settings.bibleCitationReset) {
+                viewModel.settings.bibleCitationPlacement = .standard
+            }
+            .disabled(viewModel.settings.bibleCitationPlacement.isStandard)
+        } header: {
+            Text(L10n.Settings.bibleCitationSection)
+        } footer: {
+            Text(L10n.Settings.bibleCitationFooter)
+        }
     }
 
     private var appTourSection: some View {

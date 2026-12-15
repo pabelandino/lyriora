@@ -759,8 +759,12 @@ final class AppViewModel {
         if let code = settings.uiLanguageCode, AppLocale(rawValue: code) == nil {
             settings.uiLanguageCode = nil
         }
+        let previousLanguage = AppLocalization.preferredLanguageCode
         AppLocalization.apply(preferredLanguageCode: settings.uiLanguageCode)
         try? settingsRepository.save(settings)
+        if previousLanguage != AppLocalization.preferredLanguageCode {
+            refreshBibleSlidesIfNeeded()
+        }
     }
 
     func resetSettings() {
@@ -2136,7 +2140,7 @@ extension AppViewModel {
         guard let index = loadedBibleIndex,
               let version = selectedBibleVersion else { return false }
 
-        let (bookNumber, chapter, verse) = passageContext(for: hint)
+        let (bookNumber, chapter, _) = passageContext(for: hint)
         let slides = BibleSlideBuilder.slides(
             for: hint,
             index: index,

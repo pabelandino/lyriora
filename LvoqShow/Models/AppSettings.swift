@@ -17,6 +17,10 @@ struct AppSettings: Codable, Equatable, Sendable {
     var slideThumbnailSize: Double
     /// When `nil`, the app follows the system language (`AppLocale` still defines supported overrides).
     var uiLanguageCode: String?
+    /// Passage and edition along the bottom of a Bible slide, in the preview and on the external display.
+    var showsBibleCitation: Bool
+    /// Center of the citation, as fractions of the canvas. The standard place is bottom-center.
+    var bibleCitationPlacement: BibleCitationPlacement
 
     static let `default` = AppSettings(
         externalDisplay: .externalDefault,
@@ -26,7 +30,9 @@ struct AppSettings: Codable, Equatable, Sendable {
         isSimplePlayManualMode: false,
         biblePresentation: .default,
         slideThumbnailSize: 1,
-        uiLanguageCode: nil
+        uiLanguageCode: nil,
+        showsBibleCitation: true,
+        bibleCitationPlacement: .standard
     )
 
     init(
@@ -37,7 +43,9 @@ struct AppSettings: Codable, Equatable, Sendable {
         isSimplePlayManualMode: Bool = false,
         biblePresentation: BiblePresentationSettings = .default,
         slideThumbnailSize: Double = 1,
-        uiLanguageCode: String? = nil
+        uiLanguageCode: String? = nil,
+        showsBibleCitation: Bool = true,
+        bibleCitationPlacement: BibleCitationPlacement = .standard
     ) {
         self.externalDisplay = externalDisplay
         self.preview = preview
@@ -47,6 +55,8 @@ struct AppSettings: Codable, Equatable, Sendable {
         self.biblePresentation = biblePresentation
         self.slideThumbnailSize = slideThumbnailSize
         self.uiLanguageCode = uiLanguageCode
+        self.showsBibleCitation = showsBibleCitation
+        self.bibleCitationPlacement = bibleCitationPlacement.clamped()
     }
 
     init(from decoder: Decoder) throws {
@@ -71,6 +81,29 @@ struct AppSettings: Codable, Equatable, Sendable {
         if let code = uiLanguageCode, AppLocale(rawValue: code) == nil {
             uiLanguageCode = nil
         }
+        showsBibleCitation = try container.decodeIfPresent(Bool.self, forKey: .showsBibleCitation) ?? true
+        bibleCitationPlacement = (
+            try container.decodeIfPresent(BibleCitationPlacement.self, forKey: .bibleCitationPlacement) ?? .standard
+        ).clamped()
+    }
+}
+
+/// Where the Bible passage and edition sit on the canvas. Coordinates are fractions of the width and height.
+struct BibleCitationPlacement: Codable, Equatable, Sendable {
+    var centerX: Double
+    var centerY: Double
+
+    static let standard = BibleCitationPlacement(centerX: 0.5, centerY: 0.9)
+
+    var isStandard: Bool {
+        abs(centerX - Self.standard.centerX) < 0.001 && abs(centerY - Self.standard.centerY) < 0.001
+    }
+
+    func clamped() -> BibleCitationPlacement {
+        BibleCitationPlacement(
+            centerX: min(0.94, max(0.06, centerX)),
+            centerY: min(0.94, max(0.06, centerY))
+        )
     }
 }
 

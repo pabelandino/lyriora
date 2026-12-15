@@ -94,6 +94,11 @@ struct PresentationPreviewView: View {
 
                     ZStack {
                         previewStageContent(fittedSize: fittedSize, scale: scale)
+                            .allowsHitTesting(false)
+
+                        if let citation = bibleCitation(fittedSize: fittedSize) {
+                            citation
+                        }
 
                         if showsSlidePlaceholder {
                             RoundedRectangle(cornerRadius: stageCornerRadius, style: .continuous)
@@ -109,15 +114,23 @@ struct PresentationPreviewView: View {
                     .frame(width: fittedSize.width, height: fittedSize.height)
                     .clipShape(RoundedRectangle(cornerRadius: stageCornerRadius, style: .continuous))
                 }
-                .allowsHitTesting(false)
+                .coordinateSpace(name: BibleCitationDragSpace.name)
+                .allowsHitTesting(canDragCitation)
             }
             .background(Color.black.opacity(0.92))
             .clipShape(RoundedRectangle(cornerRadius: stageCornerRadius, style: .continuous))
             .overlay {
                 RoundedRectangle(cornerRadius: stageCornerRadius, style: .continuous)
                     .strokeBorder(.white.opacity(0.12), lineWidth: 1)
+                    .allowsHitTesting(false)
             }
-            .allowsHitTesting(false)
+            .allowsHitTesting(canDragCitation)
+    }
+
+    private var canDragCitation: Bool {
+        viewModel.settings.showsBibleCitation
+            && state.isBiblePresentation
+            && state.bibleReferenceLabel != nil
     }
 
     private var usesLocalVideoPlayerStage: Bool {
@@ -160,6 +173,7 @@ struct PresentationPreviewView: View {
                     .scaleEffect(scale)
                     .frame(width: fittedSize.width, height: fittedSize.height)
                 }
+
             }
             .frame(width: fittedSize.width, height: fittedSize.height)
             .clipped()
@@ -172,12 +186,38 @@ struct PresentationPreviewView: View {
                 canvasSize: canvasSize,
                 sharedVideoPlayer: viewModel.videoPlayback.player,
                 youtubePlayback: viewModel.youtubePlayback,
-                animationQuality: .preview
+                animationQuality: .preview,
+                showsBibleCitation: false
             )
             .frame(width: canvasSize.width, height: canvasSize.height)
             .scaleEffect(scale)
             .frame(width: fittedSize.width, height: fittedSize.height)
             .clipped()
+        }
+    }
+
+    private func bibleCitation(fittedSize: CGSize) -> BiblePresentationFooterView? {
+        guard viewModel.settings.showsBibleCitation,
+              state.isBiblePresentation,
+              let reference = state.bibleReferenceLabel else {
+            return nil
+        }
+        let version = state.bibleVersionName?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        return BiblePresentationFooterView(
+            reference: reference,
+            versionName: version,
+            canvasSize: fittedSize,
+            placement: viewModel.settings.bibleCitationPlacement,
+            isDraggable: true,
+            dragReferenceSize: fittedSize,
+            onPlacementChange: moveBibleCitation,
+            onPlacementCommit: { viewModel.saveSettings() }
+        )
+    }
+
+    private func moveBibleCitation(_ placement: BibleCitationPlacement) {
+        withAnimation(nil) {
+            viewModel.settings.bibleCitationPlacement = placement
         }
     }
 }
@@ -320,7 +360,9 @@ struct ExternalPresentationView: View {
             sharedVideoPlayer: viewModel.videoPlayback.player,
             youtubePlayback: viewModel.youtubePlayback,
             isAnimating: true,
-            animationQuality: .live
+            animationQuality: .live,
+            showsBibleCitation: viewModel.settings.showsBibleCitation,
+            citationPlacement: viewModel.settings.bibleCitationPlacement
         )
         .id(layoutRevision)
         .ignoresSafeArea()
@@ -337,6 +379,12 @@ struct PresentationContentView: View {
     var youtubePlayback: YouTubePlaybackController?
     var isAnimating: Bool = true
     var animationQuality: PresentationAnimationQuality = .live
+    var showsBibleCitation: Bool = true
+    var citationPlacement: BibleCitationPlacement = .standard
+    var isCitationDraggable: Bool = false
+    var dragReferenceSize: CGSize = .zero
+    var onCitationMove: ((BibleCitationPlacement) -> Void)? = nil
+    var onCitationCommit: (() -> Void)? = nil
 
     private var textConfiguration: PresentationTextConfiguration {
         if let style = state.slideStyle {
@@ -381,15 +429,19 @@ struct PresentationContentView: View {
                 )
             }
 
-            if state.isBiblePresentation,
-               let reference = state.bibleReferenceLabel,
-               let version = state.bibleVersionName {
-                VStack {
-                    Spacer()
-                    BiblePresentationFooterView(reference: reference, versionName: version)
-                        .padding(.horizontal, canvasSize.width * 0.06)
-                        .padding(.bottom, canvasSize.height * 0.05)
-                }
+            if showsBibleCitation,
+               state.isBiblePresentation,
+               let reference = state.bibleReferenceLabel {
+                BiblePresentationFooterView(
+                    reference: reference,
+                    versionName: state.bibleVersionName ?? "",
+                    canvasSize: canvasSize,
+                    placement: citationPlacement,
+                    isDraggable: isCitationDraggable,
+                    dragReferenceSize: dragReferenceSize,
+                    onPlacementChange: onCitationMove,
+                    onPlacementCommit: onCitationCommit
+                )
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -397,26 +449,98 @@ struct PresentationContentView: View {
     }
 }
 
+private enum BibleCitationDragSpace {
+    static let name = "bibleCitationStage"
+}
+
 struct BiblePresentationFooterView: View {
     let reference: String
     let versionName: String
+    var canvasSize: CGSize
+    var placement: BibleCitationPlacement
+    var isDraggable: Bool = false
+    var dragReferenceSize: CGSize = .zero
+    var onPlacementChange: ((BibleCitationPlacement) -> Void)? = nil
+    var onPlacementCommit: (() -> Void)? = nil
+
+    @State private var dragStart: BibleCitationPlacement?
 
     var body: some View {
-        HStack(spacing: 12) {
+        citation
+            .contentShape(Capsule(style: .continuous))
+            .help(isDraggable ? L10n.Settings.bibleCitationDragHelp : "")
+            .macGrabCursor(isDraggable)
+            .gesture(dragGesture)
+            .position(
+                x: placement.centerX * canvasSize.width,
+                y: placement.centerY * canvasSize.height
+            )
+            .frame(width: canvasSize.width, height: canvasSize.height)
+    }
+
+    private var dragGesture: some Gesture {
+        DragGesture(minimumDistance: 1, coordinateSpace: .named(BibleCitationDragSpace.name))
+            .onChanged { value in
+                guard isDraggable, dragReferenceSize.width > 1, dragReferenceSize.height > 1 else { return }
+                let start = dragStart ?? placement
+                if dragStart == nil {
+                    dragStart = start
+                }
+                let next = BibleCitationPlacement(
+                    centerX: start.centerX + Double(value.translation.width / dragReferenceSize.width),
+                    centerY: start.centerY + Double(value.translation.height / dragReferenceSize.height)
+                ).clamped()
+                onPlacementChange?(next)
+            }
+            .onEnded { _ in
+                guard isDraggable else { return }
+                dragStart = nil
+                onPlacementCommit?()
+            }
+    }
+
+    private var citation: some View {
+        let referenceSize = max(22, canvasSize.height * 0.04)
+        let versionSize = max(16, canvasSize.height * 0.028)
+        let trimmedVersion = versionName.trimmingCharacters(in: .whitespacesAndNewlines)
+
+        return HStack(alignment: .firstTextBaseline, spacing: referenceSize * 0.4) {
             Text(reference)
-                .font(.title3.weight(.semibold))
-            Spacer(minLength: 8)
-            Text(versionName)
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(.secondary)
+                .font(.system(size: referenceSize, weight: .semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+
+            if !trimmedVersion.isEmpty {
+                Text(trimmedVersion)
+                    .font(.system(size: versionSize, weight: .medium))
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.55)
+                    .multilineTextAlignment(.leading)
+            }
         }
         .foregroundStyle(.white)
-        .padding(.horizontal, 18)
-        .padding(.vertical, 10)
+        .shadow(color: .black.opacity(0.55), radius: referenceSize * 0.12, y: referenceSize * 0.04)
+        .padding(.horizontal, referenceSize * 0.75)
+        .padding(.vertical, referenceSize * 0.4)
+        .frame(maxWidth: canvasSize.width * 0.78, alignment: .leading)
         .background {
             Capsule(style: .continuous)
-                .fill(.black.opacity(0.45))
-                .glassEffect(.regular, in: .capsule)
+                .fill(.black.opacity(0.72))
         }
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func macGrabCursor(_ enabled: Bool) -> some View {
+        #if os(macOS)
+        if enabled {
+            pointerStyle(.grabIdle)
+        } else {
+            self
+        }
+        #else
+        self
+        #endif
     }
 }

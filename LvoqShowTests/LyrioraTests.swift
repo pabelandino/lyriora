@@ -56,6 +56,21 @@ struct LvoqShowTests {
         #expect(abbreviated?.verse == 16)
     }
 
+    @Test func bibleReferenceFollowsAppLanguage() {
+        let book = BibleBookCatalog.book(number: 43)
+        let previous = AppLocalization.preferredLanguageCode
+        defer { AppLocalization.apply(preferredLanguageCode: previous) }
+
+        AppLocalization.apply(preferredLanguageCode: "en")
+        #expect(book?.formattedReference(chapter: 3, verse: 16) == "John 3:16")
+
+        AppLocalization.apply(preferredLanguageCode: "es")
+        #expect(book?.formattedReference(chapter: 3, verse: 16) == "Juan 3:16")
+
+        AppLocalization.apply(preferredLanguageCode: "pt")
+        #expect(book?.formattedReference(chapter: 3, verse: 16) == "João 3:16")
+    }
+
     @Test func parseSections_respectsUnicodeLineSeparatorsFromWebClipboard() {
         let lineBreak = "\u{2028}"
         let raw = """
