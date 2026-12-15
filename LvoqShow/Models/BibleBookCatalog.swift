@@ -24,16 +24,12 @@ struct BibleBookInfo: Identifiable, Sendable, Hashable {
         }
     }
 
-    func displayName(preferSpanish: Bool = true) -> String {
-        preferSpanish ? spanishName : englishName
+    func displayName() -> String {
+        localizedName
     }
 
-    func formattedReference(chapter: Int, verse: Int? = nil, preferSpanish: Bool = true) -> String {
-        let book = displayName(preferSpanish: preferSpanish)
-        if let verse {
-            return "\(book) \(chapter):\(verse)"
-        }
-        return "\(book) \(chapter)"
+    func formattedReference(chapter: Int, verse: Int? = nil) -> String {
+        localizedReference(chapter: chapter, verse: verse)
     }
 
     func localizedReference(chapter: Int, verse: Int? = nil) -> String {

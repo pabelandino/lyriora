@@ -90,7 +90,7 @@ struct LyricSlideLivePreview: View {
             Spacer()
 
             if let slide {
-                Text(slide.tag.localizedName(for: language))
+                Text(slide.tag.interfaceName)
                     .font(.caption.weight(.bold))
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)

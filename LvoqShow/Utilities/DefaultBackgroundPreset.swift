@@ -39,11 +39,11 @@ enum DefaultBackgroundPreset: String, Codable, CaseIterable, Identifiable, Senda
 
     var label: String {
         switch self {
-        case .meshWaves: "Mesh Waves"
-        case .twilightWaves: "Twilight Waves"
-        case .daylightWaves: "Daylight Waves"
-        case .violetDusk: "Violet Dusk"
-        case .morningHaze: "Morning Haze"
+        case .meshWaves: AppLocalization.text("Mesh Waves")
+        case .twilightWaves: AppLocalization.text("Twilight Waves")
+        case .daylightWaves: AppLocalization.text("Daylight Waves")
+        case .violetDusk: AppLocalization.text("Violet Dusk")
+        case .morningHaze: AppLocalization.text("Morning Haze")
         }
     }
 

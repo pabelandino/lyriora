@@ -14,13 +14,13 @@ enum TextAnimationTarget: Codable, Equatable, Hashable, Sendable {
     var label: String {
         switch self {
         case .all:
-            "All text"
+            AppLocalization.text("All text")
         case .paragraph(let index):
-            "Paragraph \(index + 1)"
+            AppLocalization.format("Paragraph %lld", index + 1)
         case .line(let index):
-            "Line \(index + 1)"
+            AppLocalization.format("Line %lld", index + 1)
         case .word(let line, let word):
-            "Word \(word + 1) · Line \(line + 1)"
+            AppLocalization.format("Word %lld · Line %lld", word + 1, line + 1)
         }
     }
 
@@ -68,8 +68,8 @@ enum AnimationApplyScope: String, CaseIterable, Identifiable, Sendable {
 
     var label: String {
         switch self {
-        case .currentSlide: "This slide"
-        case .allSlides: "All slides"
+        case .currentSlide: AppLocalization.text("This slide")
+        case .allSlides: AppLocalization.text("All slides")
         }
     }
 

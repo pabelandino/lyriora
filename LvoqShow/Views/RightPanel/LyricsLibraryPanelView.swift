@@ -249,7 +249,7 @@ private struct LyricCardView: View {
 
     private var overflowActions: [GlassOverflowMenu.Action] {
         var actions: [GlassOverflowMenu.Action] = [
-            .init(title: "Edit", systemImage: "pencil", handler: onEdit)
+            .init(title: AppLocalization.text("Edit"), systemImage: "pencil", handler: onEdit)
         ]
 
         if !addToPlaylistActions.isEmpty {
@@ -257,7 +257,7 @@ private struct LyricCardView: View {
         }
 
         actions.append(
-            .init(title: "Delete", systemImage: "trash", role: .destructive, handler: onDelete)
+            .init(title: AppLocalization.text("Delete"), systemImage: "trash", role: .destructive, handler: onDelete)
         )
         return actions
     }

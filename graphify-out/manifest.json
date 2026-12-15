@@ -60,27 +60,27 @@
     "semantic_hash": ""
   },
   "LvoqShow/Localization/AppLocale.swift": {
-    "mtime": 1797285350.708568,
-    "seen": 1797285373.851278,
+    "mtime": 1797287333.188419,
+    "seen": 1797287336.0641642,
     "ast_hash": "57c8e9691cccad3b9c7e2c5e171628b7",
     "semantic_hash": ""
   },
   "LvoqShow/Localization/AppLocalization.swift": {
-    "mtime": 1795999817.347392,
-    "seen": 1796922692.5284832,
-    "ast_hash": "9d42e55af6790d2c26f3f1950caa76e6",
+    "mtime": 1797361668.65427,
+    "seen": 1797362423.572203,
+    "ast_hash": "553fc15dbea2daa9aff0533d645d5c25",
     "semantic_hash": ""
   },
   "LvoqShow/Localization/L10n.swift": {
-    "mtime": 1797287088.6627939,
-    "seen": 1797287123.915148,
-    "ast_hash": "cf1e270392251f9c6005501cfb17dc4c",
+    "mtime": 1797361678.1448221,
+    "seen": 1797362423.572204,
+    "ast_hash": "ad9ed137c48e5e79222d259dd187314e",
     "semantic_hash": ""
   },
   "LvoqShow/LvoqShowApp.swift": {
-    "mtime": 1795999817.3479693,
-    "seen": 1796922692.528485,
-    "ast_hash": "93675b3143d66ad72a779d4c0b4bc22f",
+    "mtime": 1797361698.9777577,
+    "seen": 1797362423.572206,
+    "ast_hash": "2a4a4382b499c56ee0cdd7026cd25d2b",
     "semantic_hash": ""
   },
   "LvoqShow/Lyriora.icon/icon.json": {
@@ -90,33 +90,33 @@
     "semantic_hash": ""
   },
   "LvoqShow/Models/AppSettings.swift": {
-    "mtime": 1796928939.4052198,
-    "seen": 1796928942.446452,
-    "ast_hash": "e79b88a0dee5e2c5dcf110ac6fcbd0da",
+    "mtime": 1797292837.7993307,
+    "seen": 1797292943.706462,
+    "ast_hash": "9d39b797953dc0d3f0343f304a68b989",
     "semantic_hash": ""
   },
   "LvoqShow/Models/BackgroundContentMode.swift": {
-    "mtime": 1795999817.3485062,
-    "seen": 1796922692.5284889,
-    "ast_hash": "a8578aa0319e377c32a21d584d85c8e1",
+    "mtime": 1797288329.035106,
+    "seen": 1797288515.466198,
+    "ast_hash": "f1214a9c2ac3d563ebc20b1f875df203",
     "semantic_hash": ""
   },
   "LvoqShow/Models/BibleBookCatalog.swift": {
-    "mtime": 1797287028.8595057,
-    "seen": 1797287123.915157,
-    "ast_hash": "9770b6ed0d5f9a854d2e92f0dfbcb2ba",
+    "mtime": 1797288295.8292694,
+    "seen": 1797288515.466199,
+    "ast_hash": "cfa0abf6aa8e80a14d8cc6851b0736eb",
     "semantic_hash": ""
   },
   "LvoqShow/Models/BibleVersion.swift": {
-    "mtime": 1797286437.1269972,
-    "seen": 1797286542.092981,
-    "ast_hash": "93de45979ee3bd08a1743448945ced8b",
+    "mtime": 1797288296.5333936,
+    "seen": 1797288515.4662,
+    "ast_hash": "0e51d82a541e58c8754eea2b6d67582a",
     "semantic_hash": ""
   },
   "LvoqShow/Models/LibraryPlaylist.swift": {
-    "mtime": 1795999817.3487911,
-    "seen": 1796922692.5284932,
-    "ast_hash": "54c47c81c655e87f62737d152a5c7058",
+    "mtime": 1797363257.4504492,
+    "seen": 1797363421.536961,
+    "ast_hash": "737873bb9ef6f6940d1112965c5452cc",
     "semantic_hash": ""
   },
   "LvoqShow/Models/LyricDocument.swift": {
@@ -132,15 +132,15 @@
     "semantic_hash": ""
   },
   "LvoqShow/Models/LyricSlide.swift": {
-    "mtime": 1796928939.4056246,
-    "seen": 1796928942.446461,
-    "ast_hash": "bef08d4ae4461ede62c40a58dfd0b3fc",
+    "mtime": 1797288511.5175526,
+    "seen": 1797288515.466208,
+    "ast_hash": "2765807d3fd2562c8730efbda02a400d",
     "semantic_hash": ""
   },
   "LvoqShow/Models/LyricSlideTag.swift": {
-    "mtime": 1795999817.349212,
-    "seen": 1796922692.528502,
-    "ast_hash": "c269ea377781b595e56a808ef478a4d1",
+    "mtime": 1797288322.1142256,
+    "seen": 1797288515.466209,
+    "ast_hash": "e57f4dd8c147d6f44b9ddc5294f3aff4",
     "semantic_hash": ""
   },
   "LvoqShow/Models/LyricTheme.swift": {
@@ -180,27 +180,27 @@
     "semantic_hash": ""
   },
   "LvoqShow/Models/SlideAnimationProfile.swift": {
-    "mtime": 1795999817.3501482,
-    "seen": 1796922692.5285099,
-    "ast_hash": "5f5b6b6e9e3b5e7d01fa539aa8b086a8",
+    "mtime": 1797288330.9458616,
+    "seen": 1797288515.466219,
+    "ast_hash": "f315464f04823c6c86cc9806dd3ea5f7",
     "semantic_hash": ""
   },
   "LvoqShow/Models/SlideTextStyle.swift": {
-    "mtime": 1796923819.116381,
-    "seen": 1796923821.921761,
-    "ast_hash": "833f21c127f2289cc7f73d3678f24943",
+    "mtime": 1797288329.5948043,
+    "seen": 1797288515.466222,
+    "ast_hash": "34c716df723d436bba166b71322b69b1",
     "semantic_hash": ""
   },
   "LvoqShow/Models/TextAnimationKind.swift": {
-    "mtime": 1796928939.4062815,
-    "seen": 1796928942.446476,
-    "ast_hash": "331cd92327f5664f24dd9c0f94f313fd",
+    "mtime": 1797288319.9424572,
+    "seen": 1797288515.466225,
+    "ast_hash": "f099e3f031c816be5877b6b7c5b58ff6",
     "semantic_hash": ""
   },
   "LvoqShow/Models/TextAnimationStylePreset.swift": {
-    "mtime": 1796923819.1167612,
-    "seen": 1796923821.9217641,
-    "ast_hash": "3ad32bfd1ecbe859fa1784cf39d2b4e9",
+    "mtime": 1797288313.6788108,
+    "seen": 1797288515.4662259,
+    "ast_hash": "63be54cb1be3bebc615a92590653a447",
     "semantic_hash": ""
   },
   "LvoqShow/Models/VideoPlaybackMode.swift": {
@@ -246,32 +246,32 @@
     "semantic_hash": ""
   },
   "LvoqShow/Services/BibleSearchEngine.swift": {
-    "mtime": 1797287087.5978963,
-    "seen": 1797287123.915197,
+    "mtime": 1797287333.1925192,
+    "seen": 1797287336.064235,
     "ast_hash": "19c9276bab618ad36c4ec93c8e43e75c",
     "semantic_hash": ""
   },
   "LvoqShow/Services/BibleSearchIndex.swift": {
-    "mtime": 1797287088.08064,
-    "seen": 1797287123.9151978,
-    "ast_hash": "ca0a1f134fdf34db2a0e2fabe3cb9d17",
+    "mtime": 1797288296.9761965,
+    "seen": 1797288515.46624,
+    "ast_hash": "b9c43e96d62dab2b1645261a7f2c2ece",
     "semantic_hash": ""
   },
   "LvoqShow/Services/BibleSlideBuilder.swift": {
-    "mtime": 1795999817.3524556,
-    "seen": 1796922692.528527,
-    "ast_hash": "7b1ed838fd923a136e67c42449585e45",
+    "mtime": 1797288306.2805986,
+    "seen": 1797288515.4662411,
+    "ast_hash": "271a7d67af50499b0de3ad50a737d46a",
     "semantic_hash": ""
   },
   "LvoqShow/Services/BibleVersionRepository.swift": {
-    "mtime": 1797286530.9052932,
-    "seen": 1797286542.093021,
+    "mtime": 1797287333.1930635,
+    "seen": 1797287336.064244,
     "ast_hash": "3e7514bc6b508d566b92708bb16f48d4",
     "semantic_hash": ""
   },
   "LvoqShow/Services/BibleXMLParser.swift": {
-    "mtime": 1797285929.8452504,
-    "seen": 1797285963.0925949,
+    "mtime": 1797287333.1936944,
+    "seen": 1797287336.064245,
     "ast_hash": "9c0f41c9bf7a1169338fd74fc4d603f2",
     "semantic_hash": ""
   },
@@ -468,8 +468,8 @@
     "semantic_hash": ""
   },
   "LvoqShow/Utilities/BibleVersionDisplayFormatter.swift": {
-    "mtime": 1797287033.5271225,
-    "seen": 1797287123.915252,
+    "mtime": 1797287333.1944003,
+    "seen": 1797287336.064331,
     "ast_hash": "ac811d5652a31ce6cd4b76c272bbd0a8",
     "semantic_hash": ""
   },
@@ -480,9 +480,9 @@
     "semantic_hash": ""
   },
   "LvoqShow/Utilities/DefaultBackgroundPreset.swift": {
-    "mtime": 1796945983.45438,
-    "seen": 1796945986.189045,
-    "ast_hash": "f093e6877d2493e2931d0ec7477fae4c",
+    "mtime": 1797288331.7260861,
+    "seen": 1797288515.4662988,
+    "ast_hash": "ebc803b8bda4cad8a59ebb2869f51825",
     "semantic_hash": ""
   },
   "LvoqShow/Utilities/GlassMorphAnimation.swift": {
@@ -498,9 +498,9 @@
     "semantic_hash": ""
   },
   "LvoqShow/Utilities/LibrarySearch.swift": {
-    "mtime": 1795999817.3577294,
-    "seen": 1796922692.528578,
-    "ast_hash": "55687877d24859d24957fbe8769d5a6b",
+    "mtime": 1797288324.6799705,
+    "seen": 1797288515.4663029,
+    "ast_hash": "e8f8ad4a58aa58c04a518b04fbdbac30",
     "semantic_hash": ""
   },
   "LvoqShow/Utilities/LibrarySearchHighlight.swift": {
@@ -522,8 +522,8 @@
     "semantic_hash": ""
   },
   "LvoqShow/Utilities/MacFileImportPanel.swift": {
-    "mtime": 1797286466.3961298,
-    "seen": 1797286542.093083,
+    "mtime": 1797287333.1947417,
+    "seen": 1797287336.064343,
     "ast_hash": "175bc49034b3d554860998ac01968068",
     "semantic_hash": ""
   },
@@ -582,9 +582,9 @@
     "semantic_hash": ""
   },
   "LvoqShow/ViewModels/AppViewModel.swift": {
-    "mtime": 1797286531.858598,
-    "seen": 1797286542.093097,
-    "ast_hash": "1e53bdd6f14444424081c8df6356c2cc",
+    "mtime": 1797361679.5233524,
+    "seen": 1797362423.5723379,
+    "ast_hash": "f0a6336ac98e4ddc3bc720ed01c90ed1",
     "semantic_hash": ""
   },
   "LvoqShow/ViewModels/PresentationState.swift": {
@@ -594,8 +594,8 @@
     "semantic_hash": ""
   },
   "LvoqShow/Views/Bible/BiblePresentationSheet.swift": {
-    "mtime": 1797287084.4184732,
-    "seen": 1797287123.915282,
+    "mtime": 1797287333.1961143,
+    "seen": 1797287336.064362,
     "ast_hash": "aaa43eb359c372dd497f3da1f872b588",
     "semantic_hash": ""
   },
@@ -612,8 +612,8 @@
     "semantic_hash": ""
   },
   "LvoqShow/Views/Bible/BibleXMLDocumentPicker.swift": {
-    "mtime": 1797286472.7692606,
-    "seen": 1797286542.0931032,
+    "mtime": 1797287333.196589,
+    "seen": 1797287336.064366,
     "ast_hash": "ae6015b2b0256a32a227df724e6673c7",
     "semantic_hash": ""
   },
@@ -624,9 +624,9 @@
     "semantic_hash": ""
   },
   "LvoqShow/Views/CenterPanel/PresentationPreviewView.swift": {
-    "mtime": 1796954392.194451,
-    "seen": 1796954394.746067,
-    "ast_hash": "cdf0dd3bb5d7e6d5575425bcfe922f7a",
+    "mtime": 1797292938.165652,
+    "seen": 1797292943.7065978,
+    "ast_hash": "030fc3eb5b1b41e1417368932f425898",
     "semantic_hash": ""
   },
   "LvoqShow/Views/CenterPanel/SlideGridView.swift": {
@@ -690,9 +690,9 @@
     "semantic_hash": ""
   },
   "LvoqShow/Views/Components/LibrarySearchField.swift": {
-    "mtime": 1795999817.3640192,
-    "seen": 1796922692.528618,
-    "ast_hash": "d851a078463a8176e248e43ec86ef4a2",
+    "mtime": 1797362358.0898747,
+    "seen": 1797362423.572366,
+    "ast_hash": "a3ee2963f87ebf1999e5c57cc7af4bf1",
     "semantic_hash": ""
   },
   "LvoqShow/Views/Components/LoopingVideoBackground.swift": {
@@ -702,9 +702,9 @@
     "semantic_hash": ""
   },
   "LvoqShow/Views/Components/LyricSlideLivePreview.swift": {
-    "mtime": 1796928939.4087722,
-    "seen": 1796928942.446589,
-    "ast_hash": "c654eb3b74ab46ce23e204bc9e5ba3dc",
+    "mtime": 1797288323.2126176,
+    "seen": 1797288515.466356,
+    "ast_hash": "b9fb539b657c60fd9406c1ff402b0c32",
     "semantic_hash": ""
   },
   "LvoqShow/Views/Components/NavigationSplitViewClearBackground.swift": {
@@ -714,9 +714,9 @@
     "semantic_hash": ""
   },
   "LvoqShow/Views/Components/PlaylistFilterBar.swift": {
-    "mtime": 1795999817.3646963,
-    "seen": 1796922692.528624,
-    "ast_hash": "f4b4aac3445929a4f53b40795ca63f3e",
+    "mtime": 1797363258.461706,
+    "seen": 1797363421.5371158,
+    "ast_hash": "9dd0735c5bfb234040175857141b1664",
     "semantic_hash": ""
   },
   "LvoqShow/Views/Components/PresentationActionsToolbar.swift": {
@@ -786,15 +786,15 @@
     "semantic_hash": ""
   },
   "LvoqShow/Views/Components/TextAnimationEditorSection.swift": {
-    "mtime": 1796923819.1203399,
-    "seen": 1796923821.921953,
-    "ast_hash": "16bd26099181c29352bd9ac58e2b01a5",
+    "mtime": 1797288399.664698,
+    "seen": 1797288515.466377,
+    "ast_hash": "868e6510cabcb6042e89f8fb475c3102",
     "semantic_hash": ""
   },
   "LvoqShow/Views/Components/TextStyleSlidePreviewNavigator.swift": {
-    "mtime": 1796928939.4095056,
-    "seen": 1796928942.446612,
-    "ast_hash": "058300903bd2aa603ecc5668b0c7299c",
+    "mtime": 1797288323.6061168,
+    "seen": 1797288515.4663832,
+    "ast_hash": "80759f4c9bc87e4de3f13013f818c713",
     "semantic_hash": ""
   },
   "LvoqShow/Views/Components/ThemePreviewCard.swift": {
@@ -840,15 +840,15 @@
     "semantic_hash": ""
   },
   "LvoqShow/Views/LeftPanel/MediaLibraryPanelView.swift": {
-    "mtime": 1796945983.4556746,
-    "seen": 1796945986.189135,
-    "ast_hash": "528ca3e3f6d95ca015050c0da1cb9c1e",
+    "mtime": 1797363259.971998,
+    "seen": 1797363421.5371509,
+    "ast_hash": "c027c8517998fb879b3a6c756e718f7e",
     "semantic_hash": ""
   },
   "LvoqShow/Views/Main/MainView.swift": {
-    "mtime": 1797285513.1261048,
-    "seen": 1797285531.167917,
-    "ast_hash": "372b6178677093782907c3feadc10005",
+    "mtime": 1797361680.2138715,
+    "seen": 1797362423.5724108,
+    "ast_hash": "e9bf04fab73685c1a77c79b4432a3509",
     "semantic_hash": ""
   },
   "LvoqShow/Views/Main/WorkspaceCompactLayout.swift": {
@@ -864,9 +864,9 @@
     "semantic_hash": ""
   },
   "LvoqShow/Views/Modals/GlobalStyleEditorView.swift": {
-    "mtime": 1796941299.8578923,
-    "seen": 1796941303.250161,
-    "ast_hash": "eb06e4f4eb2a1239d6ca7b03757d5740",
+    "mtime": 1797288400.3277445,
+    "seen": 1797288515.4664,
+    "ast_hash": "6e131f8e665d28321f2cd20f2ac26db0",
     "semantic_hash": ""
   },
   "LvoqShow/Views/Modals/LyricEditorChrome.swift": {
@@ -888,33 +888,33 @@
     "semantic_hash": ""
   },
   "LvoqShow/Views/Modals/PlaylistGlassModal.swift": {
-    "mtime": 1795999817.3692918,
-    "seen": 1796922692.5286589,
-    "ast_hash": "2554d15c6034a683eb7b4b521e16d231",
+    "mtime": 1797363283.9351702,
+    "seen": 1797363421.537162,
+    "ast_hash": "dcf85e987e7347c6057689c6ce0b570e",
     "semantic_hash": ""
   },
   "LvoqShow/Views/Modals/PlaylistSheets.swift": {
-    "mtime": 1796003268.9238358,
-    "seen": 1796922692.52866,
-    "ast_hash": "40d98688eedad1cef461187a57625e7b",
+    "mtime": 1797363283.111029,
+    "seen": 1797363421.537163,
+    "ast_hash": "71cd28a798da2771a9deead8656e9874",
     "semantic_hash": ""
   },
   "LvoqShow/Views/Modals/SettingsSheet.swift": {
-    "mtime": 1797285364.829792,
-    "seen": 1797285373.851487,
-    "ast_hash": "b2ac816d349936dc5636923d592c5040",
+    "mtime": 1797362364.4156363,
+    "seen": 1797362423.572424,
+    "ast_hash": "9f82f53be069e2c37c56ce02859b5604",
     "semantic_hash": ""
   },
   "LvoqShow/Views/Modals/SlideDetailEditorView.swift": {
-    "mtime": 1795999817.3697755,
-    "seen": 1796922692.5286632,
-    "ast_hash": "b292d21ff339f4e0abb0e37a16c35894",
+    "mtime": 1797288399.9189224,
+    "seen": 1797288515.46641,
+    "ast_hash": "e6aa2ba796d598a68b348af420c310bc",
     "semantic_hash": ""
   },
   "LvoqShow/Views/RightPanel/LyricsLibraryPanelView.swift": {
-    "mtime": 1796945983.4562395,
-    "seen": 1796945986.189152,
-    "ast_hash": "0f5d1092de011b13cdcd07c87e0d7e11",
+    "mtime": 1797363259.1721144,
+    "seen": 1797363421.537167,
+    "ast_hash": "9098c4228066901b4f16772a7523eb83",
     "semantic_hash": ""
   },
   "LvoqShowTests/LocalImageDecoderTests.swift": {
@@ -924,9 +924,9 @@
     "semantic_hash": ""
   },
   "LvoqShowTests/LyrioraTests.swift": {
-    "mtime": 1797287114.206305,
-    "seen": 1797287123.9154098,
-    "ast_hash": "882b81db18678ec9287966008ac7358d",
+    "mtime": 1797361700.9318824,
+    "seen": 1797362423.572433,
+    "ast_hash": "c9eaee9fd2e9cb8f931cfe56290523e7",
     "semantic_hash": ""
   },
   "LvoqShowTests/ProPresenterPresentationParserTests.swift": {
@@ -972,9 +972,9 @@
     "semantic_hash": ""
   },
   "LvoqShow/Views/Components/TextAnimationPresetPicker.swift": {
-    "mtime": 1796923819.1206307,
-    "seen": 1796923826.44627,
-    "ast_hash": "786867a7bbaee9e40fb1a4c67e925f8f",
+    "mtime": 1797288314.2212145,
+    "seen": 1797288515.466379,
+    "ast_hash": "5dbf0a572b2715655c1ea4791b9f0380",
     "semantic_hash": ""
   },
   "LvoqShow/Views/Components/TextFrameEditorCanvas.swift": {
@@ -990,9 +990,9 @@
     "semantic_hash": ""
   },
   "LvoqShow/Models/LyricMotionMood.swift": {
-    "mtime": 1796928939.4054015,
-    "seen": 1796928945.505322,
-    "ast_hash": "482f04f9ca3f20f77fa5a8e691659ae2",
+    "mtime": 1797288311.4085357,
+    "seen": 1797288515.466205,
+    "ast_hash": "57d2abc8a2d00c65ec76cfdb6a36abc6",
     "semantic_hash": ""
   },
   "LvoqShow/Models/SlideTypographyDirection.swift": {
@@ -1026,9 +1026,9 @@
     "semantic_hash": ""
   },
   "LvoqShow/Views/Components/LyricEditorSlideRail.swift": {
-    "mtime": 1796941299.8572853,
-    "seen": 1796941303.2501152,
-    "ast_hash": "6f959d3c61973830ad99f8349ae949a8",
+    "mtime": 1797288322.8918953,
+    "seen": 1797288515.4663548,
+    "ast_hash": "6ec840f29f9026f05b98c8c9e7cd458a",
     "semantic_hash": ""
   },
   "LvoqShow/Services/LyricSlideTextSpan.swift": {
@@ -1062,8 +1062,8 @@
     "semantic_hash": ""
   },
   "LvoqShow/Services/AppTourStore.swift": {
-    "mtime": 1797285526.1975708,
-    "seen": 1797285531.167765,
+    "mtime": 1797287333.1921742,
+    "seen": 1797287336.064234,
     "ast_hash": "97f3a77ddcff2e614e5337072a63148d",
     "semantic_hash": ""
   },
@@ -1074,14 +1074,14 @@
     "semantic_hash": ""
   },
   "LvoqShow/Views/Components/AppTourOverlay.swift": {
-    "mtime": 1797285512.9542942,
-    "seen": 1797285531.167865,
+    "mtime": 1797287333.1973398,
+    "seen": 1797287336.064379,
     "ast_hash": "a9121b0a4756c61cba47e71d96b61c1c",
     "semantic_hash": ""
   },
   "LvoqShow/Services/BundledBibleCatalog.swift": {
-    "mtime": 1797286457.8066897,
-    "seen": 1797286542.093024,
+    "mtime": 1797287333.1939714,
+    "seen": 1797288515.466246,
     "ast_hash": "95a6ef9ab4b98d503f4d31c768f296db",
     "semantic_hash": ""
   }

@@ -27,7 +27,7 @@ struct TextStyleSlidePreviewNavigator: View {
                         .minimumScaleFactor(0.8)
 
                     if slides.indices.contains(selectedIndex) {
-                        Text(slides[selectedIndex].tag.localizedName(for: language))
+                        Text(slides[selectedIndex].tag.interfaceName)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }

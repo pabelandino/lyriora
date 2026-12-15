@@ -30,10 +30,9 @@ struct BibleSearchIndex: Sendable {
                                 chapter: chapter.number,
                                 verse: verse.number
                             ),
-                            referenceTitle: bookInfo.formattedReference(
+                            referenceTitle: bookInfo.localizedReference(
                                 chapter: chapter.number,
-                                verse: verse.number,
-                                preferSpanish: true
+                                verse: verse.number
                             ),
                             normalizedText: BibleBookCatalog.normalize(verse.text),
                             originalText: verse.text

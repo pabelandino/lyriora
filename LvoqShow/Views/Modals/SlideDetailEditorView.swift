@@ -86,7 +86,7 @@ struct SlideDetailEditorView: View {
                 slide: slide,
                 style: activeStyle.wrappedValue,
                 language: language,
-                scopeLabel: "Live Preview",
+                scopeLabel: AppLocalization.text("Live Preview"),
                 compact: true,
                 backgroundStyle: .settingsDefault(defaultBackgroundSettings),
                 animationProfile: animationProfileBinding.wrappedValue,
@@ -118,7 +118,7 @@ struct SlideDetailEditorView: View {
                 GroupBox("Tag") {
                     Picker("Section", selection: $slide.tag) {
                         ForEach(LyricSlideTag.allCases) { sectionTag in
-                            Text(sectionTag.localizedName(for: language)).tag(sectionTag)
+                            Text(sectionTag.interfaceName).tag(sectionTag)
                         }
                     }
                     .pickerStyle(.menu)

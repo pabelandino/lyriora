@@ -163,7 +163,7 @@ struct GlobalStyleEditorContent: View {
                 slide: previewSlideForDisplay,
                 style: previewStyle,
                 language: language,
-                scopeLabel: usesLyricSlides ? "Lyric Preview" : "Sample Preview",
+                scopeLabel: usesLyricSlides ? AppLocalization.text("Lyric Preview") : AppLocalization.text("Sample Preview"),
                 compact: true,
                 backgroundStyle: .settingsDefault(defaultBackgroundSettings),
                 animationProfile: displayedAnimationProfile,

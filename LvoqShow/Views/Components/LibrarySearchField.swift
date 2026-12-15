@@ -84,6 +84,14 @@ struct LibraryMorphSearchHeader<Leading: View, Trailing: View>: View {
         }
     }
 
+    private var localizedTitle: String {
+        AppLocalization.text(String.LocalizationValue(stringLiteral: title))
+    }
+
+    private var localizedPlaceholder: String {
+        AppLocalization.text(String.LocalizationValue(stringLiteral: placeholder))
+    }
+
     private var resolvedTitleIconSize: CGFloat {
         if let titleIconPointSize {
             return titleIconPointSize
@@ -98,17 +106,17 @@ struct LibraryMorphSearchHeader<Leading: View, Trailing: View>: View {
                 .font(.system(size: resolvedTitleIconSize, weight: .semibold))
                 .foregroundStyle(.primary)
                 .frame(width: resolvedTitleIconSize + 6, height: resolvedTitleIconSize + 6)
-                .accessibilityLabel(title)
+                .accessibilityLabel(localizedTitle)
         } else {
             ViewThatFits(in: .horizontal) {
-                Label(title, systemImage: systemImage)
+                Label(localizedTitle, systemImage: systemImage)
                     .font(workspaceCompactLayout ? .subheadline.weight(.semibold) : .headline)
                     .foregroundStyle(.primary)
                     .lineLimit(1)
 
                 HStack(spacing: 6) {
                     Image(systemName: systemImage)
-                    Text(title)
+                    Text(localizedTitle)
                         .lineLimit(1)
                         .truncationMode(.tail)
                 }
@@ -118,7 +126,7 @@ struct LibraryMorphSearchHeader<Leading: View, Trailing: View>: View {
                 Image(systemName: systemImage)
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(.primary)
-                    .accessibilityLabel(title)
+                    .accessibilityLabel(localizedTitle)
             }
         }
     }
@@ -147,7 +155,7 @@ struct LibraryMorphSearchHeader<Leading: View, Trailing: View>: View {
             )
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Search \(title.lowercased())")
+        .accessibilityLabel(AppLocalization.format("Search %@", localizedTitle.lowercased()))
     }
 
     private var expandedSearchField: some View {
@@ -157,7 +165,7 @@ struct LibraryMorphSearchHeader<Leading: View, Trailing: View>: View {
                 .foregroundStyle(GlassControlChrome.iconForeground(for: colorScheme))
                 .frame(width: controlSize, height: controlSize)
 
-            TextField(placeholder, text: $searchText)
+            TextField(localizedPlaceholder, text: $searchText)
                 .font(workspaceCompactLayout ? .caption : .subheadline)
                 .textFieldStyle(.plain)
                 .focused($isFocused)

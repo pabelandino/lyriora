@@ -15,10 +15,10 @@ enum PresentationFontDesign: String, Codable, CaseIterable, Identifiable, Sendab
 
     var label: String {
         switch self {
-        case .default: "Default"
-        case .rounded: "Rounded"
-        case .serif: "Serif"
-        case .monospaced: "Monospaced"
+        case .default: AppLocalization.text("Default")
+        case .rounded: AppLocalization.text("Rounded")
+        case .serif: AppLocalization.text("Serif")
+        case .monospaced: AppLocalization.text("Monospaced")
         }
     }
 }

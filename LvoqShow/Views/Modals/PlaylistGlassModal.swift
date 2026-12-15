@@ -97,7 +97,7 @@ struct PlaylistModalHeader: View {
                 GlassCircleIcon(systemName: "xmark", diameter: 38, symbolSize: 14)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Close")
+            .accessibilityLabel(AppLocalization.text("Close"))
         }
     }
 }
@@ -284,13 +284,13 @@ struct PlaylistGlassNameField: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Playlist name")
+            Text(AppLocalization.text("Playlist name"))
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .textCase(.uppercase)
                 .tracking(0.5)
 
-            TextField("Sunday Service", text: $name)
+            TextField(AppLocalization.text("Sunday Service"), text: $name)
                 .font(.title2.weight(.bold))
                 .textFieldStyle(.plain)
                 .padding(.horizontal, 14)

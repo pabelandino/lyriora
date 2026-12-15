@@ -880,7 +880,7 @@ private struct MediaThumbnailView: View {
 
     private var overflowActions: [GlassOverflowMenu.Action] {
         var actions: [GlassOverflowMenu.Action] = [
-            .init(title: "Rename", systemImage: "pencil", handler: onRename)
+            .init(title: AppLocalization.text("Rename"), systemImage: "pencil", handler: onRename)
         ]
 
         if !addToPlaylistActions.isEmpty {
@@ -888,7 +888,7 @@ private struct MediaThumbnailView: View {
         }
 
         actions.append(
-            .init(title: "Delete", systemImage: "trash", role: .destructive, handler: onRemove)
+            .init(title: AppLocalization.text("Delete"), systemImage: "trash", role: .destructive, handler: onRemove)
         )
         return actions
     }

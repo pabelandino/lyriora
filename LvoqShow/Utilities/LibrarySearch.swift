@@ -39,7 +39,10 @@ extension LyricDocument {
         var parts = [title, content]
 
         for section in sourceSections {
-            parts.append(section.tag.localizedName(for: language))
+            parts.append(section.tag.interfaceName)
+            parts.append(section.tag.displayName)
+            parts.append(section.tag.spanishName)
+            parts.append(section.tag.portugueseName)
             parts.append(contentsOf: section.lines)
         }
 
@@ -91,7 +94,7 @@ extension LyricDocument {
                 }
             }
 
-            let sectionLabel = section.tag.localizedName(for: language)
+            let sectionLabel = section.tag.interfaceName
             if let highlight = highlight(in: sectionLabel, query: query) {
                 return highlight
             }

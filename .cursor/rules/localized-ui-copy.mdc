@@ -1,14 +1,33 @@
 ---
-description: User-facing controls and windows must ship in English, Spanish, and Portuguese.
+description: Every new control, window, or label the user can read must ship in English, Spanish, and Portuguese.
 alwaysApply: true
 ---
 
 # Localized UI copy
 
-Every control, window, alert, menu, help tip, and empty state the user can read must exist in English, Spanish, and Portuguese.
+Any new control, window, sheet, alert, menu, picker, placeholder, empty state, help tip, or accessibility label the user can read ships in English, Spanish, and Portuguese in the same change. A control is not done until the catalog has all three.
 
-- Add the key to `LvoqShow/Localization/Localizable.xcstrings` with `en`, `es`, and `pt` before using it.
-- Read it through `L10n` with `AppLocalization.resolvedLocale`, so the in-app language matches the system language.
-- SwiftUI string literals such as `Text("Save")` only count once that exact key has all three languages in the catalog.
-- Do not hardcode Spanish or English in a view, button, picker label, or dialog.
-- Comments in code stay in English. This rule is about text the user sees.
+1. Add the exact key to `LvoqShow/Localization/Localizable.xcstrings` with `en`, `es`, and `pt` before using it.
+2. Resolve it with `AppLocalization.text` or `AppLocalization.format`, or with an `L10n` helper that calls those. Pass that `String` into the control.
+3. Keep format placeholders (`%@`, `%lld`) identical in all three languages.
+4. Do not hardcode Spanish, English, or Portuguese in a view. Comments in code stay in English.
+
+These do not look up the catalog. A missing key is shown as the English key:
+
+- String interpolation, such as `"All \(kind)"`
+- `Text`, `Button`, `Toggle`, or an alert given a plain `String`
+- Menu and overflow action titles stored as `String`
+- `accessibilityLabel` when the argument is a `String`
+
+`Text("Save")` is valid only when that exact key already has `en`, `es`, and `pt`.
+
+```swift
+// Incomplete: the interpolation is never translated.
+Text(playlist?.name ?? "All \(kind.title.lowercased())")
+menuAction(title: "Edit")
+
+// Done: catalog keys exist in en, es, and pt, and the control receives the resolved string.
+Text(playlist?.name ?? AppLocalization.text("All lyrics"))
+menuAction(title: AppLocalization.text("Edit"))
+Text(AppLocalization.format("%lld of %lld", completed, total))
+```

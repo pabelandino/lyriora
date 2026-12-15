@@ -22,8 +22,8 @@ struct TextAnimationStylePreset: Identifiable, Sendable {
 
     static let movidas = TextAnimationStylePreset(
         id: "movidas",
-        name: "Movidas",
-        subtitle: "Entrada fuerte · glitch y slam",
+        name: "Upbeat",
+        subtitle: "Strong entrance · glitch and slam",
         systemImage: "bolt.horizontal.fill",
         profile: SlideAnimationProfile(
             transitionKind: .slideUp,
@@ -37,8 +37,8 @@ struct TextAnimationStylePreset: Identifiable, Sendable {
 
     static let alegre = TextAnimationStylePreset(
         id: "alegre",
-        name: "Alegre",
-        subtitle: "Pop colorido · neon continuo",
+        name: "Joyful",
+        subtitle: "Colorful pop · steady neon",
         systemImage: "party.popper.fill",
         profile: SlideAnimationProfile(
             transitionKind: .popIn,
@@ -52,8 +52,8 @@ struct TextAnimationStylePreset: Identifiable, Sendable {
 
     static let adoracion = TextAnimationStylePreset(
         id: "adoracion",
-        name: "Adoración",
-        subtitle: "Entrada suave · brillo persistente",
+        name: "Worship",
+        subtitle: "Soft entrance · lasting glow",
         systemImage: "hands.sparkles.fill",
         profile: SlideAnimationProfile(
             transitionKind: .fadeIn,
@@ -67,8 +67,8 @@ struct TextAnimationStylePreset: Identifiable, Sendable {
 
     static let cinematografico = TextAnimationStylePreset(
         id: "cinematografico",
-        name: "Cinematográfico",
-        subtitle: "Entrada lateral · eco y cromático",
+        name: "Cinematic",
+        subtitle: "Side entrance · echo and chromatic",
         systemImage: "film.fill",
         profile: SlideAnimationProfile(
             transitionKind: .slideLeft,
@@ -83,7 +83,7 @@ struct TextAnimationStylePreset: Identifiable, Sendable {
     static let minimal = TextAnimationStylePreset(
         id: "minimal",
         name: "Minimal",
-        subtitle: "Solo fade limpio",
+        subtitle: "Clean fade only",
         systemImage: "circle.hexagongrid.fill",
         profile: SlideAnimationProfile(
             transitionKind: .fadeIn,
@@ -94,6 +94,9 @@ struct TextAnimationStylePreset: Identifiable, Sendable {
 }
 
 extension TextAnimationStylePreset {
+    var localizedName: String { AppLocalization.text(String.LocalizationValue(stringLiteral: name)) }
+    var localizedSubtitle: String { AppLocalization.text(String.LocalizationValue(stringLiteral: subtitle)) }
+
     func appliedProfile() -> SlideAnimationProfile {
         profile
     }
