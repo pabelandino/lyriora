@@ -28,9 +28,11 @@ struct MainView: View {
             )
 
             adaptiveWorkspace
+                .refreshOnLanguageChange(viewModel.languageRevision)
 
             if viewModel.isAppTourPresented {
                 AppTourOverlay(anchors: appTourAnchors, onFinish: viewModel.completeAppTour)
+                    .refreshOnLanguageChange(viewModel.languageRevision)
                     .zIndex(40)
             }
         }

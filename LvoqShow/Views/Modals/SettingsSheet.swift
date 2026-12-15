@@ -21,23 +21,23 @@ struct SettingsSheet: View {
                 defaultBackgroundSection
 
                 Section {
-                    Button("Reset to Default Settings", role: .destructive) {
+                    Button(AppLocalization.text("Reset to Default Settings"), role: .destructive) {
                         isResetConfirmationPresented = true
                     }
                 } footer: {
-                    Text("Restores the default background and the other saved options.")
+                    Text(AppLocalization.text("Restores the default background and the other saved options."))
                 }
             }
             #if os(macOS)
             .formStyle(.grouped)
             #endif
-            .navigationTitle("Settings")
+            .navigationTitle(AppLocalization.text("Settings"))
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
+                    Button(AppLocalization.text("Done")) {
                         viewModel.saveSettings()
                         dismiss()
                     }
@@ -46,25 +46,26 @@ struct SettingsSheet: View {
             .onChange(of: viewModel.settings) { _, _ in
                 viewModel.saveSettings()
             }
-            .alert("Delete All Lyrics?", isPresented: $isDeleteAllLyricsConfirmationPresented) {
-                Button("Cancel", role: .cancel) {}
+            .alert(AppLocalization.text("Delete All Lyrics?"), isPresented: $isDeleteAllLyricsConfirmationPresented) {
+                Button(AppLocalization.text("Cancel"), role: .cancel) {}
 
-                Button("Delete All", role: .destructive) {
+                Button(AppLocalization.text("Delete All"), role: .destructive) {
                     viewModel.deleteAllLyrics()
                 }
             } message: {
-                Text("This permanently removes every lyric JSON file in your library folder. Playlists that reference those items will be updated. Media files are not deleted.")
+                Text(AppLocalization.text("This permanently removes every lyric JSON file in your library folder. Playlists that reference those items will be updated. Media files are not deleted."))
             }
-            .alert("Reset Settings?", isPresented: $isResetConfirmationPresented) {
-                Button("Cancel", role: .cancel) {}
+            .alert(AppLocalization.text("Reset Settings?"), isPresented: $isResetConfirmationPresented) {
+                Button(AppLocalization.text("Cancel"), role: .cancel) {}
 
-                Button("Reset Settings", role: .destructive) {
+                Button(AppLocalization.text("Reset Settings"), role: .destructive) {
                     viewModel.resetSettings()
                 }
             } message: {
-                Text("All settings, including the default background, will be restored to their defaults. This action cannot be undone.")
+                Text(AppLocalization.text("All settings, including the default background, will be restored to their defaults. This action cannot be undone."))
             }
         }
+        .refreshOnLanguageChange(viewModel.languageRevision)
         #if os(macOS)
         .frame(width: 540)
         .frame(minHeight: 640)
@@ -94,6 +95,7 @@ struct SettingsSheet: View {
             get: { viewModel.settings.uiLanguageCode ?? "system" },
             set: { newValue in
                 viewModel.settings.uiLanguageCode = newValue == "system" ? nil : newValue
+                viewModel.saveSettings()
             }
         )
     }
@@ -129,14 +131,14 @@ struct SettingsSheet: View {
         Section {
             lyricsStorageRow
 
-            Button("Delete All Lyrics", role: .destructive) {
+            Button(AppLocalization.text("Delete All Lyrics"), role: .destructive) {
                 isDeleteAllLyricsConfirmationPresented = true
             }
             .disabled(viewModel.lyrics.isEmpty)
         } header: {
-            Text("Lyrics Library")
+            Text(AppLocalization.text("Lyrics Library"))
         } footer: {
-            Text("Each song is a `.lyric` JSON file in that folder. Deleting all lyrics does not remove imported media from Documents/Media.")
+            Text(AppLocalization.text("Each song is a `.lyric` JSON file in that folder. Deleting all lyrics does not remove imported media from Documents/Media."))
         }
     }
 
@@ -147,7 +149,7 @@ struct SettingsSheet: View {
                 .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12))
 
             VStack(alignment: .leading, spacing: 8) {
-                Text("Blur: \(Int(viewModel.settings.defaultBackground.blurRadius)) pt")
+                Text(AppLocalization.format("Blur: %lld pt", Int(viewModel.settings.defaultBackground.blurRadius)))
                 Slider(
                     value: $viewModel.settings.defaultBackground.blurRadius,
                     in: 24...80,
@@ -156,7 +158,7 @@ struct SettingsSheet: View {
             }
 
             VStack(alignment: .leading, spacing: 8) {
-                Text("Overlay: \(Int(viewModel.settings.defaultBackground.overlayOpacity * 100))%")
+                Text(AppLocalization.format("Overlay: %lld%%", Int(viewModel.settings.defaultBackground.overlayOpacity * 100)))
                 Slider(
                     value: $viewModel.settings.defaultBackground.overlayOpacity,
                     in: 0.10...0.50,
@@ -164,9 +166,9 @@ struct SettingsSheet: View {
                 )
             }
         } header: {
-            Text("Default Background")
+            Text(AppLocalization.text("Default Background"))
         } footer: {
-            Text("Follows light and dark mode. Used when no image is selected across the app, preview, slides, and external display.")
+            Text(AppLocalization.text("Follows light and dark mode. Used when no image is selected across the app, preview, slides, and external display."))
         }
     }
 
@@ -182,7 +184,7 @@ struct SettingsSheet: View {
     private var lyricsStorageRow: some View {
         #if os(macOS)
         VStack(alignment: .leading, spacing: 6) {
-            Text("Stored in")
+            Text(AppLocalization.text("Stored in"))
                 .font(.subheadline.weight(.medium))
             Text(viewModel.lyricsStorageDirectoryPath)
                 .font(.callout.monospaced())
@@ -192,7 +194,7 @@ struct SettingsSheet: View {
         }
         .padding(.vertical, 4)
         #else
-        LabeledContent("Stored in", value: viewModel.lyricsStorageDirectoryPath)
+        LabeledContent(AppLocalization.text("Stored in"), value: viewModel.lyricsStorageDirectoryPath)
             .font(.caption)
             .textSelection(.enabled)
         #endif

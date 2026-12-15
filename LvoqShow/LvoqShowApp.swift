@@ -28,6 +28,7 @@ struct LvoqShowApp: App {
                     viewModel: viewModel,
                     existingLyricID: launch.existingLyricID
                 )
+                .appLocaleEnvironment(languageCode: viewModel.settings.uiLanguageCode)
                 .macHiddenTitleBarWindow(allowsBackgroundDrag: false)
             }
         }

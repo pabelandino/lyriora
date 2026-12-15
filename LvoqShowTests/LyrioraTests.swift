@@ -56,6 +56,22 @@ struct LvoqShowTests {
         #expect(abbreviated?.verse == 16)
     }
 
+    @Test func interfaceCopyFollowsSelectedLanguage() {
+        let previous = AppLocalization.preferredLanguageCode
+        defer { AppLocalization.apply(preferredLanguageCode: previous) }
+
+        AppLocalization.apply(preferredLanguageCode: "es")
+        #expect(L10n.Settings.languageSection == "Idioma")
+        #expect(Bundle.main.localizedString(forKey: "Done", value: nil, table: "Localizable") == "Listo")
+        #expect(String(localized: "Done", table: "Localizable") == "Listo")
+
+        AppLocalization.apply(preferredLanguageCode: "pt")
+        #expect(Bundle.main.localizedString(forKey: "Done", value: nil, table: "Localizable") == "Concluído")
+
+        AppLocalization.apply(preferredLanguageCode: nil)
+        #expect(Bundle.main.localizedString(forKey: "Done", value: nil, table: "Localizable") == "Done")
+    }
+
     @Test func bibleReferenceFollowsAppLanguage() {
         let book = BibleBookCatalog.book(number: 43)
         let previous = AppLocalization.preferredLanguageCode

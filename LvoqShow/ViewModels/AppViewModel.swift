@@ -32,6 +32,8 @@ final class AppViewModel {
     var showBackground = true
     var showLyrics = true
     var settings = AppSettings.default
+    /// Bumped when the in-app language changes so visible labels are rebuilt.
+    var languageRevision = 0
 
     var videoPlaybackMode: VideoPlaybackMode = .loop
     var isVideoPlaying = true
@@ -118,6 +120,10 @@ final class AppViewModel {
         self.playlistRepository = playlistRepository ?? PlaylistRepository()
         self.bibleVersionRepository = bibleVersionRepository ?? BibleVersionRepository()
         self.externalDisplayManager = externalDisplayManager ?? ExternalDisplayManager()
+        if let loaded = try? self.settingsRepository.load() {
+            settings = loaded
+        }
+        AppLocalization.apply(preferredLanguageCode: settings.uiLanguageCode)
         self.videoPlayback.onDurationUpdate = { [weak self] duration in
             guard let self, let asset = selectedBackgroundAsset else { return }
             videoDurationByFileName[asset.fileName] = duration
@@ -763,6 +769,7 @@ final class AppViewModel {
         AppLocalization.apply(preferredLanguageCode: settings.uiLanguageCode)
         try? settingsRepository.save(settings)
         if previousLanguage != AppLocalization.preferredLanguageCode {
+            languageRevision += 1
             refreshBibleSlidesIfNeeded()
         }
     }
