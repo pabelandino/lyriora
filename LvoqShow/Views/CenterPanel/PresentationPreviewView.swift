@@ -409,7 +409,7 @@ struct PresentationContentView: View {
                         youtubePlayback: youtubePlayback
                     )
                 } else {
-                    ConfigurableDefaultGradientView(settings: defaultBackgroundSettings)
+                    DefaultBackgroundCanvas(settings: defaultBackgroundSettings)
                 }
             } else {
                 Color.black

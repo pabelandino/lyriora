@@ -38,6 +38,18 @@ struct DefaultBackgroundSettingsTests {
         #expect(decoded.showsPhotoCredit)
     }
 
+    @Test func previousPhotoOverlayMigratesToTheDarkerDefault() throws {
+        let json = """
+        {
+          "preset": "meshWaves",
+          "blurRadius": 0,
+          "overlayOpacity": 0.10
+        }
+        """.data(using: .utf8)!
+        let decoded = try JSONDecoder().decode(DefaultBackgroundSettings.self, from: json)
+        #expect(decoded.overlayOpacity == DefaultBackgroundSettings.default.overlayOpacity)
+    }
+
     @Test func bundledPhotoPageURLPointsAtThePexelsPhoto() {
         #expect(
             DefaultBackgroundSettings.bundledPhotoPageURL?.absoluteString

@@ -67,7 +67,7 @@ struct PresentationBackgroundView: View {
                 }
             }
         } else {
-            ConfigurableDefaultGradientView(settings: defaultBackgroundSettings)
+            DefaultBackgroundCanvas(settings: defaultBackgroundSettings)
         }
     }
 }
@@ -101,7 +101,7 @@ struct LocalFileImageBackground: View {
                         .scaledToFit()
                 }
             } else {
-                ConfigurableDefaultGradientView(settings: defaultBackgroundSettings)
+                DefaultBackgroundCanvas(settings: defaultBackgroundSettings)
             }
         }
         .task(id: url) {

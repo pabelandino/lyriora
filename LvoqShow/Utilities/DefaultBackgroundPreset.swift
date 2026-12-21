@@ -153,7 +153,7 @@ struct DefaultBackgroundSettings: Codable, Equatable, Sendable {
     static let `default` = DefaultBackgroundSettings(
         preset: .meshWaves,
         blurRadius: 0,
-        overlayOpacity: 0.10
+        overlayOpacity: 0.50
     )
 
     /// Public Pexels page for the bundled photo. The credit link opens this URL.
@@ -165,6 +165,8 @@ struct DefaultBackgroundSettings: Codable, Equatable, Sendable {
     /// show the new photo clearly when the saved values were only the old defaults.
     private static let legacyDefaultBlurRadius = 72.0
     private static let legacyDefaultOverlayOpacity = 0.32
+    /// The photo shipped with a light overlay that left the bright side hard to read.
+    private static let previousPhotoOverlayOpacity = 0.10
 
     var usesBundledPhoto: Bool {
         customImageAssetID == nil || customImageFileName == nil
@@ -209,6 +211,10 @@ struct DefaultBackgroundSettings: Codable, Equatable, Sendable {
            blurRadius == Self.legacyDefaultBlurRadius,
            abs(overlayOpacity - Self.legacyDefaultOverlayOpacity) < 0.001 {
             blurRadius = Self.default.blurRadius
+            overlayOpacity = Self.default.overlayOpacity
+        } else if usesBundledPhoto,
+                  blurRadius == Self.default.blurRadius,
+                  abs(overlayOpacity - Self.previousPhotoOverlayOpacity) < 0.001 {
             overlayOpacity = Self.default.overlayOpacity
         }
     }
