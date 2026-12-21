@@ -43,7 +43,8 @@ struct AdaptivePresentationText: View {
                 fontSize: fontSize,
                 configuration: configuration,
                 canvas: canvas,
-                wordFontSizeOverrides: wordFontSizeOverrides
+                wordFontSizeOverrides: wordFontSizeOverrides,
+                typographyDirection: typographyDirection
             )
 
             SlideTextBlockPosition(

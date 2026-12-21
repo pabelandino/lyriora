@@ -32,6 +32,8 @@ final class AppViewModel {
     var showBackground = true
     var showLyrics = true
     var settings = AppSettings.default
+    /// Bumped when the in-app language changes so visible labels are rebuilt.
+    var languageRevision = 0
 
     var videoPlaybackMode: VideoPlaybackMode = .loop
     var isVideoPlaying = true
@@ -118,6 +120,10 @@ final class AppViewModel {
         self.playlistRepository = playlistRepository ?? PlaylistRepository()
         self.bibleVersionRepository = bibleVersionRepository ?? BibleVersionRepository()
         self.externalDisplayManager = externalDisplayManager ?? ExternalDisplayManager()
+        if let loaded = try? self.settingsRepository.load() {
+            settings = loaded
+        }
+        AppLocalization.apply(preferredLanguageCode: settings.uiLanguageCode)
         self.videoPlayback.onDurationUpdate = { [weak self] duration in
             guard let self, let asset = selectedBackgroundAsset else { return }
             videoDurationByFileName[asset.fileName] = duration
@@ -759,8 +765,13 @@ final class AppViewModel {
         if let code = settings.uiLanguageCode, AppLocale(rawValue: code) == nil {
             settings.uiLanguageCode = nil
         }
+        let previousLanguage = AppLocalization.preferredLanguageCode
         AppLocalization.apply(preferredLanguageCode: settings.uiLanguageCode)
         try? settingsRepository.save(settings)
+        if previousLanguage != AppLocalization.preferredLanguageCode {
+            languageRevision += 1
+            refreshBibleSlidesIfNeeded()
+        }
     }
 
     func resetSettings() {
@@ -1641,6 +1652,11 @@ final class AppViewModel {
             resetVideoPlaybackState()
         }
 
+        if settings.defaultBackground.customImageAssetID == asset.id {
+            settings.defaultBackground.useBundledPhoto()
+            saveSettings()
+        }
+
         videoDurationByFileName.removeValue(forKey: asset.fileName)
     }
 
@@ -1660,6 +1676,34 @@ final class AppViewModel {
             }
         } catch {
             return
+        }
+    }
+
+    func useBundledDefaultBackground() {
+        settings.defaultBackground.useBundledPhoto()
+        saveSettings()
+    }
+
+    func useLibraryImageAsDefaultBackground(_ asset: MediaAsset) {
+        guard asset.kind == .image else { return }
+        settings.defaultBackground.useLibraryImage(asset)
+        saveSettings()
+    }
+
+    func importDefaultBackgroundImages(from urls: [URL]) async {
+        let before = Set(imageAssets.map(\.id))
+        await importImageFiles(from: urls)
+        if let imported = imageAssets.first(where: { !before.contains($0.id) }) {
+            useLibraryImageAsDefaultBackground(imported)
+        }
+    }
+
+    func importDefaultBackgroundPhotos(_ items: [PhotosPickerItem]) async {
+        let before = Set(imageAssets.map(\.id))
+        selectedPhotoItems = items
+        await importSelectedPhotos()
+        if let imported = imageAssets.first(where: { !before.contains($0.id) }) {
+            useLibraryImageAsDefaultBackground(imported)
         }
     }
 
@@ -2136,7 +2180,7 @@ extension AppViewModel {
         guard let index = loadedBibleIndex,
               let version = selectedBibleVersion else { return false }
 
-        let (bookNumber, chapter, verse) = passageContext(for: hint)
+        let (bookNumber, chapter, _) = passageContext(for: hint)
         let slides = BibleSlideBuilder.slides(
             for: hint,
             index: index,

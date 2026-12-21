@@ -175,7 +175,8 @@ enum TextFrameGeometry {
         fontSize: CGFloat,
         configuration: PresentationTextConfiguration,
         canvas: CGSize,
-        wordFontSizeOverrides: [WordFontSizeOverride] = []
+        wordFontSizeOverrides: [WordFontSizeOverride] = [],
+        typographyDirection: SlideTypographyDirection? = nil
     ) -> Metrics {
         let content = contentRect(
             canvas: canvas,
@@ -192,9 +193,16 @@ enum TextFrameGeometry {
             fontSize: fontSize,
             configuration: configuration,
             maxWidth: max(wrap, 1),
-            wordFontSizeOverrides: wordFontSizeOverrides
+            wordFontSizeOverrides: wordFontSizeOverrides,
+            typographyDirection: typographyDirection
         )
-        let box = boxSize(measured: measured, textFrame: configuration.textFrame, wrapWidth: wrap)
+        let rawBox = boxSize(measured: measured, textFrame: configuration.textFrame, wrapWidth: wrap)
+        // A poster stacks each word. Fitting that stack into the plain line box
+        // shrinks every word until the operator drags the frame larger.
+        let box = CGSize(
+            width: min(rawBox.width, content.width),
+            height: min(rawBox.height, content.height)
+        )
         let resolvedCenter = resolvedCenter(
             textFrame: configuration.textFrame,
             boxSize: box,
@@ -350,6 +358,7 @@ enum TextFrameGeometry {
         handle: Handle,
         translation: CGSize,
         wordFontSizeOverrides: [WordFontSizeOverride] = [],
+        typographyDirection: SlideTypographyDirection? = nil,
         snapThreshold: CGFloat
     ) -> ResizeDraft {
         let anchor = handle.anchor(in: startRect)
@@ -386,7 +395,8 @@ enum TextFrameGeometry {
             fontSize: fontSize,
             configuration: configuration,
             maxWidth: max(canvas.width - 8, 1),
-            wordFontSizeOverrides: wordFontSizeOverrides
+            wordFontSizeOverrides: wordFontSizeOverrides,
+            typographyDirection: typographyDirection
         )
         if widthRatio == nil, measured.width > paddedWrap + 1 {
             widthRatio = SlideTextFrame.clampedWidthRatio(Double(measured.width / max(canvas.width, 1)))
@@ -446,8 +456,18 @@ enum TextFrameGeometry {
         fontSize: CGFloat,
         configuration: PresentationTextConfiguration,
         maxWidth: CGFloat,
-        wordFontSizeOverrides: [WordFontSizeOverride] = []
+        wordFontSizeOverrides: [WordFontSizeOverride] = [],
+        typographyDirection: SlideTypographyDirection? = nil
     ) -> CGSize {
+        if let typographyDirection {
+            return kineticBlockSize(
+                text: text,
+                fontSize: fontSize,
+                configuration: configuration,
+                wordFontSizeOverrides: wordFontSizeOverrides,
+                direction: typographyDirection
+            )
+        }
         let parsed = SlideTextTokenizer.parse(SlideTextMarkup.displayText(for: text))
         let wordSpacing = fontSize * 0.22
         var maxLineWidth: CGFloat = 0
@@ -501,6 +521,131 @@ enum TextFrameGeometry {
         }
 
         return CGSize(width: max(ceil(maxLineWidth), 1), height: max(ceil(height), 1))
+    }
+
+    /// Size of the generated composition, including word scales the plain line ignores.
+    private static func kineticBlockSize(
+        text: String,
+        fontSize: CGFloat,
+        configuration: PresentationTextConfiguration,
+        wordFontSizeOverrides: [WordFontSizeOverride],
+        direction: SlideTypographyDirection
+    ) -> CGSize {
+        let parsed = SlideTextTokenizer.parse(SlideTextMarkup.displayText(for: text))
+        let words = parsed.lines.enumerated().flatMap { lineIndex, line in
+            line.enumerated().map { wordIndex, word in
+                (line: lineIndex, word: wordIndex, text: word)
+            }
+        }
+        guard !words.isEmpty else {
+            return CGSize(width: 48, height: 24)
+        }
+
+        func resolvedFont(of item: (line: Int, word: Int, text: String)) -> CGFloat {
+            if let overridden = WordFontSizeResolver.override(
+                for: item.line,
+                word: item.word,
+                in: wordFontSizeOverrides
+            ) {
+                return CGFloat(overridden.fontSize)
+            }
+            let scale = direction.pose(line: item.line, word: item.word)?.fontScale ?? 1
+            return fontSize * CGFloat(min(max(scale, 0.85), 2.15))
+        }
+
+        func size(of item: (line: Int, word: Int, text: String)) -> CGSize {
+            PresentationTextMeasurer.measureSingleLine(
+                item.text,
+                fontSize: resolvedFont(of: item),
+                configuration: configuration
+            )
+        }
+
+        switch direction.composition {
+        case .poster:
+            let spacing = max(8, fontSize * 0.08)
+            var width: CGFloat = 0
+            var height: CGFloat = 0
+            for (index, item) in words.enumerated() {
+                let wordSize = size(of: item)
+                width = max(width, wordSize.width)
+                height += wordSize.height
+                if index < words.count - 1 { height += spacing }
+            }
+            return CGSize(width: max(ceil(width), 1), height: max(ceil(height + 4), 1))
+        case .marquee:
+            let gap = direction.mood == .slow ? max(28, fontSize * 0.46) : max(8, fontSize * 0.06)
+            var width: CGFloat = 0
+            var height: CGFloat = 0
+            for (index, item) in words.enumerated() {
+                let wordSize = size(of: item)
+                width += wordSize.width
+                if index > 0 { width += gap }
+                height = max(height, wordSize.height)
+            }
+            return CGSize(width: max(ceil(width), 1), height: max(ceil(height), 1))
+        case .overlap:
+            let gap = max(48, fontSize * 0.85)
+            let accent = words.first { item in
+                abs(direction.pose(line: item.line, word: item.word)?.rotationDegrees ?? 0) > 12
+            }
+            let stacked = words.filter { item in
+                guard let accent else { return true }
+                return item.line != accent.line || item.word != accent.word
+            }
+            var stackWidth: CGFloat = 0
+            var stackHeight: CGFloat = 0
+            for (index, item) in stacked.enumerated() {
+                let wordSize = size(of: item)
+                stackWidth = max(stackWidth, wordSize.width)
+                stackHeight += wordSize.height
+                if index < stacked.count - 1 { stackHeight += gap }
+            }
+            var width = stackWidth
+            var height = stackHeight
+            if let accent {
+                let accentSize = size(of: accent)
+                let degrees = direction.pose(line: accent.line, word: accent.word)?.rotationDegrees ?? 0
+                let slot = overlapSlot(
+                    text: accent.text,
+                    fontSize: resolvedFont(of: accent),
+                    degrees: degrees
+                )
+                width += gap + max(slot.width, accentSize.width)
+                height = max(height, slot.height)
+            }
+            return CGSize(width: max(ceil(width), 1), height: max(ceil(height + 4), 1))
+        case .contrast, .flow:
+            let spacing = fontSize * 0.22
+            var width: CGFloat = 0
+            var height: CGFloat = 0
+            for (lineIndex, line) in parsed.lines.enumerated() {
+                var lineWidth: CGFloat = 0
+                var lineHeight: CGFloat = 0
+                for (wordIndex, word) in line.enumerated() {
+                    let wordSize = size(of: (line: lineIndex, word: wordIndex, text: word))
+                    if wordIndex > 0 { lineWidth += spacing }
+                    lineWidth += wordSize.width
+                    lineHeight = max(lineHeight, wordSize.height)
+                }
+                width = max(width, lineWidth)
+                height += max(lineHeight, 1)
+                if lineIndex < parsed.lines.count - 1 {
+                    height += configuration.lineSpacing
+                }
+            }
+            return CGSize(width: max(ceil(width), 1), height: max(ceil(height), 1))
+        }
+    }
+
+    private static func overlapSlot(text: String, fontSize: CGFloat, degrees: Double) -> CGSize {
+        let theta = abs(degrees) * .pi / 180
+        let width = max(fontSize * 0.8, CGFloat(max(text.count, 1)) * fontSize * 0.5)
+        let height = fontSize * 1.05
+        let inkWidth = width * abs(cos(theta)) + height * abs(sin(theta))
+        let inkHeight = width * abs(sin(theta)) + height * abs(cos(theta))
+        let margin = fontSize * 0.22
+        return CGSize(width: inkWidth + margin, height: inkHeight + margin)
     }
 
     private struct SnapCandidate {

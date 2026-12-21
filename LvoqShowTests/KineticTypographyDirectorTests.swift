@@ -34,7 +34,8 @@ struct KineticTypographyDirectorTests {
         let contrast = slides.first { $0.typographyDirection?.composition == .contrast }
         let scales = contrast?.typographyDirection?.poses.map(\.fontScale) ?? []
         #expect((scales.max() ?? 0) >= 1.8)
-        #expect((scales.min() ?? 1) <= 0.6)
+        #expect((scales.min() ?? 0) >= 0.85)
+        #expect((scales.min() ?? 1) < (scales.max() ?? 1))
         #expect(contrast?.wordFontSizeOverrides.isEmpty == true)
     }
 
@@ -97,7 +98,7 @@ struct KineticTypographyDirectorTests {
                 #expect(abs(pose.rotationDegrees) <= 90)
                 #expect(abs(pose.offsetX) <= 120)
                 #expect(abs(pose.offsetY) <= 80)
-                #expect(pose.fontScale >= 0.4)
+                #expect(pose.fontScale >= 0.85)
             }
             for line in direction?.lineTreatments ?? [] {
                 #expect(abs(line.rotationDegrees) <= 4)
@@ -280,10 +281,20 @@ struct KineticTypographyDirectorTests {
 
         var fast = [LyricSlide(order: 0, text: verse, tag: .verse)]
         KineticTypographyDirector.apply(mood: .upbeat, to: &fast, fallbackStyle: .default, seed: 0)
-        let hasVerticalWord = fast.contains { slide in
+        #expect(fast.first?.typographyDirection?.composition != .overlap)
+        let vertical = fast.filter { slide in
             (slide.typographyDirection?.poses ?? []).contains { abs($0.rotationDegrees) > 45 }
         }
-        #expect(hasVerticalWord)
+        #expect(vertical.count <= 1)
+        for slide in vertical {
+            let steep = (slide.typographyDirection?.poses ?? []).filter { abs($0.rotationDegrees) > 45 }
+            #expect(steep.allSatisfy { $0.offsetX > 0 })
+            let words = slide.text.split(whereSeparator: \.isWhitespace).map(String.init)
+            for pose in steep {
+                let letters = words[pose.wordIndex].filter(\.isLetter)
+                #expect(letters.count >= 4)
+            }
+        }
     }
 
     @Test func emptySlidesAreLeftAlone() {
@@ -291,6 +302,89 @@ struct KineticTypographyDirectorTests {
         KineticTypographyDirector.apply(mood: .upbeat, to: &slides, fallbackStyle: .default, seed: 0)
         #expect(slides[0].typographyDirection == nil)
         #expect(slides[0].animationProfile == nil)
+    }
+
+    @Test func wordColorsStayOffUnlessRequested() {
+        var slides = [LyricSlide(order: 0, text: "Holy holy Lord", tag: .chorus)]
+        KineticTypographyDirector.apply(mood: .upbeat, to: &slides, fallbackStyle: .default, seed: 0)
+        #expect(slides.allSatisfy { $0.typographyDirection?.wordColorsEnabled == false })
+        #expect(slides.allSatisfy { $0.typographyDirection?.wordColorCues.isEmpty == true })
+    }
+
+    @Test func wordColorsAssignOneSolidCuePerWord() {
+        var slides = [LyricSlide(order: 0, text: "Holy holy Lord", tag: .chorus)]
+        KineticTypographyDirector.apply(
+            mood: .upbeat,
+            to: &slides,
+            fallbackStyle: .default,
+            seed: 0,
+            wordColorsEnabled: true
+        )
+        for slide in slides {
+            let words = SlideTextTokenizer.parse(slide.text).totalWordCount
+            let cues = slide.typographyDirection?.wordColorCues ?? []
+            #expect(slide.typographyDirection?.wordColorsEnabled == true)
+            #expect(cues.count == words)
+            #expect(cues.allSatisfy { WordColorMotion.palette.contains($0.accent) })
+            #expect(cues.allSatisfy { cue in
+                cue.alternate.map { WordColorMotion.palette.contains($0) } ?? true
+            })
+        }
+    }
+
+    @Test func disablingWordColorsKeepsTheEstablishedTextColor() {
+        var slides = [LyricSlide(order: 0, text: "Holy holy Lord", tag: .chorus)]
+        KineticTypographyDirector.apply(
+            mood: .slow,
+            to: &slides,
+            fallbackStyle: .default,
+            seed: 2,
+            wordColorsEnabled: true
+        )
+        let established = slides[0].style?.textColor
+        KineticTypographyDirector.setWordColorsEnabled(false, on: &slides)
+        #expect(slides.allSatisfy { $0.typographyDirection?.wordColorsEnabled == false })
+        #expect(slides[0].style?.textColor == established)
+
+        let cue = slides[0].typographyDirection?.wordColorCues.first
+        let base = CodableColor(red: 1, green: 1, blue: 1)
+        let resolved = WordColorMotion.solid(
+            cue: cue,
+            enabled: false,
+            base: base,
+            time: 1.2,
+            mood: .slow,
+            animating: true,
+            reduceMotion: false
+        )
+        #expect(resolved == base)
+    }
+
+    @Test func enablingWordColorsLaterAssignsCuesWithoutRedesigning() {
+        var slides = [LyricSlide(order: 0, text: "Holy holy Lord", tag: .chorus)]
+        KineticTypographyDirector.apply(mood: .upbeat, to: &slides, fallbackStyle: .default, seed: 4)
+        let composition = slides[0].typographyDirection?.composition
+        KineticTypographyDirector.setWordColorsEnabled(true, on: &slides, seed: 4)
+        #expect(slides[0].typographyDirection?.composition == composition)
+        #expect(slides[0].typographyDirection?.wordColorsEnabled == true)
+        #expect(!(slides[0].typographyDirection?.wordColorCues.isEmpty ?? true))
+    }
+
+    @Test func legacyDirectionWithoutWordColorsDecodesAsDisabled() throws {
+        let json = """
+        {
+          "mood": "slow",
+          "recipeID": "breath",
+          "recipeTitle": "Quiet",
+          "composition": "flow",
+          "blockRotationDegrees": 0,
+          "poses": [],
+          "lineTreatments": []
+        }
+        """.data(using: .utf8)!
+        let decoded = try JSONDecoder().decode(SlideTypographyDirection.self, from: json)
+        #expect(decoded.wordColorsEnabled == false)
+        #expect(decoded.wordColorCues.isEmpty)
     }
 
     private var longLine: String {

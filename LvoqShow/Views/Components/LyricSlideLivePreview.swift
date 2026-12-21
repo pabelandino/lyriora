@@ -37,7 +37,8 @@ struct LyricSlideLivePreview: View {
     var typographyDirection: SlideTypographyDirection? = nil
     var artDirectionCaption: String? = nil
     var onInspectArtDirection: (() -> Void)? = nil
-    var onGenerateArtDirection: ((LyricMotionMood) -> Void)? = nil
+    var wordColorsEnabled: Binding<Bool>? = nil
+    var onGenerateArtDirection: ((LyricMotionMood, Bool) -> Void)? = nil
 
     @Environment(\.previewContainerSize) private var previewContainerSize
     @State private var isAdjustingTextFrame = false
@@ -90,7 +91,7 @@ struct LyricSlideLivePreview: View {
             Spacer()
 
             if let slide {
-                Text(slide.tag.localizedName(for: language))
+                Text(slide.tag.interfaceName)
                     .font(.caption.weight(.bold))
                     .padding(.horizontal, 10)
                     .padding(.vertical, 5)
@@ -164,6 +165,7 @@ struct LyricSlideLivePreview: View {
         if let onInspectArtDirection, let onGenerateArtDirection {
             TextStyleArtDirectionControls(
                 caption: artDirectionCaption,
+                wordColorsEnabled: wordColorsEnabled ?? .constant(false),
                 onInspect: onInspectArtDirection,
                 onGenerate: onGenerateArtDirection
             )
@@ -337,7 +339,8 @@ struct LyricSlideLivePreview: View {
             fontSize: fontSize,
             configuration: activeConfiguration,
             canvas: containerSize,
-            wordFontSizeOverrides: wordFontSizeOverrides
+            wordFontSizeOverrides: wordFontSizeOverrides,
+            typographyDirection: typographyDirection
         )
 
         let textLayer = SlideTransitionTextContainer(
@@ -391,6 +394,7 @@ struct LyricSlideLivePreview: View {
                     canvasSize: containerSize,
                     chromeScale: scale,
                     wordFontSizeOverrides: wordFontSizeOverrides,
+                    typographyDirection: typographyDirection,
                     onInteractionChange: { isAdjusting in
                         isAdjustingTextFrame = isAdjusting
                     },

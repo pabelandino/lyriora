@@ -48,6 +48,62 @@ struct SlideTypographyDirection: Codable, Equatable, Sendable {
     var blockRotationDegrees: Double
     var poses: [WordTypographyPose]
     var lineTreatments: [LineTypographyTreatment]
+    /// When false, words keep the established text color.
+    var wordColorsEnabled: Bool
+    var wordColorCues: [WordColorCue]
+
+    init(
+        mood: LyricMotionMood,
+        recipeID: String,
+        recipeTitle: String,
+        composition: TypographyComposition,
+        blockRotationDegrees: Double,
+        poses: [WordTypographyPose],
+        lineTreatments: [LineTypographyTreatment],
+        wordColorsEnabled: Bool = false,
+        wordColorCues: [WordColorCue] = []
+    ) {
+        self.mood = mood
+        self.recipeID = recipeID
+        self.recipeTitle = recipeTitle
+        self.composition = composition
+        self.blockRotationDegrees = blockRotationDegrees
+        self.poses = poses
+        self.lineTreatments = lineTreatments
+        self.wordColorsEnabled = wordColorsEnabled
+        self.wordColorCues = wordColorCues
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case mood, recipeID, recipeTitle, composition, blockRotationDegrees
+        case poses, lineTreatments, wordColorsEnabled, wordColorCues
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        mood = try container.decode(LyricMotionMood.self, forKey: .mood)
+        recipeID = try container.decode(String.self, forKey: .recipeID)
+        recipeTitle = try container.decode(String.self, forKey: .recipeTitle)
+        composition = try container.decode(TypographyComposition.self, forKey: .composition)
+        blockRotationDegrees = try container.decode(Double.self, forKey: .blockRotationDegrees)
+        poses = try container.decode([WordTypographyPose].self, forKey: .poses)
+        lineTreatments = try container.decode([LineTypographyTreatment].self, forKey: .lineTreatments)
+        wordColorsEnabled = try container.decodeIfPresent(Bool.self, forKey: .wordColorsEnabled) ?? false
+        wordColorCues = try container.decodeIfPresent([WordColorCue].self, forKey: .wordColorCues) ?? []
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(mood, forKey: .mood)
+        try container.encode(recipeID, forKey: .recipeID)
+        try container.encode(recipeTitle, forKey: .recipeTitle)
+        try container.encode(composition, forKey: .composition)
+        try container.encode(blockRotationDegrees, forKey: .blockRotationDegrees)
+        try container.encode(poses, forKey: .poses)
+        try container.encode(lineTreatments, forKey: .lineTreatments)
+        try container.encode(wordColorsEnabled, forKey: .wordColorsEnabled)
+        try container.encode(wordColorCues, forKey: .wordColorCues)
+    }
 
     func pose(line: Int, word: Int) -> WordTypographyPose? {
         poses.first { $0.lineIndex == line && $0.wordIndex == word }
@@ -55,5 +111,9 @@ struct SlideTypographyDirection: Codable, Equatable, Sendable {
 
     func lineTreatment(line: Int) -> LineTypographyTreatment? {
         lineTreatments.first { $0.lineIndex == line }
+    }
+
+    func colorCue(line: Int, word: Int) -> WordColorCue? {
+        wordColorCues.first { $0.lineIndex == line && $0.wordIndex == word }
     }
 }

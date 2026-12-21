@@ -24,7 +24,7 @@ struct PlaylistFilterBar: View {
                     Image(systemName: "music.note.list")
                         .font(.caption.weight(.semibold))
 
-                    Text(selectedPlaylist?.name ?? "All \(kind.title.lowercased())")
+                    Text(selectedPlaylist?.name ?? kind.allItemsTitle)
                         .font(workspaceCompactLayout ? .caption.weight(.semibold) : .subheadline.weight(.semibold))
                         .lineLimit(1)
 
@@ -39,7 +39,7 @@ struct PlaylistFilterBar: View {
                 .glassEffect(.regular.interactive(), in: .capsule)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Select playlist")
+            .accessibilityLabel(AppLocalization.text("Select playlist"))
 
             Button {
                 if let selectedPlaylist {
@@ -59,7 +59,7 @@ struct PlaylistFilterBar: View {
                 )
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Manage playlists")
+            .accessibilityLabel(AppLocalization.text("Manage playlists"))
         }
     }
 }

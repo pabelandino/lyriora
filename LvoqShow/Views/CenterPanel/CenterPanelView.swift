@@ -85,9 +85,6 @@ struct CenterPanelView: View {
                 onSelect: viewModel.selectSlide
             )
             .frame(height: workspaceCompactLayout ? 84 : 220)
-            .transaction { transaction in
-                transaction.disablesAnimations = true
-            }
         }
     }
 

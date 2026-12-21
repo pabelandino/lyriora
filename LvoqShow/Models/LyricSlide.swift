@@ -29,10 +29,10 @@ struct LyricSlide: Identifiable, Codable, Equatable, Sendable {
     var index: Int { order }
 
     /// Header label for slide tiles and lists (ProPresenter name when available).
-    func workspaceDisplayLabel(for language: LyricLanguage) -> String {
+    func workspaceDisplayLabel(for _: LyricLanguage) -> String {
         let trimmed = proPresenterLabel?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         guard !trimmed.isEmpty else {
-            return tag.localizedName(for: language)
+            return tag.interfaceName
         }
         return trimmed
     }

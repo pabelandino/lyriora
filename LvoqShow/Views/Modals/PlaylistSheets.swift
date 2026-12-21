@@ -37,35 +37,35 @@ struct PlaylistPickerSheet: View {
         PlaylistModalShell {
             VStack(spacing: 16) {
                 PlaylistModalHeader(
-                    title: "\(kind.title) Playlists",
-                    subtitle: "Organize your library",
+                    title: kind.playlistsTitle,
+                    subtitle: AppLocalization.text("Organize your library"),
                     systemImage: kind.systemImage,
                     onClose: { dismiss() },
                     primaryAction: { withAnimation(GlassMorphAnimation.standard) { isCreateFieldVisible.toggle() } }
                 )
 
-                PlaylistGlassSearchField(text: $searchText, placeholder: "Search playlists")
+                PlaylistGlassSearchField(text: $searchText, placeholder: AppLocalization.text("Search playlists"))
 
                 if kind == .lyric {
                     VStack(alignment: .leading, spacing: 8) {
-                        Toggle("Import lyrics only (skips slide backgrounds)", isOn: lyricsOnlyImportBinding)
+                        Toggle(AppLocalization.text("Import lyrics only (skips slide backgrounds)"), isOn: lyricsOnlyImportBinding)
                             .font(.caption)
                             .disabled(isImportingProPresenter)
 
                         if includeProPresenterMedia {
-                            Toggle("Import all media files in archive", isOn: $importAllProPresenterArchiveMedia)
+                            Toggle(AppLocalization.text("Import all media files in archive"), isOn: $importAllProPresenterArchiveMedia)
                                 .font(.caption)
                                 .disabled(isImportingProPresenter)
                         }
 
-                        Text("Referenced backgrounds are copied and stored on each slide, similar to ProPresenter cues. Large archives can skip media with lyrics-only.")
+                        Text(AppLocalization.text("Referenced backgrounds are copied and stored on each slide, similar to ProPresenter cues. Large archives can skip media with lyrics-only."))
                             .font(.caption2)
                             .foregroundStyle(.secondary)
 
                         Button {
                             isProPresenterImportPresented = true
                         } label: {
-                            Label("Import ProPresenter playlist", systemImage: "square.and.arrow.down")
+                            Label(AppLocalization.text("Import ProPresenter playlist"), systemImage: "square.and.arrow.down")
                                 .frame(maxWidth: .infinity, alignment: .leading)
                         }
                         .buttonStyle(.bordered)
@@ -80,11 +80,11 @@ struct PlaylistPickerSheet: View {
 
                 ScrollView {
                     LazyVStack(spacing: PlaylistModalMetrics.rowSpacing) {
-                        PlaylistGlassSectionLabel(title: "Library", count: totalItemCount)
+                        PlaylistGlassSectionLabel(title: AppLocalization.text("Library"), count: totalItemCount)
 
                         PlaylistGlassRowButton(
-                            title: "All \(kind.title.lowercased())",
-                            subtitle: "Show everything in your library",
+                            title: kind.allItemsTitle,
+                            subtitle: AppLocalization.text("Show everything in your library"),
                             trailingText: "\(totalItemCount)",
                             isSelected: viewModel.selectedPlaylistID(for: kind) == nil
                         ) {
@@ -93,24 +93,27 @@ struct PlaylistPickerSheet: View {
                         }
 
                         PlaylistGlassSectionLabel(
-                            title: "Playlists",
+                            title: AppLocalization.text("Playlists"),
                             count: filteredPlaylists.count
                         )
                         .padding(.top, 4)
 
                         if filteredPlaylists.isEmpty {
                             PlaylistGlassEmptyState(
-                                title: isSearching ? "No matches" : "No playlists yet",
+                                title: isSearching ? AppLocalization.text("No matches") : AppLocalization.text("No playlists yet"),
                                 systemImage: "music.note.list",
                                 message: isSearching
-                                    ? "Try a different search term."
-                                    : "Create one to group your \(kind.title.lowercased())."
+                                    ? AppLocalization.text("Try a different search term.")
+                                    : kind.emptyGroupMessage
                             )
                         } else {
                             ForEach(filteredPlaylists) { playlist in
                                 PlaylistGlassRowButton(
                                     title: playlist.name,
-                                    subtitle: "Updated \(playlist.updatedAt.formatted(date: .abbreviated, time: .omitted))",
+                                    subtitle: AppLocalization.format(
+                                        "Updated %@",
+                                        playlist.updatedAt.formatted(date: .abbreviated, time: .omitted)
+                                    ),
                                     trailingText: "\(playlist.itemIDs.count)",
                                     isSelected: viewModel.selectedPlaylistID(for: kind) == playlist.id
                                 ) {
@@ -121,13 +124,13 @@ struct PlaylistPickerSheet: View {
                                     Button {
                                         openEditor(for: playlist)
                                     } label: {
-                                        Label("Edit", systemImage: "pencil")
+                                        Label(AppLocalization.text("Edit"), systemImage: "pencil")
                                     }
 
                                     Button(role: .destructive) {
                                         viewModel.deletePlaylist(playlist)
                                     } label: {
-                                        Label("Delete", systemImage: "trash")
+                                        Label(AppLocalization.text("Delete"), systemImage: "trash")
                                     }
                                 }
                                 #if os(iOS)
@@ -135,13 +138,13 @@ struct PlaylistPickerSheet: View {
                                     Button(role: .destructive) {
                                         viewModel.deletePlaylist(playlist)
                                     } label: {
-                                        Label("Delete", systemImage: "trash")
+                                        Label(AppLocalization.text("Delete"), systemImage: "trash")
                                     }
 
                                     Button {
                                         openEditor(for: playlist)
                                     } label: {
-                                        Label("Edit", systemImage: "pencil")
+                                        Label(AppLocalization.text("Edit"), systemImage: "pencil")
                                     }
                                     .tint(.blue)
                                 }
@@ -177,8 +180,8 @@ struct PlaylistPickerSheet: View {
                 importErrorMessage = error.localizedDescription
             }
         }
-        .alert("Import Failed", isPresented: importErrorBinding) {
-            Button("OK", role: .cancel) { importErrorMessage = nil }
+        .alert(AppLocalization.text("Import Failed"), isPresented: importErrorBinding) {
+            Button(AppLocalization.text("OK"), role: .cancel) { importErrorMessage = nil }
         } message: {
             Text(importErrorMessage ?? "")
         }
@@ -189,17 +192,17 @@ struct PlaylistPickerSheet: View {
                     VStack(spacing: 12) {
                         ProgressView()
                         if let importProgress {
-                            Text(importProgress.phase == .media ? "Importing media…" : "Importing lyrics…")
+                            Text(importProgress.phase == .media ? AppLocalization.text("Importing media…") : AppLocalization.text("Importing lyrics…"))
                                 .font(.subheadline.weight(.semibold))
                             Text(importProgress.currentName)
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                                 .lineLimit(1)
-                            Text("\(importProgress.completed + 1) of \(max(importProgress.total, 1))")
+                            Text(AppLocalization.format("%lld of %lld", importProgress.completed + 1, max(importProgress.total, 1)))
                                 .font(.caption2.monospacedDigit())
                                 .foregroundStyle(.secondary)
                         } else {
-                            Text("Preparing import…")
+                            Text(AppLocalization.text("Preparing import…"))
                                 .font(.subheadline)
                         }
                     }
@@ -208,8 +211,8 @@ struct PlaylistPickerSheet: View {
                 }
             }
         }
-        .alert("Playlist Imported", isPresented: importSuccessBinding) {
-            Button("OK") {
+        .alert(AppLocalization.text("Playlist Imported"), isPresented: importSuccessBinding) {
+            Button(AppLocalization.text("OK")) {
                 importSuccessMessage = nil
                 dismiss()
             }
@@ -270,19 +273,19 @@ struct PlaylistPickerSheet: View {
                     }
                 )
                 var parts = [
-                    "Playlist \"\(summary.playlistName)\" is ready."
+                    AppLocalization.format("Playlist \"%@\" is ready.", summary.playlistName)
                 ]
                 if summary.createdLyricsCount > 0 {
-                    parts.append("\(summary.createdLyricsCount) new lyrics were added.")
+                    parts.append(AppLocalization.format("%lld new lyrics were added.", summary.createdLyricsCount))
                 }
                 if summary.matchedExistingCount > 0 {
-                    parts.append("\(summary.matchedExistingCount) lyrics matched existing items.")
+                    parts.append(AppLocalization.format("%lld lyrics matched existing items.", summary.matchedExistingCount))
                 }
                 if summary.importedMediaCount > 0 {
-                    parts.append("\(summary.importedMediaCount) media files are in your library.")
+                    parts.append(AppLocalization.format("%lld media files are in your library.", summary.importedMediaCount))
                 }
                 if summary.skippedCount > 0 {
-                    parts.append("\(summary.skippedCount) presentation(s) could not be resolved.")
+                    parts.append(AppLocalization.format("%lld presentation(s) could not be resolved.", summary.skippedCount))
                 }
                 importSuccessMessage = parts.joined(separator: " ")
             } catch {
@@ -293,13 +296,13 @@ struct PlaylistPickerSheet: View {
 
     private var createPlaylistCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("New playlist")
+            Text(AppLocalization.text("New playlist"))
                 .font(.caption.weight(.bold))
                 .foregroundStyle(.secondary)
                 .textCase(.uppercase)
 
             HStack(spacing: 10) {
-                TextField("Name", text: $newPlaylistName)
+                TextField(AppLocalization.text("Name"), text: $newPlaylistName)
                     .textFieldStyle(.plain)
                     .font(.subheadline.weight(.semibold))
                     .padding(.horizontal, 12)
@@ -308,7 +311,7 @@ struct PlaylistPickerSheet: View {
                     .glassControlBorder(Capsule())
                     .onSubmit(createPlaylist)
 
-                Button("Create") { createPlaylist() }
+                Button(AppLocalization.text("Create")) { createPlaylist() }
                     .font(.subheadline.weight(.bold))
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
@@ -384,9 +387,9 @@ struct PlaylistEditorSheet: View {
 
     private var availableSearchPlaceholder: String {
         switch kind {
-        case .lyric: "Search title or lyrics"
-        case .image: "Search images"
-        case .video: "Search videos"
+        case .lyric: AppLocalization.text("Search title or lyrics")
+        case .image: AppLocalization.text("Search images")
+        case .video: AppLocalization.text("Search videos")
         }
     }
 
@@ -406,7 +409,9 @@ struct PlaylistEditorSheet: View {
         PlaylistModalShell {
             VStack(spacing: 16) {
                 PlaylistModalHeader(
-                    title: resolvedPlaylist == nil ? "New Playlist" : "Edit Playlist",
+                    title: resolvedPlaylist == nil
+                        ? AppLocalization.text("New Playlist")
+                        : AppLocalization.text("Edit Playlist"),
                     subtitle: kind.title,
                     systemImage: kind.systemImage,
                     onClose: { dismiss() }
@@ -414,21 +419,21 @@ struct PlaylistEditorSheet: View {
 
                 PlaylistGlassNameField(name: $playlistName)
 
-                Text("Drag items into the playlist, or select multiple and tap Add.")
+                Text(AppLocalization.text("Drag items into the playlist, or select multiple and tap Add."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                 HStack(spacing: 14) {
                     PlaylistGlassColumn(
-                        title: "Library",
+                        title: AppLocalization.text("Library"),
                         badge: selectedAvailableIDs.isEmpty ? nil : "+\(selectedAvailableIDs.count)"
                     ) {
                         VStack(spacing: 10) {
                             HStack {
                                 Spacer()
                                 if !selectedAvailableIDs.isEmpty {
-                                    Button("Add selected") { addSelectedItems() }
+                                    Button(AppLocalization.text("Add selected")) { addSelectedItems() }
                                         .font(.caption.weight(.bold))
                                         .padding(.horizontal, 12)
                                         .padding(.vertical, 6)
@@ -454,16 +459,16 @@ struct PlaylistEditorSheet: View {
                     }
 
                     PlaylistGlassColumn(
-                        title: "In playlist",
+                        title: AppLocalization.text("In playlist"),
                         badge: "\(workingItemIDs.count)"
                     ) {
                         ScrollView {
                             LazyVStack(spacing: PlaylistModalMetrics.rowSpacing) {
                                 if workingItemIDs.isEmpty {
                                     PlaylistGlassEmptyState(
-                                        title: "Empty playlist",
+                                        title: AppLocalization.text("Empty playlist"),
                                         systemImage: "tray",
-                                        message: "Drop items here from the library."
+                                        message: AppLocalization.text("Drop items here from the library.")
                                     )
                                 } else {
                                     ForEach(workingItemIDs, id: \.self) { itemID in
@@ -484,8 +489,8 @@ struct PlaylistEditorSheet: View {
                 .frame(maxHeight: .infinity)
 
                 PlaylistModalActionBar(
-                    cancelTitle: "Cancel",
-                    confirmTitle: "Save Playlist",
+                    cancelTitle: AppLocalization.text("Cancel"),
+                    confirmTitle: AppLocalization.text("Save Playlist"),
                     isConfirmDisabled: playlistName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
                     onCancel: { dismiss() },
                     onConfirm: savePlaylist
@@ -572,7 +577,7 @@ struct PlaylistEditorSheet: View {
                 GlassCircleIcon(systemName: "minus", diameter: 32, symbolSize: 13)
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Remove from playlist")
+            .accessibilityLabel(AppLocalization.text("Remove from playlist"))
         }
         .playlistItemGlassRow(isHighlighted: true)
         .draggable(itemID.uuidString)

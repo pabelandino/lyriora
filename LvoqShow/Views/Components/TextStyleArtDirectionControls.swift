@@ -8,8 +8,9 @@ import SwiftUI
 /// Magnifier replays the generated direction. The wand asks movida or lenta, then designs every slide.
 struct TextStyleArtDirectionControls: View {
     var caption: String?
+    @Binding var wordColorsEnabled: Bool
     var onInspect: () -> Void
-    var onGenerate: (LyricMotionMood) -> Void
+    var onGenerate: (LyricMotionMood, Bool) -> Void
 
     @State private var asksMood = false
 
@@ -48,12 +49,16 @@ struct TextStyleArtDirectionControls: View {
                     .background(.black.opacity(0.55), in: Capsule())
             }
         }
-        .confirmationDialog(L10n.ArtDirection.moodTitle, isPresented: $asksMood, titleVisibility: .visible) {
-            Button(L10n.ArtDirection.joyful) { onGenerate(.upbeat) }
-            Button(L10n.ArtDirection.reflective) { onGenerate(.slow) }
-            Button(L10n.ArtDirection.cancel, role: .cancel) {}
-        } message: {
-            Text(L10n.ArtDirection.moodMessage)
+        .sheet(isPresented: $asksMood) {
+            ArtDirectionMoodSheet(
+                initialWordColorsEnabled: wordColorsEnabled,
+                onChoose: { mood, wordColors in
+                    asksMood = false
+                    onGenerate(mood, wordColors)
+                },
+                onCancel: { asksMood = false }
+            )
+            .presentationDetents([.medium])
         }
     }
 }

@@ -70,7 +70,8 @@ enum KineticTypographyDirector {
         mood: LyricMotionMood,
         to slides: inout [LyricSlide],
         fallbackStyle: SlideTextStyle,
-        seed: UInt64? = nil
+        seed: UInt64? = nil,
+        wordColorsEnabled: Bool = false
     ) {
         let pass = PassStyle(seed: seed ?? UInt64.random(in: 1...UInt64.max), mood: mood)
         slides = expand(slides, mood: mood)
@@ -84,7 +85,8 @@ enum KineticTypographyDirector {
                 parsed: parsed,
                 mood: mood,
                 fallbackStyle: fallbackStyle,
-                pass: pass
+                pass: pass,
+                wordColorsEnabled: wordColorsEnabled
             )
             slides[index].style = treatment.style
             slides[index].animationProfile = treatment.animation
@@ -98,7 +100,8 @@ enum KineticTypographyDirector {
         _ slide: inout LyricSlide,
         mood: LyricMotionMood,
         fallbackStyle: SlideTextStyle,
-        seed: UInt64? = nil
+        seed: UInt64? = nil,
+        wordColorsEnabled: Bool = false
     ) {
         let parsed = SlideTextTokenizer.parse(SlideTextMarkup.displayText(for: slide.text))
         guard !parsed.isEmpty else { return }
@@ -107,7 +110,8 @@ enum KineticTypographyDirector {
             parsed: parsed,
             mood: mood,
             fallbackStyle: fallbackStyle,
-            pass: PassStyle(seed: seed ?? UInt64.random(in: 1...UInt64.max), mood: mood)
+            pass: PassStyle(seed: seed ?? UInt64.random(in: 1...UInt64.max), mood: mood),
+            wordColorsEnabled: wordColorsEnabled
         )
         slide.style = treatment.style
         slide.animationProfile = treatment.animation
@@ -119,7 +123,8 @@ enum KineticTypographyDirector {
         for slide: LyricSlide,
         mood: LyricMotionMood,
         fallbackStyle: SlideTextStyle,
-        seed: UInt64? = nil
+        seed: UInt64? = nil,
+        wordColorsEnabled: Bool = false
     ) -> Treatment {
         let parsed = SlideTextTokenizer.parse(SlideTextMarkup.displayText(for: slide.text))
         return treatment(
@@ -127,8 +132,36 @@ enum KineticTypographyDirector {
             parsed: parsed,
             mood: mood,
             fallbackStyle: fallbackStyle,
-            pass: PassStyle(seed: seed ?? UInt64.random(in: 1...UInt64.max), mood: mood)
+            pass: PassStyle(seed: seed ?? UInt64.random(in: 1...UInt64.max), mood: mood),
+            wordColorsEnabled: wordColorsEnabled
         )
+    }
+
+    /// Turns word colors on or off without redesigning the slide.
+    /// Turning them off leaves the established text color in place.
+    static func setWordColorsEnabled(
+        _ enabled: Bool,
+        on slides: inout [LyricSlide],
+        seed: UInt64 = 1
+    ) {
+        for index in slides.indices {
+            setWordColorsEnabled(enabled, on: &slides[index], seed: seed &+ UInt64(index))
+        }
+    }
+
+    static func setWordColorsEnabled(
+        _ enabled: Bool,
+        on slide: inout LyricSlide,
+        seed: UInt64 = 1
+    ) {
+        guard var direction = slide.typographyDirection else { return }
+        if enabled, direction.wordColorCues.isEmpty {
+            let parsed = SlideTextTokenizer.parse(SlideTextMarkup.displayText(for: slide.text))
+            let words = flatten(parsed).map { (line: $0.line, word: $0.word) }
+            direction.wordColorCues = WordColorMotion.cues(words: words, seed: seed)
+        }
+        direction.wordColorsEnabled = enabled && !direction.wordColorCues.isEmpty
+        slide.typographyDirection = direction
     }
 
     private static func treatment(
@@ -136,7 +169,8 @@ enum KineticTypographyDirector {
         parsed: ParsedSlideText,
         mood: LyricMotionMood,
         fallbackStyle: SlideTextStyle,
-        pass: PassStyle
+        pass: PassStyle,
+        wordColorsEnabled: Bool
     ) -> Treatment {
         let words = flatten(parsed)
         let recipe = pass.recipe(at: slide.order, tag: slide.tag)
@@ -147,6 +181,9 @@ enum KineticTypographyDirector {
             : recipe.composition(wordCount: words.count)
         let base = baseFontSize(composition: composition, wordCount: words.count, mood: mood)
         let emphasis = emphasisTokens(in: words)
+        let sidewaysAccent = composition == .overlap
+            ? sidewaysAccentIndex(in: words, preferred: pass.accentIndex(wordCount: words.count, order: slide.order))
+            : nil
         var drafts = words.enumerated().map { index, word in
             draft(
                 word: word,
@@ -157,7 +194,8 @@ enum KineticTypographyDirector {
                 mood: mood,
                 emphasis: emphasis,
                 slideOrder: slide.order,
-                pass: pass
+                pass: pass,
+                sidewaysAccent: sidewaysAccent
             )
         }
         synchronizeRepeats(&drafts)
@@ -225,7 +263,14 @@ enum KineticTypographyDirector {
                     fontWeight: draft.weight
                 )
             },
-            lineTreatments: []
+            lineTreatments: [],
+            wordColorsEnabled: wordColorsEnabled,
+            wordColorCues: wordColorsEnabled
+                ? WordColorMotion.cues(
+                    words: words.map { (line: $0.line, word: $0.word) },
+                    seed: pass.seed &+ UInt64(slide.order)
+                )
+                : []
         )
 
         return Treatment(
@@ -332,10 +377,19 @@ enum KineticTypographyDirector {
                 let ordered = reversed ? Array(cycle.reversed()) : cycle
                 return ordered[(order + shift) % ordered.count]
             }
-            var cycle: [Recipe] = [.poster, .marquee, .overlap, .contrast]
-            if reversed { cycle.reverse() }
-            return cycle[(order + shift) % cycle.count]
+            // The sideways word covers its neighbor and showed up on a quarter of
+            // the slides, sometimes as the opening one. Keep it to a single late
+            // slide so a short song usually never reaches it.
+            let cycle: [Recipe] = [.poster, .marquee, .contrast]
+            let ordered = reversed ? Array(cycle.reversed()) : cycle
+            if order == sidewaysSlot {
+                return .overlap
+            }
+            return ordered[(order + shift) % ordered.count]
         }
+
+        /// Never the first slides. One slot per pass, a little later on some seeds.
+        var sidewaysSlot: Int { 7 + Int((seed / 64) % 3) }
 
         var posterEntrance: TextAnimationKind {
             let options: [TextAnimationKind] = mood == .upbeat
@@ -465,6 +519,27 @@ enum KineticTypographyDirector {
         }
     }
 
+    /// A real word, not a short connector. Tiny words turned sideways are the
+    /// ones that land on top of the hero.
+    private static func sidewaysAccentIndex(
+        in words: [(line: Int, word: Int, text: String)],
+        preferred: Int
+    ) -> Int? {
+        let candidates = words.enumerated().compactMap { index, word -> Int? in
+            let token = normalize(word.text)
+            guard token.count >= 4, !fillers.contains(token) else { return nil }
+            return index
+        }
+        guard !candidates.isEmpty else { return nil }
+        if candidates.contains(preferred) { return preferred }
+        return candidates.min { lhs, rhs in
+            let leftDistance = abs(lhs - preferred)
+            let rightDistance = abs(rhs - preferred)
+            if leftDistance == rightDistance { return lhs > rhs }
+            return leftDistance < rightDistance
+        }
+    }
+
     private static func emphasisTokens(
         in words: [(line: Int, word: Int, text: String)]
     ) -> Set<String> {
@@ -496,7 +571,8 @@ enum KineticTypographyDirector {
         mood: LyricMotionMood,
         emphasis: Set<String>,
         slideOrder: Int,
-        pass: PassStyle
+        pass: PassStyle,
+        sidewaysAccent: Int? = nil
     ) -> WordDraft {
         let token = normalize(word.text)
         let isEmphasis = emphasis.contains(token)
@@ -562,13 +638,12 @@ enum KineticTypographyDirector {
                 transition = alternate ? pass.flipped(entrance) : entrance
             }
         case .overlap:
-            // The renderer keeps the rotated word beside the others.
-            // Only the sign of offsetX chooses which side it sits on.
-            let isAccent = index == pass.accentIndex(wordCount: wordCount, order: slideOrder)
-            if isAccent {
+            // A short word turned on its side reads as a stray syllable, and the
+            // left column covers the hero. Only a real word goes vertical, on the right.
+            if index == sidewaysAccent {
                 scale = mood == .upbeat ? 1.35 : 1.15
                 rotation = pass.rotationSign * (mood == .upbeat ? 82 : 28)
-                offsetX = pass.rotationSign
+                offsetX = 1
                 transition = .spin
             } else if index == 0 || isEmphasis {
                 scale = mood == .upbeat ? 2.2 : 1.6
@@ -587,11 +662,11 @@ enum KineticTypographyDirector {
                 ? (index == wordCount - 1 || isConnector)
                 : (index == quiet || (isConnector && index != hero))
             if isHero {
-                scale = mood == .upbeat ? 2.9 : 1.9
+                scale = mood == .upbeat ? 2.05 : 1.9
                 tracking = -1.2
                 transition = pass.seed == 0 ? (mood == .upbeat ? .zoomPulse : .fadeIn) : pass.contrastHeroEntrance
             } else if isQuiet {
-                scale = mood == .upbeat ? 0.4 : 0.58
+                scale = mood == .upbeat ? 1.0 : 0.8
                 transition = pass.seed == 0 ? (mood == .upbeat ? .slideUp : .float) : pass.contrastQuietEntrance
             } else {
                 scale = 1.05
@@ -607,7 +682,7 @@ enum KineticTypographyDirector {
             word: word.word,
             text: word.text,
             token: token,
-            scale: min(3.2, max(0.4, scale)),
+            scale: min(3.2, max(0.85, scale)),
             rotation: min(90, max(-90, rotation)),
             offsetX: min(120, max(-120, offsetX)),
             offsetY: min(80, max(-80, offsetY)),
@@ -641,7 +716,7 @@ enum KineticTypographyDirector {
             if index == 0 || index == hero {
                 drafts[index].scale = mood == .upbeat ? 2.4 : 1.22
             } else if index == last {
-                drafts[index].scale = mood == .upbeat ? 0.5 : 0.84
+                drafts[index].scale = mood == .upbeat ? 0.9 : 0.9
             } else {
                 drafts[index].scale = 1
             }
@@ -677,7 +752,7 @@ enum KineticTypographyDirector {
         case .overlap:
             return SlideTextFrame(centerX: 0.5, centerY: 0.48, widthRatio: 0.9, isCustomPlacement: true)
         case .contrast, .flow:
-            return .automatic
+            return SlideTextFrame(centerX: 0.5, centerY: 0.5, widthRatio: 0.92, isCustomPlacement: true)
         }
     }
 

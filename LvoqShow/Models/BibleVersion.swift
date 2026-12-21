@@ -68,11 +68,11 @@ struct BibleVerseLocation: Equatable, Sendable, Hashable {
     let chapter: Int
     let verse: Int
 
-    func referenceLabel(preferSpanish: Bool = true) -> String {
+    func referenceLabel() -> String {
         guard let book = BibleBookCatalog.book(number: bookNumber) else {
             return "\(bookNumber) \(chapter):\(verse)"
         }
-        return book.formattedReference(chapter: chapter, verse: verse, preferSpanish: preferSpanish)
+        return book.localizedReference(chapter: chapter, verse: verse)
     }
 }
 

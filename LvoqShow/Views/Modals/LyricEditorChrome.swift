@@ -56,6 +56,37 @@ struct LyricEditorNavRow: View {
     }
 }
 
+struct LyricEditorActionButton: View {
+    @Environment(\.colorScheme) private var colorScheme
+
+    let title: String
+    let systemImage: String
+    var isEnabled: Bool = true
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            Label(title, systemImage: systemImage)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(isEnabled ? Color.primary : Color.secondary)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .disabled(!isEnabled)
+        .opacity(isEnabled ? 1 : 0.45)
+        .glassEffect(isEnabled ? .regular.interactive() : .regular, in: .capsule)
+        .glassControlBorder(Capsule())
+        .shadow(
+            color: GlassControlChrome.shadowColor(for: colorScheme),
+            radius: 2,
+            y: 1
+        )
+        .fixedSize()
+    }
+}
+
 struct LyricEditorHeaderButton: View {
     @Environment(\.colorScheme) private var colorScheme
 

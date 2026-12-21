@@ -129,7 +129,7 @@ private struct LyricEditorSlideRow: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
-                    Text(slide.tag.localizedName(for: language))
+                    Text(slide.tag.interfaceName)
                         .font(.caption.weight(.bold))
                         .lineLimit(1)
 
@@ -167,7 +167,7 @@ private struct LyricEditorSlideRow: View {
         .accessibilityLabel(
             L10n.LyricEditor.slideAccessibility(
                 number: slide.order + 1,
-                section: slide.tag.localizedName(for: language),
+                section: slide.tag.interfaceName,
                 excerpt: excerpt
             )
         )

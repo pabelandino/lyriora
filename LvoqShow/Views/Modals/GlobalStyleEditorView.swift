@@ -29,6 +29,7 @@ struct GlobalStyleEditorContent: View {
     @State private var transitionReplayToken = 0
     @State private var transitionSettingsReplayTask: Task<Void, Never>?
     @State private var artDirectionNote: String?
+    @State private var wordColorsEnabled = false
     @State private var sampleDirection: SlideTypographyDirection?
     @State private var sampleAnimation = SlideAnimationProfile()
     /// Profile updates caused by selecting another slide are not a new replay.
@@ -163,7 +164,7 @@ struct GlobalStyleEditorContent: View {
                 slide: previewSlideForDisplay,
                 style: previewStyle,
                 language: language,
-                scopeLabel: usesLyricSlides ? "Lyric Preview" : "Sample Preview",
+                scopeLabel: usesLyricSlides ? AppLocalization.text("Lyric Preview") : AppLocalization.text("Sample Preview"),
                 compact: true,
                 backgroundStyle: .settingsDefault(defaultBackgroundSettings),
                 animationProfile: displayedAnimationProfile,
@@ -187,6 +188,7 @@ struct GlobalStyleEditorContent: View {
                 typographyDirection: displayedTypographyDirection,
                 artDirectionCaption: artDirectionNote,
                 onInspectArtDirection: inspectAutomaticDirection,
+                wordColorsEnabled: $wordColorsEnabled,
                 onGenerateArtDirection: artDirect
             )
             .onChange(of: previewSlideIndex) { _, _ in
@@ -199,7 +201,8 @@ struct GlobalStyleEditorContent: View {
                         slides: lyricSlides,
                         language: language,
                         selectedIndex: $previewSlideIndex,
-                        onArtDirectSlide: artDirectSlide
+                        onArtDirectSlide: artDirectSlide,
+                        wordColorsEnabled: $wordColorsEnabled
                     )
 
                     if let currentSlide, currentSlide.typographyDirection != nil {
@@ -218,6 +221,8 @@ struct GlobalStyleEditorContent: View {
                         .foregroundStyle(.secondary)
                     }
                 }
+
+                WordColorCheckbox(isOn: $wordColorsEnabled)
 
                 ThemePickerMenu(
                     themes: viewModel.themes,
@@ -253,6 +258,10 @@ struct GlobalStyleEditorContent: View {
         }
         .onAppear {
             configureInitialAnimationEditorStateIfNeeded()
+            syncWordColorsEnabled()
+        }
+        .onChange(of: wordColorsEnabled) { _, enabled in
+            applyWordColorPreference(enabled)
         }
         .onChange(of: lyricSlides.count) { oldCount, count in
             guard count > 0 else {
@@ -390,13 +399,42 @@ struct GlobalStyleEditorContent: View {
         replayTransitionPreview()
     }
 
-    private func artDirect(mood: LyricMotionMood) {
-        if var slides, !slides.wrappedValue.isEmpty {
+    private func syncWordColorsEnabled() {
+        if usesLyricSlides {
+            wordColorsEnabled = lyricSlides.contains { $0.typographyDirection?.wordColorsEnabled == true }
+        } else {
+            wordColorsEnabled = sampleDirection?.wordColorsEnabled == true
+        }
+    }
+
+    private func applyWordColorPreference(_ enabled: Bool) {
+        if let slides, !slides.wrappedValue.isEmpty {
+            var values = slides.wrappedValue
+            KineticTypographyDirector.setWordColorsEnabled(enabled, on: &values)
+            slides.wrappedValue = values
+            onArtDirectionSlidesChanged?(values)
+        } else if var direction = sampleDirection {
+            if enabled, direction.wordColorCues.isEmpty {
+                let parsed = SlideTextTokenizer.parse(SlideTextMarkup.displayText(for: previewText))
+                let words = parsed.lines.enumerated().flatMap { line, words in
+                    words.indices.map { (line: line, word: $0) }
+                }
+                direction.wordColorCues = WordColorMotion.cues(words: words, seed: 1)
+            }
+            direction.wordColorsEnabled = enabled && !direction.wordColorCues.isEmpty
+            sampleDirection = direction
+        }
+    }
+
+    private func artDirect(mood: LyricMotionMood, wordColors: Bool) {
+        wordColorsEnabled = wordColors
+        if let slides, !slides.wrappedValue.isEmpty {
             var values = slides.wrappedValue
             KineticTypographyDirector.apply(
                 mood: mood,
                 to: &values,
-                fallbackStyle: style
+                fallbackStyle: style,
+                wordColorsEnabled: wordColors
             )
             slides.wrappedValue = values
             if previewSlideIndex >= values.count {
@@ -414,7 +452,12 @@ struct GlobalStyleEditorContent: View {
                     tag: .verse
                 )
             ]
-            KineticTypographyDirector.apply(mood: mood, to: &sample, fallbackStyle: style)
+            KineticTypographyDirector.apply(
+                mood: mood,
+                to: &sample,
+                fallbackStyle: style,
+                wordColorsEnabled: wordColors
+            )
             if let designed = sample.first {
                 if let designedStyle = designed.style {
                     style = designedStyle
@@ -430,11 +473,21 @@ struct GlobalStyleEditorContent: View {
         replayTransitionPreview()
     }
 
-    private func artDirectSlide(index: Int, mood: LyricMotionMood) {
-        guard var slides, slides.wrappedValue.indices.contains(index) else { return }
+    private func artDirectSlide(index: Int, mood: LyricMotionMood, wordColors: Bool) {
+        wordColorsEnabled = wordColors
+        guard let slides, slides.wrappedValue.indices.contains(index) else { return }
         var slide = slides.wrappedValue[index]
-        KineticTypographyDirector.restyle(&slide, mood: mood, fallbackStyle: style)
+        KineticTypographyDirector.restyle(
+            &slide,
+            mood: mood,
+            fallbackStyle: style,
+            wordColorsEnabled: wordColors
+        )
         slides.wrappedValue[index] = slide
+        var values = slides.wrappedValue
+        KineticTypographyDirector.setWordColorsEnabled(wordColors, on: &values)
+        slides.wrappedValue = values
+        onArtDirectionSlidesChanged?(values)
         previewSlideIndex = index
         animationApplyScope = .currentSlide
         sampleDirection = nil

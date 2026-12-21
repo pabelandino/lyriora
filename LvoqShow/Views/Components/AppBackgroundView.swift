@@ -20,7 +20,7 @@ struct AppBackgroundView: View {
         if let shellBackground {
             return shellBackground.url.absoluteString
         }
-        return "default-\(defaultBackgroundSettings.preset.rawValue)-\(defaultBackgroundSettings.blurRadius)-\(defaultBackgroundSettings.overlayOpacity)"
+        return "default-\(defaultBackgroundSettings.customImageAssetID?.uuidString ?? "photo")-\(defaultBackgroundSettings.blurRadius)-\(defaultBackgroundSettings.overlayOpacity)"
     }
 
     var body: some View {
@@ -92,7 +92,7 @@ struct PresentationBackgroundLayer: View {
         if let background {
             return background.url.absoluteString
         }
-        return "default-\(defaultBackgroundSettings.preset.rawValue)-\(showsDefaultWhenEmpty)"
+        return "default-\(defaultBackgroundSettings.customImageAssetID?.uuidString ?? "photo")-\(showsDefaultWhenEmpty)"
     }
 
     var body: some View {

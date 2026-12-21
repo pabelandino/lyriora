@@ -75,6 +75,33 @@ struct TextFrameGeometryTests {
         #expect(snapped.guides.isEmpty)
     }
 
+    @MainActor
+    @Test func posterMeasurement_usesTheStackedHeightRatherThanOneLine() {
+        var slides = [LyricSlide(order: 0, text: "tu corazón", tag: .verse)]
+        KineticTypographyDirector.apply(mood: .upbeat, to: &slides, fallbackStyle: .default, seed: 0)
+        let slide = slides[0]
+        let style = slide.style ?? .default
+        let configuration = PresentationTextConfiguration(style: style)
+        let canvas = CGSize(width: 1920, height: 1080)
+        let plain = TextFrameGeometry.measuredBlockSize(
+            text: slide.text,
+            fontSize: CGFloat(style.maxFontSize),
+            configuration: configuration,
+            maxWidth: 1700
+        )
+        let poster = TextFrameGeometry.measuredBlockSize(
+            text: slide.text,
+            fontSize: CGFloat(style.maxFontSize),
+            configuration: configuration,
+            maxWidth: 1700,
+            typographyDirection: slide.typographyDirection
+        )
+
+        #expect(slide.typographyDirection?.composition == .poster)
+        #expect(poster.height > plain.height * 1.6)
+        #expect(poster.height < canvas.height)
+    }
+
     @Test func cornerResize_keepsTheOppositeCorner() {
         let configuration = PresentationTextConfiguration(style: .default)
         let startRect = CGRect(x: 200, y: 160, width: 240, height: 80)

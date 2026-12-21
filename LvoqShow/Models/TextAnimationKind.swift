@@ -52,43 +52,43 @@ enum TextAnimationKind: String, Codable, CaseIterable, Identifiable, Sendable {
 
     var displayName: String {
         switch self {
-        case .none: "None"
-        case .fadeIn: "Fade In"
-        case .blink: "Blink"
-        case .blinkSemiRotate: "Blink + Tilt"
-        case .pulse: "Pulse"
-        case .bounce: "Bounce"
-        case .wave: "Wave"
-        case .waveRotate: "Wave Rotate"
-        case .shake: "Shake"
-        case .slideUp: "Slide Up"
-        case .slideDown: "Slide Down"
-        case .slideLeft: "Slide Left"
-        case .slideRight: "Slide Right"
-        case .wiggle: "Wiggle"
-        case .popIn: "Pop In"
-        case .elastic: "Elastic"
-        case .float: "Float"
-        case .heartbeat: "Heartbeat"
-        case .jitter: "Jitter"
-        case .typewriter: "Typewriter"
-        case .staggerFade: "Stagger Fade"
-        case .flipHorizontal: "Flip H"
-        case .flipVertical: "Flip V"
-        case .glowPulse: "Glow Pulse"
-        case .spin: "Spin"
-        case .zoomPulse: "Zoom Pulse"
-        case .assemble: "Assemble"
-        case .tiltIn: "Tilt In"
-        case .neonGlow: "Neon Glow"
-        case .gradientNeon: "Gradient Neon"
-        case .echoTrail: "Echo Trail"
-        case .vibrateEcho: "Vibrate Echo"
-        case .chromaticShift: "Chromatic"
-        case .outlineStack: "Outline Stack"
-        case .kineticSlam: "Kinetic Slam"
-        case .glitchSlice: "Glitch Slice"
-        case .hudGlitch: "HUD Glitch"
+        case .none: AppLocalization.text("None")
+        case .fadeIn: AppLocalization.text("Fade In")
+        case .blink: AppLocalization.text("Blink")
+        case .blinkSemiRotate: AppLocalization.text("Blink + Tilt")
+        case .pulse: AppLocalization.text("Pulse")
+        case .bounce: AppLocalization.text("Bounce")
+        case .wave: AppLocalization.text("Wave")
+        case .waveRotate: AppLocalization.text("Wave Rotate")
+        case .shake: AppLocalization.text("Shake")
+        case .slideUp: AppLocalization.text("Slide Up")
+        case .slideDown: AppLocalization.text("Slide Down")
+        case .slideLeft: AppLocalization.text("Slide Left")
+        case .slideRight: AppLocalization.text("Slide Right")
+        case .wiggle: AppLocalization.text("Wiggle")
+        case .popIn: AppLocalization.text("Pop In")
+        case .elastic: AppLocalization.text("Elastic")
+        case .float: AppLocalization.text("Float")
+        case .heartbeat: AppLocalization.text("Heartbeat")
+        case .jitter: AppLocalization.text("Jitter")
+        case .typewriter: AppLocalization.text("Typewriter")
+        case .staggerFade: AppLocalization.text("Stagger Fade")
+        case .flipHorizontal: AppLocalization.text("Flip H")
+        case .flipVertical: AppLocalization.text("Flip V")
+        case .glowPulse: AppLocalization.text("Glow Pulse")
+        case .spin: AppLocalization.text("Spin")
+        case .zoomPulse: AppLocalization.text("Zoom Pulse")
+        case .assemble: AppLocalization.text("Assemble")
+        case .tiltIn: AppLocalization.text("Tilt In")
+        case .neonGlow: AppLocalization.text("Neon Glow")
+        case .gradientNeon: AppLocalization.text("Gradient Neon")
+        case .echoTrail: AppLocalization.text("Echo Trail")
+        case .vibrateEcho: AppLocalization.text("Vibrate Echo")
+        case .chromaticShift: AppLocalization.text("Chromatic")
+        case .outlineStack: AppLocalization.text("Outline Stack")
+        case .kineticSlam: AppLocalization.text("Kinetic Slam")
+        case .glitchSlice: AppLocalization.text("Glitch Slice")
+        case .hudGlitch: AppLocalization.text("HUD Glitch")
         }
     }
 

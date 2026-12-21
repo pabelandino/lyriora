@@ -9,7 +9,8 @@ struct TextStyleSlidePreviewNavigator: View {
     let slides: [LyricSlide]
     let language: LyricLanguage
     @Binding var selectedIndex: Int
-    var onArtDirectSlide: ((Int, LyricMotionMood) -> Void)? = nil
+    var onArtDirectSlide: ((Int, LyricMotionMood, Bool) -> Void)? = nil
+    @Binding var wordColorsEnabled: Bool
 
     @State private var wandSlideIndex: Int?
 
@@ -27,7 +28,7 @@ struct TextStyleSlidePreviewNavigator: View {
                         .minimumScaleFactor(0.8)
 
                     if slides.indices.contains(selectedIndex) {
-                        Text(slides[selectedIndex].tag.localizedName(for: language))
+                        Text(slides[selectedIndex].tag.interfaceName)
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -50,12 +51,16 @@ struct TextStyleSlidePreviewNavigator: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .confirmationDialog(L10n.ArtDirection.moodTitle, isPresented: wandPresented, titleVisibility: .visible) {
-            Button(L10n.ArtDirection.joyful) { directWandSlide(.upbeat) }
-            Button(L10n.ArtDirection.reflective) { directWandSlide(.slow) }
-            Button(L10n.ArtDirection.cancel, role: .cancel) {}
-        } message: {
-            Text(L10n.ArtDirection.moodMessage)
+        .sheet(isPresented: wandPresented) {
+            ArtDirectionMoodSheet(
+                initialWordColorsEnabled: wordColorsEnabled,
+                onChoose: { mood, wordColors in
+                    wordColorsEnabled = wordColors
+                    directWandSlide(mood)
+                },
+                onCancel: { wandSlideIndex = nil }
+            )
+            .presentationDetents([.medium])
         }
     }
 
@@ -134,6 +139,6 @@ struct TextStyleSlidePreviewNavigator: View {
     private func directWandSlide(_ mood: LyricMotionMood) {
         guard let index = wandSlideIndex else { return }
         wandSlideIndex = nil
-        onArtDirectSlide?(index, mood)
+        onArtDirectSlide?(index, mood, wordColorsEnabled)
     }
 }

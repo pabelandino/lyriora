@@ -114,24 +114,24 @@ struct TextAnimationEditorSection: View {
 
         if animationProfile.hasTransition {
             if animationProfile.transitionAssignments.isEmpty {
-                parts.append("Transition: \(animationProfile.transitionKind.displayName)")
+                parts.append(AppLocalization.format("Transition: %@", animationProfile.transitionKind.displayName))
             } else {
-                parts.append("\(animationProfile.transitionAssignments.count) transition override(s)")
+                parts.append(AppLocalization.format("%lld transition override(s)", animationProfile.transitionAssignments.count))
             }
             if animationProfile.transitionWordStagger {
-                parts.append("word-by-word")
+                parts.append(AppLocalization.text("word-by-word"))
             }
         }
 
         if animationProfile.hasPersistentEffects {
             if animationProfile.effectAssignments.isEmpty {
-                parts.append("Effect: \(animationProfile.effectFallback.displayName)")
+                parts.append(AppLocalization.format("Effect: %@", animationProfile.effectFallback.displayName))
             } else {
-                parts.append("\(animationProfile.effectAssignments.count) effect override(s)")
+                parts.append(AppLocalization.format("%lld effect override(s)", animationProfile.effectAssignments.count))
             }
         }
 
-        return parts.isEmpty ? "Custom animation settings" : parts.joined(separator: " · ")
+        return parts.isEmpty ? AppLocalization.text("Custom animation settings") : parts.joined(separator: " · ")
     }
 
     private func resetTransitions() {
@@ -202,7 +202,7 @@ struct TextAnimationEditorSection: View {
 
             if let selectedTransitionTarget {
                 selectedTargetBanner(
-                    label: "Transition target: \(scopeLabel(for: selectedTransitionTarget))",
+                    label: AppLocalization.format("Transition target: %@", scopeLabel(for: selectedTransitionTarget)),
                     showsReset: animationProfile.hasTransitionAssignment(for: selectedTransitionTarget),
                     onClear: { self.selectedTransitionTarget = nil },
                     onReset: { applyTransition(.none) }
@@ -354,7 +354,7 @@ struct TextAnimationEditorSection: View {
 
             if let selectedEffectTarget {
                 selectedTargetBanner(
-                    label: "Pro effect target: \(scopeLabel(for: selectedEffectTarget))",
+                    label: AppLocalization.format("Pro effect target: %@", scopeLabel(for: selectedEffectTarget)),
                     showsReset: animationProfile.hasEffectAssignment(for: selectedEffectTarget),
                     onClear: { self.selectedEffectTarget = nil },
                     onReset: { applyEffect(.none) }
@@ -422,13 +422,13 @@ struct TextAnimationEditorSection: View {
     private func scopeLabel(for target: TextAnimationTarget) -> String {
         switch target {
         case .all:
-            "Whole slide"
+            AppLocalization.text("Whole slide")
         case .paragraph(let index):
-            "Block \(index + 1)"
+            AppLocalization.format("Block %lld", index + 1)
         case .line(let index):
-            "Line \(index + 1)"
+            AppLocalization.format("Line %lld", index + 1)
         case .word(let line, let word):
-            "Word \(word + 1) · Line \(line + 1)"
+            AppLocalization.format("Word %lld · Line %lld", word + 1, line + 1)
         }
     }
 

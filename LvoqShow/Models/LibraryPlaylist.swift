@@ -12,9 +12,34 @@ enum LibraryPlaylistKind: String, Codable, CaseIterable, Sendable {
 
     var title: String {
         switch self {
-        case .lyric: "Lyrics"
-        case .image: "Images"
-        case .video: "Videos"
+        case .lyric: AppLocalization.text("Lyrics")
+        case .image: AppLocalization.text("Images")
+        case .video: AppLocalization.text("Videos")
+        }
+    }
+
+    /// Filter label when no playlist is selected.
+    var allItemsTitle: String {
+        switch self {
+        case .lyric: AppLocalization.text("All lyrics")
+        case .image: AppLocalization.text("All images")
+        case .video: AppLocalization.text("All videos")
+        }
+    }
+
+    var playlistsTitle: String {
+        switch self {
+        case .lyric: AppLocalization.text("Lyric playlists")
+        case .image: AppLocalization.text("Image playlists")
+        case .video: AppLocalization.text("Video playlists")
+        }
+    }
+
+    var emptyGroupMessage: String {
+        switch self {
+        case .lyric: AppLocalization.text("Create one to group your lyrics.")
+        case .image: AppLocalization.text("Create one to group your images.")
+        case .video: AppLocalization.text("Create one to group your videos.")
         }
     }
 

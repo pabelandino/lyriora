@@ -13,7 +13,6 @@ enum BibleSlideBuilder {
         verse: Int?,
         index: BibleVersionIndex,
         style: SlideTextStyle,
-        preferSpanish: Bool = true,
         containerSize: CGSize = PresentationLayout.referenceCanvasSize
     ) -> [BiblePresentationSlide] {
         let startVerse = verse ?? index.book(bookNumber)?.chapter(chapter)?.verses.first?.number
@@ -24,7 +23,6 @@ enum BibleSlideBuilder {
                 verse: startVerse,
                 index: index,
                 style: style,
-                preferSpanish: preferSpanish,
                 containerSize: containerSize
               ) else {
             return []
@@ -38,7 +36,6 @@ enum BibleSlideBuilder {
         verse: Int,
         index: BibleVersionIndex,
         style: SlideTextStyle,
-        preferSpanish: Bool = true,
         containerSize: CGSize = PresentationLayout.referenceCanvasSize
     ) -> BiblePresentationSlide? {
         slideForVerse(
@@ -48,7 +45,6 @@ enum BibleSlideBuilder {
             chunkIndex: 0,
             index: index,
             style: style,
-            preferSpanish: preferSpanish,
             containerSize: containerSize
         )
     }
@@ -57,7 +53,6 @@ enum BibleSlideBuilder {
         after session: BibleReadingSession,
         bibleIndex: BibleVersionIndex,
         style: SlideTextStyle,
-        preferSpanish: Bool = true,
         containerSize: CGSize = PresentationLayout.referenceCanvasSize
     ) -> BiblePresentationSlide? {
         guard let lastSlide = session.slides.last else { return nil }
@@ -85,7 +80,6 @@ enum BibleSlideBuilder {
                 chunkIndex: loadedChunksForVerse,
                 index: bibleIndex,
                 style: style,
-                preferSpanish: preferSpanish,
                 containerSize: containerSize
             )
         }
@@ -98,7 +92,6 @@ enum BibleSlideBuilder {
             verse: nextVerse,
             index: bibleIndex,
             style: style,
-            preferSpanish: preferSpanish,
             containerSize: containerSize
         )
     }
@@ -157,7 +150,6 @@ enum BibleSlideBuilder {
         chunkIndex: Int,
         index: BibleVersionIndex,
         style: SlideTextStyle,
-        preferSpanish: Bool = true,
         containerSize: CGSize = PresentationLayout.referenceCanvasSize
     ) -> BiblePresentationSlide? {
         guard let bookInfo = BibleBookCatalog.book(number: bookNumber) else { return nil }
@@ -182,8 +174,7 @@ enum BibleSlideBuilder {
             chapter: chapter,
             verse: verse,
             chunkIndex: chunkIndex,
-            totalChunks: chunks.count,
-            preferSpanish: preferSpanish
+            totalChunks: chunks.count
         )
 
         return BiblePresentationSlide(
@@ -223,13 +214,11 @@ enum BibleSlideBuilder {
         chapter: Int,
         verse: Int,
         chunkIndex: Int,
-        totalChunks: Int,
-        preferSpanish: Bool
+        totalChunks: Int
     ) -> String {
-        let base = bookInfo.formattedReference(
+        let base = bookInfo.localizedReference(
             chapter: chapter,
-            verse: verse,
-            preferSpanish: preferSpanish
+            verse: verse
         )
         guard totalChunks > 1 else { return base }
         return "\(base) (\(chunkIndex + 1)/\(totalChunks))"

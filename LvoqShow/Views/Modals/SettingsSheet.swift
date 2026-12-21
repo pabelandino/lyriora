@@ -3,40 +3,46 @@
 //  Lyriora
 //
 
+import PhotosUI
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct SettingsSheet: View {
     @Bindable var viewModel: AppViewModel
     @Environment(\.dismiss) private var dismiss
     @State private var isResetConfirmationPresented = false
     @State private var isDeleteAllLyricsConfirmationPresented = false
+    @State private var isDefaultBackgroundImporterPresented = false
+    @State private var isDefaultBackgroundPhotoPickerPresented = false
+    @State private var defaultBackgroundPhotoItems: [PhotosPickerItem] = []
 
     var body: some View {
         NavigationStack {
             Form {
                 languageSection
+                bibleCitationSection
                 appTourSection
                 lyricsLibrarySection
                 defaultBackgroundSection
 
                 Section {
-                    Button("Reset to Default Settings", role: .destructive) {
+                    Button(AppLocalization.text("Reset to Default Settings"), role: .destructive) {
                         isResetConfirmationPresented = true
                     }
                 } footer: {
-                    Text("Restores the default background and the other saved options.")
+                    Text(AppLocalization.text("Restores the default background and the other saved options."))
                 }
             }
             #if os(macOS)
             .formStyle(.grouped)
             #endif
-            .navigationTitle("Settings")
+            .navigationTitle(AppLocalization.text("Settings"))
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
+                    Button(AppLocalization.text("Done")) {
                         viewModel.saveSettings()
                         dismiss()
                     }
@@ -45,29 +51,28 @@ struct SettingsSheet: View {
             .onChange(of: viewModel.settings) { _, _ in
                 viewModel.saveSettings()
             }
-            .alert("Delete All Lyrics?", isPresented: $isDeleteAllLyricsConfirmationPresented) {
-                Button("Cancel", role: .cancel) {}
+            .alert(AppLocalization.text("Delete All Lyrics?"), isPresented: $isDeleteAllLyricsConfirmationPresented) {
+                Button(AppLocalization.text("Cancel"), role: .cancel) {}
 
-                Button("Delete All", role: .destructive) {
+                Button(AppLocalization.text("Delete All"), role: .destructive) {
                     viewModel.deleteAllLyrics()
                 }
             } message: {
-                Text("This permanently removes every lyric JSON file in your library folder. Playlists that reference those items will be updated. Media files are not deleted.")
+                Text(AppLocalization.text("This permanently removes every lyric JSON file in your library folder. Playlists that reference those items will be updated. Media files are not deleted."))
             }
-            .alert("Reset Settings?", isPresented: $isResetConfirmationPresented) {
-                Button("Cancel", role: .cancel) {}
+            .alert(AppLocalization.text("Reset Settings?"), isPresented: $isResetConfirmationPresented) {
+                Button(AppLocalization.text("Cancel"), role: .cancel) {}
 
-                Button("Reset Settings", role: .destructive) {
+                Button(AppLocalization.text("Reset Settings"), role: .destructive) {
                     viewModel.resetSettings()
                 }
             } message: {
-                Text("All settings, including the default background, will be restored to their defaults. This action cannot be undone.")
+                Text(AppLocalization.text("All settings, including the default background, will be restored to their defaults. This action cannot be undone."))
             }
         }
+        .refreshOnLanguageChange(viewModel.languageRevision)
         #if os(macOS)
-        .frame(width: 540)
-        .frame(minHeight: 640)
-        .presentationSizing(.fitted)
+        .frame(width: 540, height: 640)
         #endif
     }
 
@@ -93,8 +98,23 @@ struct SettingsSheet: View {
             get: { viewModel.settings.uiLanguageCode ?? "system" },
             set: { newValue in
                 viewModel.settings.uiLanguageCode = newValue == "system" ? nil : newValue
+                viewModel.saveSettings()
             }
         )
+    }
+
+    private var bibleCitationSection: some View {
+        Section {
+            Toggle(L10n.Settings.bibleCitationToggle, isOn: $viewModel.settings.showsBibleCitation)
+            Button(L10n.Settings.bibleCitationReset) {
+                viewModel.settings.bibleCitationPlacement = .standard
+            }
+            .disabled(viewModel.settings.bibleCitationPlacement.isStandard)
+        } header: {
+            Text(L10n.Settings.bibleCitationSection)
+        } footer: {
+            Text(L10n.Settings.bibleCitationFooter)
+        }
     }
 
     private var appTourSection: some View {
@@ -114,14 +134,14 @@ struct SettingsSheet: View {
         Section {
             lyricsStorageRow
 
-            Button("Delete All Lyrics", role: .destructive) {
+            Button(AppLocalization.text("Delete All Lyrics"), role: .destructive) {
                 isDeleteAllLyricsConfirmationPresented = true
             }
             .disabled(viewModel.lyrics.isEmpty)
         } header: {
-            Text("Lyrics Library")
+            Text(AppLocalization.text("Lyrics Library"))
         } footer: {
-            Text("Each song is a `.lyric` JSON file in that folder. Deleting all lyrics does not remove imported media from Documents/Media.")
+            Text(AppLocalization.text("Each song is a `.lyric` JSON file in that folder. Deleting all lyrics does not remove imported media from Documents/Media."))
         }
     }
 
@@ -131,17 +151,58 @@ struct SettingsSheet: View {
                 .frame(height: previewCardHeight)
                 .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12))
 
+            if viewModel.settings.defaultBackground.showsPhotoCredit {
+                DefaultBackgroundCreditLabel()
+            }
+
+            Button(L10n.Settings.defaultBackgroundUsePhoto) {
+                viewModel.useBundledDefaultBackground()
+            }
+            .disabled(viewModel.settings.defaultBackground.usesBundledPhoto)
+
+            if viewModel.imageAssets.isEmpty {
+                Text(L10n.Settings.defaultBackgroundEmpty)
+                    .foregroundStyle(.secondary)
+            } else {
+                Text(L10n.Settings.defaultBackgroundChooseLoaded)
+                    .font(.subheadline.weight(.medium))
+
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(viewModel.imageAssets) { asset in
+                            defaultBackgroundChoice(asset)
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
+                .frame(height: 78)
+            }
+
+            Button(L10n.Settings.defaultBackgroundImport) {
+                #if os(macOS)
+                importDefaultBackgroundFromMac()
+                #else
+                isDefaultBackgroundImporterPresented = true
+                #endif
+            }
+
+            #if os(iOS)
+            Button(AppLocalization.text("Photo Library")) {
+                isDefaultBackgroundPhotoPickerPresented = true
+            }
+            #endif
+
             VStack(alignment: .leading, spacing: 8) {
-                Text("Blur: \(Int(viewModel.settings.defaultBackground.blurRadius)) pt")
+                Text(AppLocalization.format("Blur: %lld pt", Int(viewModel.settings.defaultBackground.blurRadius)))
                 Slider(
                     value: $viewModel.settings.defaultBackground.blurRadius,
-                    in: 24...80,
+                    in: 0...80,
                     step: 1
                 )
             }
 
             VStack(alignment: .leading, spacing: 8) {
-                Text("Overlay: \(Int(viewModel.settings.defaultBackground.overlayOpacity * 100))%")
+                Text(AppLocalization.format("Overlay: %lld%%", Int(viewModel.settings.defaultBackground.overlayOpacity * 100)))
                 Slider(
                     value: $viewModel.settings.defaultBackground.overlayOpacity,
                     in: 0.10...0.50,
@@ -149,11 +210,80 @@ struct SettingsSheet: View {
                 )
             }
         } header: {
-            Text("Default Background")
+            Text(AppLocalization.text("Default Background"))
         } footer: {
-            Text("Follows light and dark mode. Used when no image is selected across the app, preview, slides, and external display.")
+            Text(L10n.Settings.defaultBackgroundFooter)
+        }
+        .fileImporter(
+            isPresented: $isDefaultBackgroundImporterPresented,
+            allowedContentTypes: [.image, .jpeg, .png, .heic, .gif, .webP, .tiff],
+            allowsMultipleSelection: false
+        ) { result in
+            if case .success(let urls) = result {
+                Task { await viewModel.importDefaultBackgroundImages(from: urls) }
+            }
+        }
+        .photosPicker(
+            isPresented: $isDefaultBackgroundPhotoPickerPresented,
+            selection: $defaultBackgroundPhotoItems,
+            maxSelectionCount: 1,
+            matching: .images
+        )
+        .onChange(of: defaultBackgroundPhotoItems) { _, items in
+            guard !items.isEmpty else { return }
+            Task {
+                await viewModel.importDefaultBackgroundPhotos(items)
+                defaultBackgroundPhotoItems = []
+            }
         }
     }
+
+    private func defaultBackgroundChoice(_ asset: MediaAsset) -> some View {
+        let isSelected = viewModel.settings.defaultBackground.customImageAssetID == asset.id
+        return Button {
+            viewModel.useLibraryImageAsDefaultBackground(asset)
+        } label: {
+            VStack(spacing: 4) {
+                defaultBackgroundThumbnail(asset)
+                    .frame(width: 72, height: 44)
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .strokeBorder(isSelected ? Color.accentColor : Color.primary.opacity(0.12), lineWidth: isSelected ? 2 : 1)
+                    }
+                Text(asset.listLabel)
+                    .font(.caption2)
+                    .lineLimit(1)
+                    .frame(width: 72)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(asset.listLabel)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    @ViewBuilder
+    private func defaultBackgroundThumbnail(_ asset: MediaAsset) -> some View {
+        let url = viewModel.fileURL(for: asset)
+        if let image = LocalFileImageBackground.loadThumbnailImage(from: url) {
+            image
+                .resizable()
+                .scaledToFill()
+        } else {
+            Color.secondary.opacity(0.2)
+        }
+    }
+
+    #if os(macOS)
+    private func importDefaultBackgroundFromMac() {
+        let urls = MacFileImportPanel.pickFiles(
+            contentTypes: [.image, .jpeg, .png, .heic, .gif, .webP, .tiff],
+            allowsMultipleSelection: false
+        )
+        guard !urls.isEmpty else { return }
+        Task { await viewModel.importDefaultBackgroundImages(from: urls) }
+    }
+    #endif
 
     private var previewCardHeight: CGFloat {
         #if os(macOS)
@@ -167,7 +297,7 @@ struct SettingsSheet: View {
     private var lyricsStorageRow: some View {
         #if os(macOS)
         VStack(alignment: .leading, spacing: 6) {
-            Text("Stored in")
+            Text(AppLocalization.text("Stored in"))
                 .font(.subheadline.weight(.medium))
             Text(viewModel.lyricsStorageDirectoryPath)
                 .font(.callout.monospaced())
@@ -177,7 +307,7 @@ struct SettingsSheet: View {
         }
         .padding(.vertical, 4)
         #else
-        LabeledContent("Stored in", value: viewModel.lyricsStorageDirectoryPath)
+        LabeledContent(AppLocalization.text("Stored in"), value: viewModel.lyricsStorageDirectoryPath)
             .font(.caption)
             .textSelection(.enabled)
         #endif

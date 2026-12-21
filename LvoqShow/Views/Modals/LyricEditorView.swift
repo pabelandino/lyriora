@@ -538,12 +538,12 @@ struct LyricEditorView: View {
 
                 Spacer(minLength: 12)
 
-                Button(action: reparseFromRawContent) {
-                    Label(L10n.LyricEditor.updateSlides, systemImage: "arrow.clockwise")
-                }
-                .buttonStyle(.borderedProminent)
-                .disabled(rawContent.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                .fixedSize()
+                LyricEditorActionButton(
+                    title: L10n.LyricEditor.updateSlides,
+                    systemImage: "arrow.clockwise",
+                    isEnabled: !rawContent.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+                    action: reparseFromRawContent
+                )
             }
             .padding(.horizontal, 20)
             .padding(.top, 16)

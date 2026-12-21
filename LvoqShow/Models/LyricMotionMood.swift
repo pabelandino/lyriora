@@ -15,8 +15,8 @@ enum LyricMotionMood: String, Codable, Equatable, Sendable {
 
     var displayName: String {
         switch self {
-        case .upbeat: "Movida"
-        case .slow: "Lenta"
+        case .upbeat: AppLocalization.text("Upbeat")
+        case .slow: AppLocalization.text("Slow")
         }
     }
 }
