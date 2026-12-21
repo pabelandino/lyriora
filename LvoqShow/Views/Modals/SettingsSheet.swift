@@ -3,13 +3,18 @@
 //  Lyriora
 //
 
+import PhotosUI
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct SettingsSheet: View {
     @Bindable var viewModel: AppViewModel
     @Environment(\.dismiss) private var dismiss
     @State private var isResetConfirmationPresented = false
     @State private var isDeleteAllLyricsConfirmationPresented = false
+    @State private var isDefaultBackgroundImporterPresented = false
+    @State private var isDefaultBackgroundPhotoPickerPresented = false
+    @State private var defaultBackgroundPhotoItems: [PhotosPickerItem] = []
 
     var body: some View {
         NavigationStack {
@@ -67,9 +72,7 @@ struct SettingsSheet: View {
         }
         .refreshOnLanguageChange(viewModel.languageRevision)
         #if os(macOS)
-        .frame(width: 540)
-        .frame(minHeight: 640)
-        .presentationSizing(.fitted)
+        .frame(width: 540, height: 640)
         #endif
     }
 
@@ -148,11 +151,52 @@ struct SettingsSheet: View {
                 .frame(height: previewCardHeight)
                 .listRowInsets(EdgeInsets(top: 8, leading: 12, bottom: 8, trailing: 12))
 
+            if viewModel.settings.defaultBackground.showsPhotoCredit {
+                DefaultBackgroundCreditLabel()
+            }
+
+            Button(L10n.Settings.defaultBackgroundUsePhoto) {
+                viewModel.useBundledDefaultBackground()
+            }
+            .disabled(viewModel.settings.defaultBackground.usesBundledPhoto)
+
+            if viewModel.imageAssets.isEmpty {
+                Text(L10n.Settings.defaultBackgroundEmpty)
+                    .foregroundStyle(.secondary)
+            } else {
+                Text(L10n.Settings.defaultBackgroundChooseLoaded)
+                    .font(.subheadline.weight(.medium))
+
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 8) {
+                        ForEach(viewModel.imageAssets) { asset in
+                            defaultBackgroundChoice(asset)
+                        }
+                    }
+                    .padding(.vertical, 4)
+                }
+                .frame(height: 78)
+            }
+
+            Button(L10n.Settings.defaultBackgroundImport) {
+                #if os(macOS)
+                importDefaultBackgroundFromMac()
+                #else
+                isDefaultBackgroundImporterPresented = true
+                #endif
+            }
+
+            #if os(iOS)
+            Button(AppLocalization.text("Photo Library")) {
+                isDefaultBackgroundPhotoPickerPresented = true
+            }
+            #endif
+
             VStack(alignment: .leading, spacing: 8) {
                 Text(AppLocalization.format("Blur: %lld pt", Int(viewModel.settings.defaultBackground.blurRadius)))
                 Slider(
                     value: $viewModel.settings.defaultBackground.blurRadius,
-                    in: 24...80,
+                    in: 0...80,
                     step: 1
                 )
             }
@@ -168,9 +212,78 @@ struct SettingsSheet: View {
         } header: {
             Text(AppLocalization.text("Default Background"))
         } footer: {
-            Text(AppLocalization.text("Follows light and dark mode. Used when no image is selected across the app, preview, slides, and external display."))
+            Text(L10n.Settings.defaultBackgroundFooter)
+        }
+        .fileImporter(
+            isPresented: $isDefaultBackgroundImporterPresented,
+            allowedContentTypes: [.image, .jpeg, .png, .heic, .gif, .webP, .tiff],
+            allowsMultipleSelection: false
+        ) { result in
+            if case .success(let urls) = result {
+                Task { await viewModel.importDefaultBackgroundImages(from: urls) }
+            }
+        }
+        .photosPicker(
+            isPresented: $isDefaultBackgroundPhotoPickerPresented,
+            selection: $defaultBackgroundPhotoItems,
+            maxSelectionCount: 1,
+            matching: .images
+        )
+        .onChange(of: defaultBackgroundPhotoItems) { _, items in
+            guard !items.isEmpty else { return }
+            Task {
+                await viewModel.importDefaultBackgroundPhotos(items)
+                defaultBackgroundPhotoItems = []
+            }
         }
     }
+
+    private func defaultBackgroundChoice(_ asset: MediaAsset) -> some View {
+        let isSelected = viewModel.settings.defaultBackground.customImageAssetID == asset.id
+        return Button {
+            viewModel.useLibraryImageAsDefaultBackground(asset)
+        } label: {
+            VStack(spacing: 4) {
+                defaultBackgroundThumbnail(asset)
+                    .frame(width: 72, height: 44)
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .strokeBorder(isSelected ? Color.accentColor : Color.primary.opacity(0.12), lineWidth: isSelected ? 2 : 1)
+                    }
+                Text(asset.listLabel)
+                    .font(.caption2)
+                    .lineLimit(1)
+                    .frame(width: 72)
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(asset.listLabel)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    @ViewBuilder
+    private func defaultBackgroundThumbnail(_ asset: MediaAsset) -> some View {
+        let url = viewModel.fileURL(for: asset)
+        if let image = LocalFileImageBackground.loadThumbnailImage(from: url) {
+            image
+                .resizable()
+                .scaledToFill()
+        } else {
+            Color.secondary.opacity(0.2)
+        }
+    }
+
+    #if os(macOS)
+    private func importDefaultBackgroundFromMac() {
+        let urls = MacFileImportPanel.pickFiles(
+            contentTypes: [.image, .jpeg, .png, .heic, .gif, .webP, .tiff],
+            allowsMultipleSelection: false
+        )
+        guard !urls.isEmpty else { return }
+        Task { await viewModel.importDefaultBackgroundImages(from: urls) }
+    }
+    #endif
 
     private var previewCardHeight: CGFloat {
         #if os(macOS)

@@ -31,6 +31,7 @@ struct SlideGridView: View {
     let onSelect: (LyricSlide) -> Void
 
     @Environment(\.workspaceCompactLayout) private var workspaceCompactLayout
+    @State private var searchText = ""
 
     private static let baseThumbnailWidth: CGFloat = 168
 
@@ -64,12 +65,20 @@ struct SlideGridView: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                     } else {
                         GeometryReader { geometry in
-                            ScrollView {
-                                workspaceRows(in: geometry.size.width)
-                                    .padding(.horizontal, horizontalPadding)
-                                    .padding(.vertical, verticalPadding)
+                            ScrollViewReader { proxy in
+                                ScrollView {
+                                    workspaceRows(in: geometry.size.width)
+                                        .padding(.horizontal, horizontalPadding)
+                                        .padding(.vertical, verticalPadding)
+                                }
+                                .clippedPanelScrollContent()
+                                .onAppear {
+                                    scrollToSelectedSlide(with: proxy)
+                                }
+                                .onChange(of: selectedSlideIndex) { _, _ in
+                                    scrollToSelectedSlide(with: proxy)
+                                }
                             }
-                            .clippedPanelScrollContent()
                         }
                     }
                 }
@@ -100,7 +109,12 @@ struct SlideGridView: View {
                 }
             }
 
-            Spacer(minLength: 0)
+            Spacer(minLength: 8)
+
+            slideSearchField
+                .frame(maxWidth: 240)
+
+            slideStepControls
 
             SimplePlayConnectionIndicator(state: viewModel.simplePlaySyncDisplayState) {
                 viewModel.isSimplePlayConnectionInfoPresented = true
@@ -109,6 +123,82 @@ struct SlideGridView: View {
         .padding(.horizontal, horizontalPadding)
         .padding(.top, 12)
         .padding(.bottom, 4)
+        .onChange(of: searchText) { _, _ in
+            revealFirstSearchMatch()
+        }
+        .onChange(of: viewModel.selectedLyric?.id) { _, _ in
+            searchText = ""
+        }
+    }
+
+    private var slideSearchField: some View {
+        HStack(spacing: 6) {
+            Image(systemName: "magnifyingglass")
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+
+            TextField(
+                "",
+                text: $searchText,
+                prompt: Text(AppLocalization.text("Search in lyrics"))
+            )
+            .textFieldStyle(.plain)
+            .font(.caption)
+            .accessibilityLabel(AppLocalization.text("Search in lyrics"))
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
+        .background(.ultraThinMaterial, in: Capsule())
+    }
+
+    private var slideStepControls: some View {
+        HStack(spacing: 2) {
+            slideStepButton(
+                title: AppLocalization.text("Back"),
+                systemImage: "chevron.left",
+                isEnabled: canStepBackward,
+                action: { stepSlides(by: -1) }
+            )
+
+            Text(slideCounterLabel)
+                .font(.footnote.weight(.semibold).monospacedDigit())
+                .foregroundStyle(.secondary)
+                .frame(minWidth: 44)
+
+            slideStepButton(
+                title: AppLocalization.text("Continue"),
+                systemImage: "chevron.right",
+                isEnabled: canStepForward,
+                action: { stepSlides(by: 1) }
+            )
+        }
+    }
+
+    private func slideStepButton(
+        title: String,
+        systemImage: String,
+        isEnabled: Bool,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: 4) {
+                if systemImage == "chevron.left" {
+                    Image(systemName: systemImage)
+                    Text(title)
+                } else {
+                    Text(title)
+                    Image(systemName: systemImage)
+                }
+            }
+            .font(.caption.weight(.semibold))
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
+            .contentShape(Capsule())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(isEnabled ? AnyShapeStyle(.primary) : AnyShapeStyle(.tertiary))
+        .disabled(!isEnabled)
+        .accessibilityLabel(title)
     }
 
     private var slideZoomControl: some View {
@@ -148,6 +238,79 @@ struct SlideGridView: View {
                 .strokeBorder(.white.opacity(0.12), lineWidth: 1)
         }
         .accessibilityLabel("Slide zoom")
+    }
+
+    private var orderedSlides: [LyricSlide] {
+        slides.sorted { $0.order < $1.order }
+    }
+
+    private var isSearching: Bool {
+        !LibrarySearch.normalize(searchText).isEmpty
+    }
+
+    private var navigationSlides: [LyricSlide] {
+        guard isSearching else { return orderedSlides }
+        return orderedSlides.filter {
+            LibrarySearch.matches(searchText, in: SlideTextMarkup.displayText(for: $0.text))
+        }
+    }
+
+    private var currentNavigationIndex: Int? {
+        guard let selectedSlideIndex else { return nil }
+        return navigationSlides.firstIndex { $0.index == selectedSlideIndex }
+    }
+
+    private var canStepBackward: Bool {
+        guard let currentNavigationIndex else { return false }
+        return currentNavigationIndex > 0
+    }
+
+    private var canStepForward: Bool {
+        let items = navigationSlides
+        guard !items.isEmpty else { return false }
+        guard let currentNavigationIndex else { return true }
+        return currentNavigationIndex < items.count - 1
+    }
+
+    private var slideCounterLabel: String {
+        let items = navigationSlides
+        guard !items.isEmpty else { return AppLocalization.text("No matches") }
+        let position = (currentNavigationIndex ?? -1) + 1
+        let shown = max(position, 0)
+        return "\(shown)/\(items.count)"
+    }
+
+    private func stepSlides(by delta: Int) {
+        let items = navigationSlides
+        guard !items.isEmpty else { return }
+        let next: LyricSlide
+        if let currentNavigationIndex {
+            let target = currentNavigationIndex + delta
+            guard items.indices.contains(target) else { return }
+            next = items[target]
+        } else {
+            next = delta > 0 ? items[0] : items[items.count - 1]
+        }
+        guard next.index != selectedSlideIndex else { return }
+        onSelect(next)
+    }
+
+    private func revealFirstSearchMatch() {
+        guard isSearching, currentNavigationIndex == nil, let first = navigationSlides.first else { return }
+        onSelect(first)
+    }
+
+    private func scrollToSelectedSlide(with proxy: ScrollViewProxy) {
+        guard let selectedSlideIndex,
+              let slide = orderedSlides.first(where: { $0.index == selectedSlideIndex }) else { return }
+        withAnimation(.easeInOut(duration: 0.2)) {
+            proxy.scrollTo(slide.id, anchor: .center)
+        }
+    }
+
+    private func slideMatchesSearch(_ slide: LyricSlide) -> Bool {
+        guard isSearching else { return true }
+        return LibrarySearch.matches(searchText, in: SlideTextMarkup.displayText(for: slide.text))
     }
 
     private func stepSlideZoom(by delta: Double) {
@@ -214,6 +377,8 @@ struct SlideGridView: View {
                                 .frame(width: thumbnailWidth)
                             }
                             .buttonStyle(.plain)
+                            .id(slide.id)
+                            .opacity(slideMatchesSearch(slide) ? 1 : 0.35)
                             .contextMenu {
                                 if viewModel.canRestoreImportedSlideBackground,
                                    slide.index == selectedSlideIndex {

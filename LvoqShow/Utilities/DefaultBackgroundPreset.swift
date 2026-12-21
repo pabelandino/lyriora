@@ -3,6 +3,7 @@
 //  Lyriora
 //
 
+import Foundation
 import SwiftUI
 #if os(macOS)
 import AppKit
@@ -51,9 +52,10 @@ enum DefaultBackgroundPreset: String, Codable, CaseIterable, Identifiable, Senda
         self == .meshWaves
     }
 
-    /// Photos that replace the adaptive mesh. Dark and light each have their own art.
+    /// The same bundled photo is used in light and dark mode.
     func imageName(for scheme: ColorScheme) -> String {
-        scheme == .dark ? "DefaultBackgroundDark" : "DefaultBackgroundLight"
+        _ = scheme
+        return "DefaultBackgroundLight"
     }
 
     func resolvedStyle(for colorScheme: ColorScheme) -> DefaultBackgroundMeshStyle {
@@ -144,12 +146,95 @@ struct DefaultBackgroundSettings: Codable, Equatable, Sendable {
     var preset: DefaultBackgroundPreset
     var blurRadius: Double
     var overlayOpacity: Double
+    /// Library image chosen in Settings. Nil keeps the bundled Pexels photo.
+    var customImageAssetID: UUID?
+    var customImageFileName: String?
 
     static let `default` = DefaultBackgroundSettings(
         preset: .meshWaves,
-        blurRadius: 72,
-        overlayOpacity: 0.32
+        blurRadius: 0,
+        overlayOpacity: 0.10
     )
+
+    /// Public Pexels page for the bundled photo. The credit link opens this URL.
+    static let bundledPhotoPageURL = URL(
+        string: "https://www.pexels.com/photo/blurry-image-of-a-brownish-background-1242348/"
+    )
+
+    /// Old installs stored the previous default blur. Keep a custom choice, but
+    /// show the new photo clearly when the saved values were only the old defaults.
+    private static let legacyDefaultBlurRadius = 72.0
+    private static let legacyDefaultOverlayOpacity = 0.32
+
+    var usesBundledPhoto: Bool {
+        customImageAssetID == nil || customImageFileName == nil
+    }
+
+    var showsPhotoCredit: Bool {
+        guard let customImageURL else { return true }
+        return !FileManager.default.fileExists(atPath: customImageURL.path)
+    }
+
+    var customImageURL: URL? {
+        guard let customImageFileName, !customImageFileName.isEmpty else { return nil }
+        let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first
+        return documents?
+            .appendingPathComponent("Media", isDirectory: true)
+            .appendingPathComponent(MediaAssetKind.image.rawValue, isDirectory: true)
+            .appendingPathComponent(customImageFileName)
+    }
+
+    init(
+        preset: DefaultBackgroundPreset,
+        blurRadius: Double,
+        overlayOpacity: Double,
+        customImageAssetID: UUID? = nil,
+        customImageFileName: String? = nil
+    ) {
+        self.preset = preset
+        self.blurRadius = blurRadius
+        self.overlayOpacity = overlayOpacity
+        self.customImageAssetID = customImageAssetID
+        self.customImageFileName = customImageFileName
+    }
+
+    init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        preset = try container.decodeIfPresent(DefaultBackgroundPreset.self, forKey: .preset) ?? .meshWaves
+        blurRadius = try container.decodeIfPresent(Double.self, forKey: .blurRadius) ?? Self.default.blurRadius
+        overlayOpacity = try container.decodeIfPresent(Double.self, forKey: .overlayOpacity) ?? Self.default.overlayOpacity
+        customImageAssetID = try container.decodeIfPresent(UUID.self, forKey: .customImageAssetID)
+        customImageFileName = try container.decodeIfPresent(String.self, forKey: .customImageFileName)
+        if usesBundledPhoto,
+           blurRadius == Self.legacyDefaultBlurRadius,
+           abs(overlayOpacity - Self.legacyDefaultOverlayOpacity) < 0.001 {
+            blurRadius = Self.default.blurRadius
+            overlayOpacity = Self.default.overlayOpacity
+        }
+    }
+
+    private enum CodingKeys: String, CodingKey {
+        case preset, blurRadius, overlayOpacity, customImageAssetID, customImageFileName
+    }
+
+    func encode(to encoder: Encoder) throws {
+        var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encode(preset, forKey: .preset)
+        try container.encode(blurRadius, forKey: .blurRadius)
+        try container.encode(overlayOpacity, forKey: .overlayOpacity)
+        try container.encodeIfPresent(customImageAssetID, forKey: .customImageAssetID)
+        try container.encodeIfPresent(customImageFileName, forKey: .customImageFileName)
+    }
+
+    mutating func useBundledPhoto() {
+        customImageAssetID = nil
+        customImageFileName = nil
+    }
+
+    mutating func useLibraryImage(_ asset: MediaAsset) {
+        customImageAssetID = asset.id
+        customImageFileName = asset.fileName
+    }
 }
 
 struct ConfigurableDefaultGradientView: View {
@@ -164,7 +249,7 @@ struct ConfigurableDefaultGradientView: View {
     }
 
     var body: some View {
-        DefaultBackgroundMeshView(preset: settings.preset, scheme: scheme)
+        DefaultBackgroundMeshView(settings: settings, scheme: scheme)
             .background {
                 WindowAppearanceProbe { reported in
                     if windowScheme != reported {
@@ -176,13 +261,34 @@ struct ConfigurableDefaultGradientView: View {
 }
 
 struct DefaultBackgroundMeshView: View {
-    let preset: DefaultBackgroundPreset
+    var settings: DefaultBackgroundSettings = .default
+    var preset: DefaultBackgroundPreset = .meshWaves
     let scheme: ColorScheme
 
+    init(settings: DefaultBackgroundSettings, scheme: ColorScheme) {
+        self.settings = settings
+        self.preset = settings.preset
+        self.scheme = scheme
+    }
+
+    init(preset: DefaultBackgroundPreset, scheme: ColorScheme) {
+        self.settings = DefaultBackgroundSettings(
+            preset: preset,
+            blurRadius: DefaultBackgroundSettings.default.blurRadius,
+            overlayOpacity: DefaultBackgroundSettings.default.overlayOpacity
+        )
+        self.preset = preset
+        self.scheme = scheme
+    }
+
     var body: some View {
-        // Saved presets such as Twilight stayed on the dark mesh in light mode.
-        // With no media selected, the default is always the photo for this appearance.
-        DefaultBackgroundPhoto(name: preset.imageName(for: scheme))
+        if let url = settings.customImageURL,
+           FileManager.default.fileExists(atPath: url.path) {
+            DefaultBackgroundFilePhoto(url: url)
+        } else {
+            // Light and dark share the same bundled photo.
+            DefaultBackgroundPhoto(name: preset.imageName(for: scheme))
+        }
     }
 }
 
@@ -199,6 +305,28 @@ private struct DefaultBackgroundPhoto: View {
                     .scaledToFill()
             }
             .clipped()
+    }
+}
+
+private struct DefaultBackgroundFilePhoto: View {
+    let url: URL
+    @State private var image: Image?
+
+    var body: some View {
+        Color.clear
+            .overlay {
+                if let image {
+                    image
+                        .resizable()
+                        .scaledToFill()
+                } else {
+                    DefaultBackgroundPhoto(name: "DefaultBackgroundLight")
+                }
+            }
+            .clipped()
+            .task(id: url) {
+                image = LocalFileImageBackground.loadImage(from: url)
+            }
     }
 }
 

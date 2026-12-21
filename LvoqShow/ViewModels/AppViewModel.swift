@@ -1652,6 +1652,11 @@ final class AppViewModel {
             resetVideoPlaybackState()
         }
 
+        if settings.defaultBackground.customImageAssetID == asset.id {
+            settings.defaultBackground.useBundledPhoto()
+            saveSettings()
+        }
+
         videoDurationByFileName.removeValue(forKey: asset.fileName)
     }
 
@@ -1671,6 +1676,34 @@ final class AppViewModel {
             }
         } catch {
             return
+        }
+    }
+
+    func useBundledDefaultBackground() {
+        settings.defaultBackground.useBundledPhoto()
+        saveSettings()
+    }
+
+    func useLibraryImageAsDefaultBackground(_ asset: MediaAsset) {
+        guard asset.kind == .image else { return }
+        settings.defaultBackground.useLibraryImage(asset)
+        saveSettings()
+    }
+
+    func importDefaultBackgroundImages(from urls: [URL]) async {
+        let before = Set(imageAssets.map(\.id))
+        await importImageFiles(from: urls)
+        if let imported = imageAssets.first(where: { !before.contains($0.id) }) {
+            useLibraryImageAsDefaultBackground(imported)
+        }
+    }
+
+    func importDefaultBackgroundPhotos(_ items: [PhotosPickerItem]) async {
+        let before = Set(imageAssets.map(\.id))
+        selectedPhotoItems = items
+        await importSelectedPhotos()
+        if let imported = imageAssets.first(where: { !before.contains($0.id) }) {
+            useLibraryImageAsDefaultBackground(imported)
         }
     }
 

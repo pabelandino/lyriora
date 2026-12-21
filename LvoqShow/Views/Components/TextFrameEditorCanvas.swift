@@ -17,6 +17,7 @@ struct TextFrameEditorCanvas<Content: View>: View {
     let canvasSize: CGSize
     var chromeScale: CGFloat
     var wordFontSizeOverrides: [WordFontSizeOverride] = []
+    var typographyDirection: SlideTypographyDirection? = nil
     var onInteractionChange: (Bool) -> Void = { _ in }
     var onFontMetricsCommitted: () -> Void = {}
     @ViewBuilder var content: () -> Content
@@ -176,6 +177,7 @@ struct TextFrameEditorCanvas<Content: View>: View {
                 handle: handle,
                 translation: translation,
                 wordFontSizeOverrides: wordFontSizeOverrides,
+                typographyDirection: typographyDirection,
                 snapThreshold: screen(6)
             )
             writeFrame(center: draft.center, widthRatio: draft.widthRatio, fontSize: draft.fontSize)

@@ -103,7 +103,9 @@ struct AnimatedPresentationText: View {
             return CGFloat(override.fontSize)
         }
         let scale = restingPose(lineIndex: lineIndex, wordIndex: wordIndex)?.fontScale ?? 1
-        return fontSize * CGFloat(min(max(scale, 0.35), 3.4))
+        // Saved treatments can store a scale around 0.4. That size disappears on the external display.
+        // Heroes above this size crowd the quieter words on the external display.
+        return fontSize * CGFloat(min(max(scale, 0.85), 2.15))
     }
 
     private var proRenderQuality: ProTextRenderQuality {
@@ -115,6 +117,12 @@ struct AnimatedPresentationText: View {
             || selectedTransitionTarget != nil || selectedEffectTarget != nil
             || selectedFontSizeTarget != nil
             || !wordFontSizeOverrides.isEmpty
+            || typographyDirection != nil
+    }
+
+    private var hasWordColorMotion: Bool {
+        typographyDirection?.wordColorsEnabled == true
+            && !(typographyDirection?.wordColorCues.isEmpty ?? true)
     }
 
     private var allowsEffectTimelineUpdates: Bool {
@@ -128,8 +136,10 @@ struct AnimatedPresentationText: View {
             && isAnimating
             && !reduceMotion
             && allowsEffectTimelineUpdates
-            && animationProfile.hasPersistentEffects
-            && transitionState.showsPersistentEffects
+            && (
+                (animationProfile.hasPersistentEffects && transitionState.showsPersistentEffects)
+                    || hasWordColorMotion
+            )
     }
 
     var body: some View {
@@ -148,7 +158,7 @@ struct AnimatedPresentationText: View {
 
     @ViewBuilder
     private var animatedBody: some View {
-        if animationProfile.hasPersistentEffects {
+        if animationProfile.hasPersistentEffects || hasWordColorMotion {
             TimelineView(
                 .animation(
                     minimumInterval: animationQuality.effectFrameInterval,
@@ -195,23 +205,21 @@ struct AnimatedPresentationText: View {
                     )
                 }
             }
+            .scaledToFitBox(availableSize)
         }
     }
 
     private var widthFill: CGFloat {
         let reference: CGFloat = (typographyDirection?.composition == .marquee) ? 132 : 156
-        return min(0.96, max(0.42, fontSize / reference))
+        return min(0.86, max(0.42, fontSize / reference))
     }
 
     private func posterComposition(time: TimeInterval) -> some View {
-        VStack(spacing: -max(8, fontSize * 0.06)) {
+        // One scale for the whole stack. Stretching each word to the full width
+        // made short words huge and long words too small to read on the external display.
+        VStack(spacing: max(8, fontSize * 0.08)) {
             ForEach(kineticWords) { item in
                 kineticWord(item, time: time)
-                    .scaledToFitWidth(
-                        maxWidth: availableSize.width * widthFill,
-                        enabled: true,
-                        fillsWidth: true
-                    )
             }
         }
         .scaledToFitBox(availableSize)
@@ -242,7 +250,7 @@ struct AnimatedPresentationText: View {
         }
         let accentOffset = accent.flatMap { restingPose(lineIndex: $0.lineIndex, wordIndex: $0.wordIndex)?.offsetX } ?? -1
         let accentLeads = accentOffset <= 0
-        let gap = max(22, fontSize * 0.42)
+        let gap = max(48, fontSize * 0.85)
 
         return HStack(alignment: .center, spacing: gap) {
             if accentLeads, let accent {
@@ -480,7 +488,8 @@ struct AnimatedPresentationText: View {
                     globalWordIndex: globalWordIndex,
                     transitionSegmentIndex: transitionSegmentIndex,
                     totalWords: totalWords,
-                    scopedTransitionWordCount: scopedTransitionWordCount
+                    scopedTransitionWordCount: scopedTransitionWordCount,
+                    time: time
                 )
             } else {
                 labeled
@@ -506,7 +515,8 @@ struct AnimatedPresentationText: View {
         globalWordIndex: Int,
         transitionSegmentIndex: Int,
         totalWords: Int,
-        scopedTransitionWordCount: Int
+        scopedTransitionWordCount: Int,
+        time: TimeInterval
     ) -> some View {
         if transitionKind == .typewriter {
             typewriterTransitionView(
@@ -516,7 +526,8 @@ struct AnimatedPresentationText: View {
                 globalWordIndex: globalWordIndex,
                 totalWords: totalWords,
                 intensity: transitionIntensity,
-                speed: transitionSpeed
+                speed: transitionSpeed,
+                time: time
             )
         } else if animationProfile.transitionWordStagger {
             labeled.sequentialWordTransition(
@@ -551,7 +562,8 @@ struct AnimatedPresentationText: View {
         globalWordIndex: Int,
         totalWords: Int,
         intensity: Double,
-        speed: Double
+        speed: Double,
+        time: TimeInterval
     ) -> some View {
         let wordFontSize = resolvedFontSize(lineIndex: lineIndex, wordIndex: wordIndex)
         let pose = restingPose(lineIndex: lineIndex, wordIndex: wordIndex)
@@ -559,6 +571,7 @@ struct AnimatedPresentationText: View {
             size: wordFontSize,
             weight: pose?.fontWeight ?? configuration.fontWeight
         )
+        let wordColor = resolvedWordColor(lineIndex: lineIndex, wordIndex: wordIndex, time: time)
         let localProgress: Double = {
             if animationProfile.transitionWordStagger {
                 return TextAnimationEffects.sequentialWordLocalProgress(
@@ -577,7 +590,7 @@ struct AnimatedPresentationText: View {
                 text: word,
                 progress: 0,
                 font: wordFont,
-                color: configuration.textColor,
+                color: wordColor,
                 showsCursor: false
             )
             .opacity(0)
@@ -590,7 +603,7 @@ struct AnimatedPresentationText: View {
                     text: word,
                     progress: localProgress,
                     font: wordFont,
-                    color: configuration.textColor,
+                    color: wordColor,
                     showsCursor: !transitionState.isExiting
                 )
         }
@@ -612,11 +625,12 @@ struct AnimatedPresentationText: View {
         let family = pose?.fontFamily ?? configuration.fontFamily
         let weight = pose?.fontWeight ?? configuration.fontWeight
         let tracking = pose?.tracking ?? 0
+        let wordColor = resolvedWordColor(lineIndex: lineIndex, wordIndex: wordIndex, time: time)
         if kind.usesProLayerRendering {
             ProTextSegmentView(
                 text: word,
                 font: family.font(size: wordFontSize, weight: weight),
-                color: configuration.textColor,
+                color: wordColor,
                 kind: kind,
                 time: time,
                 segmentIndex: segmentIndex,
@@ -635,14 +649,26 @@ struct AnimatedPresentationText: View {
             Text(word)
                 .font(family.font(size: wordFontSize, weight: weight))
                 .tracking(tracking)
-                .foregroundStyle(configuration.textColor)
+                .foregroundStyle(wordColor)
                 .modifier(AnimatedTextSegmentModifier(transform: transform))
         } else {
             Text(word)
                 .font(family.font(size: wordFontSize, weight: weight))
                 .tracking(tracking)
-                .foregroundStyle(configuration.textColor)
+                .foregroundStyle(wordColor)
         }
+    }
+
+    private func resolvedWordColor(lineIndex: Int, wordIndex: Int, time: TimeInterval) -> Color {
+        WordColorMotion.color(
+            cue: typographyDirection?.colorCue(line: lineIndex, word: wordIndex),
+            enabled: typographyDirection?.wordColorsEnabled == true,
+            base: configuration.textColor,
+            time: time,
+            mood: typographyDirection?.mood ?? .upbeat,
+            animating: isAnimating && !suppressesMotionEffects,
+            reduceMotion: reduceMotion
+        )
     }
 
     private var emptyLinePlaceholder: some View {

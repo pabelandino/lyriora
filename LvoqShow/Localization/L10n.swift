@@ -39,10 +39,21 @@ enum L10n {
         static var bibleCitationFooter: String { string("settings.bibleCitation.footer") }
         static var bibleCitationReset: String { string("settings.bibleCitation.reset") }
         static var bibleCitationDragHelp: String { string("settings.bibleCitation.dragHelp") }
+        static var defaultBackgroundFooter: String { string("settings.defaultBackground.footer") }
+        static var defaultBackgroundUsePhoto: String { string("settings.defaultBackground.usePhoto") }
+        static var defaultBackgroundChooseLoaded: String { string("settings.defaultBackground.chooseLoaded") }
+        static var defaultBackgroundImport: String { string("settings.defaultBackground.import") }
+        static var defaultBackgroundEmpty: String { string("settings.defaultBackground.empty") }
 
         private static func string(_ key: String.LocalizationValue) -> String {
             AppLocalization.text(key)
         }
+    }
+
+    enum Background {
+        static var photoCredit: String { AppLocalization.text("background.photoCredit") }
+        static var photoCreditVisit: String { AppLocalization.text("background.photoCredit.visit") }
+        static var photoCreditVisitHelp: String { AppLocalization.text("background.photoCredit.visitHelp") }
     }
 
     enum TextStyle {
@@ -68,6 +79,9 @@ enum L10n {
         static var joyful: String { string("artDirection.mood.joyful") }
         static var reflective: String { string("artDirection.mood.reflective") }
         static var cancel: String { string("artDirection.mood.cancel") }
+        static var wordColors: String { string("artDirection.wordColors") }
+        static var wordColorsOn: String { string("artDirection.wordColors.on") }
+        static var wordColorsOff: String { string("artDirection.wordColors.off") }
         static var inspectEmpty: String { string("artDirection.inspect.empty") }
         static var slideTypographyHint: String { string("artDirection.slide.typographyHint") }
         static var inspectHelp: String { string("artDirection.inspect.help") }
