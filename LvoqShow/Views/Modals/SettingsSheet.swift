@@ -205,7 +205,7 @@ struct SettingsSheet: View {
                 Text(AppLocalization.format("Overlay: %lld%%", Int(viewModel.settings.defaultBackground.overlayOpacity * 100)))
                 Slider(
                     value: $viewModel.settings.defaultBackground.overlayOpacity,
-                    in: 0.10...0.50,
+                    in: 0.10...0.70,
                     step: 0.01
                 )
             }

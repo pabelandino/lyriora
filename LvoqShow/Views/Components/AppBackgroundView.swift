@@ -47,16 +47,11 @@ struct AppBackgroundView: View {
                 .transition(.opacity)
                 .id(layerIdentity)
             } else if blurBackground {
-                BlurredBackgroundLayer(
-                    blurRadius: defaultBackgroundSettings.blurRadius,
-                    overlayOpacity: defaultBackgroundSettings.overlayOpacity
-                ) {
-                    ConfigurableDefaultGradientView(settings: defaultBackgroundSettings)
-                }
-                .transition(.opacity)
-                .id(layerIdentity)
+                DefaultBackgroundCanvas(settings: defaultBackgroundSettings)
+                    .transition(.opacity)
+                    .id(layerIdentity)
             } else {
-                ConfigurableDefaultGradientView(settings: defaultBackgroundSettings)
+                DefaultBackgroundCanvas(settings: defaultBackgroundSettings, appliesBlur: false)
                     .transition(.opacity)
                     .id(layerIdentity)
             }
@@ -92,7 +87,7 @@ struct PresentationBackgroundLayer: View {
         if let background {
             return background.url.absoluteString
         }
-        return "default-\(defaultBackgroundSettings.customImageAssetID?.uuidString ?? "photo")-\(showsDefaultWhenEmpty)"
+        return "default-\(defaultBackgroundSettings.customImageAssetID?.uuidString ?? "photo")-\(showsDefaultWhenEmpty)-\(defaultBackgroundSettings.blurRadius)-\(defaultBackgroundSettings.overlayOpacity)"
     }
 
     var body: some View {
@@ -107,20 +102,12 @@ struct PresentationBackgroundLayer: View {
                 .transition(.opacity)
                 .id(layerIdentity)
             } else if showsDefaultWhenEmpty {
-                if blurDefaultBackground {
-                    BlurredBackgroundLayer(
-                        blurRadius: defaultBackgroundSettings.blurRadius,
-                        overlayOpacity: defaultBackgroundSettings.overlayOpacity
-                    ) {
-                        ConfigurableDefaultGradientView(settings: defaultBackgroundSettings)
-                    }
-                    .transition(.opacity)
-                    .id(layerIdentity)
-                } else {
-                    ConfigurableDefaultGradientView(settings: defaultBackgroundSettings)
-                        .transition(.opacity)
-                        .id(layerIdentity)
-                }
+                DefaultBackgroundCanvas(
+                    settings: defaultBackgroundSettings,
+                    appliesBlur: blurDefaultBackground
+                )
+                .transition(.opacity)
+                .id(layerIdentity)
             } else {
                 Color.clear
                     .transition(.opacity)
